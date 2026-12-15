@@ -47,14 +47,14 @@
     "description": "RunThrough closed-road half marathon in Tatton Park, Cheshire."
   },
   {
-    "id": "liverpool-santa-dash-2026",
-    "title": "Liverpool Santa Dash",
-    "distanceKm": 5,
+    "id": "chester-santa-dash-2026",
+    "title": "Chester Santa Dash",
+    "distanceKm": 3.75,
     "activityType": "Run",
     "date": "2026-12-06",
-    "link": "https://www.btrliverpool.com/events/liverpool-santa-dash/",
-    "imageUrl": "https://www.btrliverpool.com/media/b2hbg3ir/dsc_0079.jpg",
-    "description": "BTR Liverpool's festive 5k from Pier Head, Santa suit included in entry — the UK's largest Santa fun run."
+    "link": "https://hospiceofthegoodshepherd.com/events/chester-santa-dash/",
+    "imageUrl": "https://hospiceofthegoodshepherd.com/wp-content/uploads/2025/08/Chester-Santa-Dash.png",
+    "description": "Hospice of the Good Shepherd's festive 3.75 km fun run from Chester International School, Queens Park Road. Santa suit and finisher's medal included. Untimed."
   },
   {
     "id": "liverpool-half-2027",
