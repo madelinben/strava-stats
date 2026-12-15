@@ -73,3 +73,20 @@ export function clusterByDistance<T extends LatLng>(
     };
   });
 }
+
+/**
+ * Inclusive index range of `points` left after cutting everything within `metres` of the first and of the last
+ * point. Returns null when nothing is left (route shorter than the two cuts together).
+ */
+export function trimRange(points: [number, number][], metres: number): [number, number] | null {
+  if (points.length === 0) return null;
+  const ll = (p: [number, number]): LatLng => ({ lat: p[0], lng: p[1] });
+  const km = metres / 1000;
+  const first = ll(points[0]);
+  const last = ll(points[points.length - 1]);
+  let from = 0;
+  while (from < points.length && distanceKm(first, ll(points[from])) < km) from++;
+  let to = points.length - 1;
+  while (to >= 0 && distanceKm(last, ll(points[to])) < km) to--;
+  return from <= to ? [from, to] : null;
+}

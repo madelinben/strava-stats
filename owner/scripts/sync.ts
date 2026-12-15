@@ -9,6 +9,9 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
+import { TRIM_METRES, TRIM_ROUTES } from '../src/lib/constants';
+import { trimRange } from '../src/lib/geo';
+import { encodePolyline } from '../src/lib/polyline';
 import { buildDashboard, buildYearBundle } from '../src/lib/stats';
 import { buildTrainingPlan, pickMilestone } from '../src/lib/trainingPlan';
 import type {
@@ -235,29 +238,6 @@ async function fetchRunBestEfforts(
   return sources;
 }
 
-function encodePolyline(points: [number, number][]): string {
-  let out = '';
-  let pLat = 0;
-  let pLng = 0;
-  const enc = (v: number) => {
-    let n = v < 0 ? ~(v << 1) : v << 1;
-    while (n >= 0x20) {
-      out += String.fromCharCode((0x20 | (n & 0x1f)) + 63);
-      n >>= 5;
-    }
-    out += String.fromCharCode(n + 63);
-  };
-  for (const [lat, lng] of points) {
-    const la = Math.round(lat * 1e5);
-    const ln = Math.round(lng * 1e5);
-    enc(la - pLat);
-    enc(ln - pLng);
-    pLat = la;
-    pLng = ln;
-  }
-  return out;
-}
-
 /**
  * Per-activity GPS streams (speed + altitude along the route) for the
  * single-route export's blue→red gradient. One small file per activity, loaded
@@ -290,8 +270,13 @@ async function fetchRouteStreams(
       const latlng = (body.latlng?.data ?? []) as [number, number][];
       const vel = (body.velocity_smooth?.data ?? []) as number[];
       const alt = (body.altitude?.data ?? []) as number[];
-      const step = Math.max(1, Math.ceil(latlng.length / STREAM_POINTS));
-      const idx = latlng.map((_, i) => i).filter((i) => i % step === 0 || i === latlng.length - 1);
+      // Optional privacy trim: keep only the points between the two cut zones (nothing left = empty stream).
+      const range = TRIM_ROUTES ? trimRange(latlng, TRIM_METRES) : ([0, latlng.length - 1] as [number, number]);
+      const [from, to] = range ?? [0, -1];
+      const kept = to - from + 1;
+      const step = Math.max(1, Math.ceil(kept / STREAM_POINTS));
+      const idx: number[] = [];
+      for (let i = from; i <= to; i++) if ((i - from) % step === 0 || i === to) idx.push(i);
       writeFileSync(
         file,
         `${JSON.stringify({

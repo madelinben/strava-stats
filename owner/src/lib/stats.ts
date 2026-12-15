@@ -1,6 +1,7 @@
 import { computeWeeklyCompliance } from './compliance';
-import { clusterByDistance, type LatLng } from './geo';
-import { decodePolyline } from './polyline';
+import { TRIM_METRES, TRIM_ROUTES } from './constants';
+import { clusterByDistance, trimRange, type LatLng } from './geo';
+import { decodePolyline, encodePolyline } from './polyline';
 import { bucketForSport, MAP_BUCKET_IDS } from './sports';
 import type { GeneratedPlan } from './trainingPlan';
 
@@ -86,9 +87,26 @@ function formatShortDate(isoLocal: string): string {
   });
 }
 
+/** The activity's summary polyline, cut back from both ends when TRIM_ROUTES is on (null = nothing left). */
+function routePolyline(a: StravaActivitySummary): string | null {
+  const polyline = a.map?.summary_polyline;
+  if (!polyline) return null;
+  if (!TRIM_ROUTES) return polyline;
+  const points = decodePolyline(polyline);
+  const range = trimRange(points, TRIM_METRES);
+  return range ? encodePolyline(points.slice(range[0], range[1] + 1)) : null;
+}
+
 function toMapPoint(a: StravaActivitySummary): MapPoint | null {
   if (!a.start_latlng || a.start_latlng.length < 2) return null;
-  const [lat, lng] = a.start_latlng;
+  let [lat, lng] = a.start_latlng;
+  if (TRIM_ROUTES) {
+    // The raw start pin is exactly what trimming hides: use the trimmed route's first point, or drop the pin.
+    const trimmed = routePolyline(a);
+    const first = trimmed ? decodePolyline(trimmed)[0] : undefined;
+    if (!first) return null;
+    [lat, lng] = first;
+  }
   if (lat === 0 && lng === 0) return null;
   return {
     id: a.id,
@@ -100,7 +118,7 @@ function toMapPoint(a: StravaActivitySummary): MapPoint | null {
 }
 
 function toSportRoute(a: StravaActivitySummary): SportRoute | null {
-  const polyline = a.map?.summary_polyline;
+  const polyline = routePolyline(a);
   if (!polyline) return null;
   return { id: a.id, date: a.start_date_local.slice(0, 10), polyline };
 }
