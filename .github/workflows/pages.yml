@@ -2,8 +2,10 @@ name: Sync & Deploy Pages
 
 on:
   schedule:
-    # Once per day at 10:00 UTC — after Saturday 9am parkrun (UK)
-    - cron: '0 10 * * *'
+    # Saturdays 10:00 UK (after the 9am parkrun, time to upload to Strava). Cron is UTC, so fire at
+    # 09:00 and 10:00 UTC and let the gate job keep only the run that is 10:00 in Europe/London.
+    - cron: '0 9 * * 6'
+    - cron: '0 10 * * 6'
   workflow_dispatch:
   push:
     branches: [master]
@@ -18,7 +20,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - id: g
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(TZ=Europe/London date +%H)" = "10" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

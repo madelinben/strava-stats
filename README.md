@@ -25,7 +25,7 @@ Sticker handoff: the activity list stores a `Handoff` JSON in `sessionStorage["g
 
 Public SPA dashboard for personal Strava stats and Liverpool Half Marathon plan compliance. Hosted on GitHub Pages.
 
-**Security model:** the browser never talks to Strava. A once-daily GitHub Action syncs activities into a static `dashboard.json`. Credentials live only in local `.env` / GitHub Actions Secrets.
+**Security model:** the browser never talks to Strava. A GitHub Action (Saturdays 10:00 UK) syncs activities into a static `dashboard.json`. Credentials live only in local `.env` / GitHub Actions Secrets.
 
 Live URL (after Pages is enabled): https://madelinben.github.io/strava-stats/
 
