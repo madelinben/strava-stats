@@ -4,7 +4,7 @@ import { savePending } from "../lib/session";
 import { authorizeUrl } from "../lib/strava";
 
 const inputCls =
-  "min-h-11 rounded-xl border-2 border-slate-200 px-3 text-base outline-none focus:border-orange-500";
+  "min-h-11 rounded-xl border-2 border-slate-400 px-3 text-base focus:border-orange-500";
 
 export function ConnectPanel({ redirectUri, error }: { redirectUri: string; error: string }) {
   const [clientId, setClientId] = useState("");
