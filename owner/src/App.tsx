@@ -4,6 +4,7 @@ import type { DashboardData } from './types';
 import { HomeSummary } from './components/HomeSummary';
 import { TabBar, VIEWS, type ViewId } from './components/TabBar';
 import { ThemeToggle } from './components/ThemeToggle';
+import { SportSelect } from './components/SportSelect';
 import { sportTheme, useTheme } from './lib/theme';
 import { Heatmap } from './components/Heatmap';
 import { StatCard } from './components/StatCard';
@@ -29,6 +30,7 @@ import { eventRegions, matchedActivityIds, sortEvents } from './lib/events';
 import {
   aggregateByIds,
   aggregateSport,
+  filterBySport,
   bucketForSport,
   MAP_BUCKET_IDS,
   pointsForIds,
@@ -76,7 +78,11 @@ async function fetchDashboard(): Promise<DashboardData> {
 }
 
 export default function App() {
-  const [tab, setTab] = useState('run');
+  const [sport, setSportState] = useState(() => localStorage.getItem('strava-sport') ?? 'all');
+  const setSport = (id: string) => {
+    localStorage.setItem('strava-sport', id);
+    setSportState(id);
+  };
   const [view, setViewState] = useState<ViewId>(readView);
   const { choice: themeChoice, cycle: cycleTheme } = useTheme();
   useEffect(() => {
@@ -148,7 +154,9 @@ export default function App() {
   const allRunPoints = data.years.all?.pointsByBucket['run'] ?? [];
   const { upcoming, past } = sortEvents(events);
   const tabs = tabsFromActivityLog(activityLog, events);
-  const activeTab = tabs.some((t) => t.id === tab) ? tab : (tabs[0]?.id ?? 'run');
+  const chosen = tabs.some((t) => t.id === sport) ? sport : 'all';
+  // The panel/map need one concrete sport: "All sports" falls back to the most-logged one.
+  const activeTab = chosen === 'all' ? (tabs[0]?.id ?? 'run') : chosen;
 
   // Triathlon has no native Strava activity type — its tab is built from
   // whichever hike/ride/rowing legs match a Triathlon-tagged tracked event on
@@ -173,7 +181,7 @@ export default function App() {
 
   const allRoutes = Object.values(data.years.all?.routesByBucket ?? {}).flat();
 
-  const accent = sportTheme(view === 'sports' || view === 'maps' ? activeTab : 'home');
+  const accent = sportTheme(chosen === 'all' ? 'home' : chosen);
   const yearControls = (
     <div className="year-row">
       <YearNav
@@ -186,23 +194,6 @@ export default function App() {
       <span className="muted">{activeYear.summary.dateRange}</span>
     </div>
   );
-  const sportChips = (
-    <nav className="tabs" role="tablist" aria-label="Activity type">
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          role="tab"
-          aria-selected={activeTab === t.id}
-          className={`tab-btn${activeTab === t.id ? ' is-active' : ''}`}
-          style={{ '--tab-color': t.color } as React.CSSProperties}
-          onClick={() => setTab(t.id)}
-        >
-          {t.label}
-        </button>
-      ))}
-    </nav>
-  );
   const activeLabel = tabs.find((t) => t.id === activeTab)?.label ?? activeTab;
   const mapProps =
     activeTab === 'run' || activeTab === 'ride' || activeTab === 'hike'
@@ -213,6 +204,35 @@ export default function App() {
           markerColor: activeTab === 'run' ? SPORT_COLORS.Run : activeTab === 'ride' ? SPORT_COLORS.Ride : SPORT_COLORS.Hike,
         }
       : { points: otherPoints, routes: otherRoutes, regions: otherRegions, markerColor: BUCKET_HEX[activeTab] ?? BUCKET_HEX.other };
+  const overview = (
+    <section id="sport-overview">
+      <h2>All sports</h2>
+      <div className="grid grid-3">
+        {tabs.map((t) => {
+          const agg =
+            t.id === 'triathlon'
+              ? aggregateByIds(activityLog, triathlonIds)
+              : aggregateSport(activityLog, t.id);
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className="card sport-card"
+              style={{ '--card-accent': t.color } as React.CSSProperties}
+              onClick={() => setSport(t.id)}
+            >
+              <span className="home-kicker">{t.label}</span>
+              <span className="home-title">{agg.count} activities</span>
+              <span className="home-figures">
+                <span>{agg.totalDistanceKm} km</span>
+                <span>{agg.totalTime}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
   const hasMap = ['run', 'ride', 'hike'].includes(activeTab) || MAP_BUCKET_IDS.has(activeTab);
 
   return (
@@ -230,6 +250,7 @@ export default function App() {
             </span>
           </div>
           <ThemeToggle choice={themeChoice} onCycle={cycleTheme} />
+          <SportSelect tabs={tabs} value={chosen} onChange={setSport} />
         </header>
         <TabBar view={view} onChange={setView} />
 
@@ -239,7 +260,8 @@ export default function App() {
           {view === 'home' ? (
             <>
               <HomeSummary
-                activityLog={allActivityLog}
+                activityLog={filterBySport(allActivityLog, chosen)}
+                sportLabel={chosen === 'all' ? null : (tabs.find((t) => t.id === chosen)?.label ?? chosen)}
                 nextEvent={upcoming[0]}
                 plan={plan}
                 compliance={data.compliance}
@@ -257,7 +279,8 @@ export default function App() {
           {view === 'sports' ? (
             <>
               {yearControls}
-              {sportChips}
+              {chosen === 'all' ? overview : null}
+              {chosen !== 'all' ? (
               <div role="tabpanel">
                 {activeTab === 'run' ? (
                   <>
@@ -326,6 +349,7 @@ export default function App() {
                   <SportPanel label={activeLabel} aggregate={otherAggregate} />
                 ) : null}
               </div>
+              ) : null}
             </>
           ) : null}
 
@@ -349,7 +373,6 @@ export default function App() {
                   </button>
                 </div>
               </section>
-              {sportChips}
               {hasMap ? (
                 <MapAndHeatmapSection idPrefix={activeTab} label={activeLabel} {...mapProps} />
               ) : (

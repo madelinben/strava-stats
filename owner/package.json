@@ -13,7 +13,7 @@
     "seed": "tsx scripts/seed.ts",
     "parkruns:update": "tsx scripts/update-parkruns.ts",
     "typecheck": "tsc -b --noEmit",
-    "test": "node --test src/lib/geo.test.ts src/lib/theme.test.ts"
+    "test": "tsx --test src/lib/geo.test.ts src/lib/theme.test.ts src/lib/sports.test.ts"
   },
   "dependencies": {
     "@tanstack/query-sync-storage-persister": "^5.90.2",

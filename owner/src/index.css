@@ -1814,3 +1814,56 @@ footer {
   isolation: isolate;
   z-index: 0;
 }
+
+/* ---------- Sport selector (inside the sticky top bar) ---------- */
+.topbar {
+  flex-wrap: wrap;
+}
+.sport-select {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sport-select-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.sport-select select {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+.sport-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  border-top: 4px solid var(--card-accent, var(--accent));
+  cursor: pointer;
+}
+@media (min-width: 860px) {
+  .sport-select {
+    flex: 0 1 320px;
+    order: 2;
+  }
+  .topbar-title {
+    margin-right: auto;
+  }
+}
+@media (min-width: 860px) {
+  .theme-toggle {
+    order: 3;
+  }
+}

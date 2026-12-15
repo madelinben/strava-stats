@@ -151,3 +151,8 @@ export function aggregateSport(log: ActivityLite[], bucketId: string): SportAggr
 export function aggregateByIds(log: ActivityLite[], ids: Set<number>): SportAggregate {
   return toAggregate(log.filter((a) => ids.has(a.id)));
 }
+
+/** Activities belonging to one sport bucket; `'all'` passes everything through. */
+export function filterBySport(log: ActivityLite[], sport: string): ActivityLite[] {
+  return sport === 'all' ? log : log.filter((a) => bucketForSport(a.type).id === sport);
+}

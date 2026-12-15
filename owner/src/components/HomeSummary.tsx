@@ -3,6 +3,7 @@ import type { GeneratedPlan } from '../lib/trainingPlan';
 import type { ActivityLite, TrackedEvent, WeeklyCompliance, YearBundle } from '../types';
 import { sportColorVar } from '../lib/events';
 import { SHOW_EDITOR_BANNER } from '../lib/constants';
+import { formatDurationLong } from '../lib/format';
 import { useRouteExport } from './export/RouteExportProvider';
 
 const DISMISS_KEY = 'strava-editor-banner-dismissed';
@@ -116,12 +117,15 @@ function EditorBanner({ recent }: { recent: ActivityLite[] }) {
 
 export function HomeSummary({
   activityLog,
+  sportLabel,
   nextEvent,
   plan,
   compliance,
   summary,
 }: {
   activityLog: ActivityLite[];
+  /** null = all sports; otherwise the activityLog is already filtered to this sport. */
+  sportLabel: string | null;
   nextEvent: TrackedEvent | undefined;
   plan: GeneratedPlan | null;
   compliance: WeeklyCompliance;
@@ -136,13 +140,22 @@ export function HomeSummary({
         <WeekCard compliance={compliance} />
       </div>
       <EditorBanner recent={recent} />
-      <div className="chips" role="list" aria-label="Year so far">
-        <span role="listitem">{summary.activities} activities</span>
-        <span role="listitem">{summary.runDistanceKm} km run</span>
-        <span role="listitem">{summary.runs} runs</span>
-        <span role="listitem">{summary.rides} rides</span>
-        <span role="listitem">{summary.hikes} hikes</span>
-      </div>
+      {sportLabel ? (
+        <div className="chips" role="list" aria-label={`${sportLabel}, all time`}>
+          <span role="listitem">{recent.length} {sportLabel.toLowerCase()} activities</span>
+          <span role="listitem">{Number(recent.reduce((s, a) => s + a.distanceKm, 0).toFixed(1))} km</span>
+          <span role="listitem">{formatDurationLong(recent.reduce((s, a) => s + a.movingTimeSec, 0))}</span>
+          <span role="listitem">all time</span>
+        </div>
+      ) : (
+        <div className="chips" role="list" aria-label="Year so far">
+          <span role="listitem">{summary.activities} activities</span>
+          <span role="listitem">{summary.runDistanceKm} km run</span>
+          <span role="listitem">{summary.runs} runs</span>
+          <span role="listitem">{summary.rides} rides</span>
+          <span role="listitem">{summary.hikes} hikes</span>
+        </div>
+      )}
     </>
   );
 }
