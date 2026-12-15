@@ -1,7 +1,7 @@
 import { fitView, type LatLng } from './projection';
 import { drawRouteStack } from './routes';
 import { drawTiles, TILE_STYLES, type TileStyle } from './tiles';
-import { BG_COLORS, clampScale, makeCanvas, PRESETS, type Background, type Preset } from './frame';
+import { clampScale, makeCanvas, paintBackground, PRESETS, type Background, type Preset } from './frame';
 
 export interface RouteMapOptions {
   mapStyle: TileStyle;
@@ -33,7 +33,13 @@ export function frameSize(preset: Preset): [number, number] {
 export async function renderRouteMap(
   routes: LatLng[][],
   o: RouteMapOptions,
-  common: { preset: Preset; bg: Background; scale: number },
+  common: {
+    preset: Preset;
+    bg: Background;
+    scale: number;
+    photo?: HTMLImageElement | null;
+    accent?: [string, string];
+  },
   paint?: (ctx: CanvasRenderingContext2D, view: ReturnType<typeof fitView>, frame: [number, number]) => void,
   insets?: { top: number; bottom: number },
 ): Promise<HTMLCanvasElement> {
@@ -47,10 +53,7 @@ export async function renderRouteMap(
   const view = fitView(routes.flat(), w, h, 48, insets);
 
   if (o.mapStyle === 'none') {
-    if (common.bg !== 'transparent') {
-      ctx.fillStyle = BG_COLORS[common.bg];
-      ctx.fillRect(0, 0, w, h);
-    }
+    paintBackground(ctx, w, h, common);
   } else {
     await drawTiles(ctx, view, o.mapStyle, o.labels);
     ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';

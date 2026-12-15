@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import type { HeatDay } from '../../types';
 import { usePersistedState } from '../../lib/export/usePersistedState';
-import { composeOnFrame } from '../../lib/export/frame';
+import { composeOnFrame, isDarkBackground } from '../../lib/export/frame';
 import {
   HEATMAP_DEFAULTS,
   renderHeatmapCalendar,
   type HeatmapExportOptions,
 } from '../../lib/export/heatmapCalendar';
-import { ExportModal } from './ExportModal';
+import { ExportModal, type CommonExportOptions } from './ExportModal';
 import { Toggle } from './ExportControls';
 
 /** Export dialog for the activity calendar. `years` is one entry for a single
@@ -29,8 +29,8 @@ export function HeatmapExport({
     setOpts((o) => ({ ...o, [k]: v }));
 
   const render = useCallback(
-    (common: { preset: 'fit' | 'square' | 'story'; bg: 'transparent' | 'light' | 'dark'; scale: number }) => {
-      const content = renderHeatmapCalendar(years, { ...opts, bg: common.bg });
+    (common: CommonExportOptions) => {
+      const content = renderHeatmapCalendar(years, { ...opts, bg: isDarkBackground(common.bg) && common.bg !== 'dark' ? 'dark' : (common.bg as 'transparent' | 'light' | 'dark') });
       return composeOnFrame(content, common);
     },
     [years, opts],

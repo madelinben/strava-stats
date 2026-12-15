@@ -9,6 +9,8 @@ import { drawStatsOverlay, overlayHeight, type StatItem } from '../../lib/export
 import { ExportModal, type CommonExportOptions } from './ExportModal';
 import { Seg, Toggle } from './ExportControls';
 import { RouteMapControls } from './RouteExport';
+import { bucketForSport } from '../../lib/sports';
+import { sportTheme } from '../../lib/theme';
 
 type ColourBy = 'solid' | 'speed' | 'elevation';
 
@@ -81,6 +83,8 @@ export function SingleRouteExport({
     };
   }, [activity.id]);
 
+  const theme = sportTheme(bucketForSport(activity.type).id);
+  const accent: [string, string] = [theme.primary, theme.secondary];
   const hasStream = !!stream;
   const colourBy: ColourBy = hasStream ? opts.colourBy : 'solid';
 
@@ -97,6 +101,8 @@ export function SingleRouteExport({
           : { ...base, pts: trimPoints(base.pts, TRIM_KM) }
         : base;
       if (data.pts.length < 2) throw new Error('Not enough GPS points to draw this route');
+      // On a gradient or photo the default orange route disappears: draw it white instead.
+      const ro: RouteMapOptions = common.bg === 'gradient' || common.bg === 'photo' ? { ...opts, color: '#ffffff', opacity: 0.95 } : opts;
 
       const stats: StatItem[] = [];
       if (opts.showDate) stats.push({ label: 'Date', value: formatDate(activity.date) });
@@ -118,14 +124,14 @@ export function SingleRouteExport({
 
       return renderRouteMap(
         [data.pts],
-        opts,
+        ro,
         common,
         (ctx, view, frame) => {
           if (colourBy === 'solid') {
-            drawRouteStack(ctx, view, [data.pts], opts);
+            drawRouteStack(ctx, view, [data.pts], ro);
           } else {
             const t = normalise(colourBy === 'speed' ? data.speed : data.alt);
-            drawGradientRoute(ctx, view, data.pts, t, opts);
+            drawGradientRoute(ctx, view, data.pts, t, ro);
           }
           drawStatsOverlay(ctx, frame, title, stats, {
             position: opts.position,
@@ -163,6 +169,7 @@ export function SingleRouteExport({
       title="Download route"
       filename={`route-${activity.date}-${activity.id}.png`}
       render={render}
+      accent={accent}
       onClose={onClose}
       options={
         <>

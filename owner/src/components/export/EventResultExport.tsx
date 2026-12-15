@@ -23,6 +23,7 @@ export function EventResultExport({ event, onClose }: { event: TrackedEvent; onC
       title="Download result card"
       filename={`${event.id}-result.png`}
       render={render}
+      photoUrl={event.imageUrl}
       onClose={onClose}
       options={
         <>

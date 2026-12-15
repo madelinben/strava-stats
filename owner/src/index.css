@@ -1332,15 +1332,18 @@ footer {
 
 .export-seg {
   display: flex;
+  width: 100%;
+  max-width: 100%;
   border: 1px solid var(--border);
   border-radius: 10px;
-  overflow: hidden;
+  overflow-x: auto; /* many options scroll inside the control instead of clipping */
   background: var(--card);
 }
 
 .export-seg button {
   appearance: none;
-  flex: 1 1 0;
+  flex: 1 0 auto;
+  white-space: nowrap;
   min-height: 44px;
   border: none;
   border-right: 1px solid var(--border);
@@ -1350,7 +1353,7 @@ footer {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  padding: 0 8px;
+  padding: 0 14px;
 }
 
 .export-seg button:last-child {
