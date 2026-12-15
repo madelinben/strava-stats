@@ -1,5 +1,6 @@
 import { computeWeeklyCompliance } from './compliance';
 import { TRIM_METRES, TRIM_ROUTES } from './constants';
+import { GROUPS } from './groups';
 import { clusterByDistance, trimRange, type LatLng } from './geo';
 import { decodePolyline, encodePolyline } from './polyline';
 import { bucketForSport, MAP_BUCKET_IDS } from './sports';
@@ -36,11 +37,7 @@ import type {
   YearBundle,
 } from '../types';
 
-const GROUP_DEFS = [
-  { id: 'parkrun', name: 'Parkrun', schedule: 'Saturdays', match: /parkrun/i },
-  { id: 'chstr', name: 'CHSTR', schedule: 'Mondays', match: /chstr/i },
-  { id: 'rcic', name: 'RCIC', schedule: 'Thursdays', match: /\brcic\b/i },
-] as const;
+const GROUP_DEFS = GROUPS;
 
 function sportOf(a: StravaActivitySummary): Sport {
   return (a.sport_type ?? a.type) as Sport;

@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import type { MapPoint } from '../types';
+import { PlaceSearch } from './PlaceSearch';
+import { toLatLng, type PlaceResult } from '../lib/place-search';
 import {
   DEFAULT_LOCATION,
   LETTERS,
@@ -23,9 +25,18 @@ async function fetchParkruns(): Promise<ParkrunsData> {
   return res.json() as Promise<ParkrunsData>;
 }
 
-type LocationSource = 'default' | 'browser';
+type LocationSource = 'default' | 'browser' | 'place';
 
 const ORIGIN_KEY = 'parkrun-alphabeteer-origin';
+const ORIGIN_LABEL_KEY = 'parkrun-alphabeteer-origin-label';
+
+function loadLabel(): string | null {
+  try {
+    return localStorage.getItem(ORIGIN_LABEL_KEY);
+  } catch {
+    return null;
+  }
+}
 
 /** Saved "Use my location" result; null when never set or storage is blocked. */
 function loadOrigin(): LatLng | null {
@@ -68,8 +79,9 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
   // Location hierarchy: saved > browser (on click only) > London
   const [saved] = useState(loadOrigin);
   const [origin, setOrigin] = useState<LatLng>(saved ?? DEFAULT_LOCATION);
+  const [originLabel, setOriginLabel] = useState<string | null>(loadLabel);
   const [locationSource, setLocationSource] = useState<LocationSource>(
-    saved ? 'browser' : 'default',
+    saved ? (loadLabel() ? 'place' : 'browser') : 'default',
   );
   const heading = useRef<HTMLHeadingElement>(null);
   const [locating, setLocating] = useState(false);
@@ -105,6 +117,19 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
     [visits, letter],
   );
 
+  /** A town or course typed and picked by the user: saved like "Use my location". */
+  function pickPlace(place: PlaceResult) {
+    const next = toLatLng(place);
+    setOrigin(next);
+    setOriginLabel(place.label);
+    setLocationSource('place');
+    setLocationError(null);
+    try {
+      localStorage.setItem(ORIGIN_KEY, JSON.stringify(next));
+      localStorage.setItem(ORIGIN_LABEL_KEY, place.label);
+    } catch {}
+  }
+
   /** Asks the browser and saves the result; resolves the current origin on failure. */
   async function locate(): Promise<LatLng> {
     setLocating(true);
@@ -113,9 +138,11 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
       const pos = await currentPosition();
       const next = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       setOrigin(next);
+      setOriginLabel(null);
       setLocationSource('browser');
       try {
         localStorage.setItem(ORIGIN_KEY, JSON.stringify(next));
+        localStorage.removeItem(ORIGIN_LABEL_KEY);
       } catch {}
       return next;
     } catch (err) {
@@ -134,7 +161,7 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
 
   async function findNearest() {
     if (!data) return;
-    const from = locationSource === 'browser' ? origin : await locate();
+    const from = locationSource === 'default' ? await locate() : origin;
     const next = nearestNewLetter(data.events, statuses, from);
     if (!next) return;
     // flushSync so focus lands on the heading after it shows the new letter
@@ -171,8 +198,15 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
         </div>
       </div>
 
+      {data ? <PlaceSearch events={data.events} onPick={pickPlace} /> : null}
+
       <p className="alphabeteer-origin">
-        {locationSource === 'browser' ? 'Your location' : 'Fallback · London'} ·{' '}
+        {locationSource === 'place'
+          ? `Searching from ${originLabel ?? 'chosen place'}`
+          : locationSource === 'browser'
+            ? 'Your location'
+            : 'Fallback · London'}{' '}
+        ·{' '}
         {origin.lat.toFixed(4)}, {origin.lng.toFixed(4)}
         {' · '}
         <strong>{doneCount}/26</strong> letters done

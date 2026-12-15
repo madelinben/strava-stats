@@ -4,21 +4,27 @@ export type ThemeChoice = 'system' | 'light' | 'dark';
 
 const KEY = 'strava-theme';
 
-/** Per-sport accent. Every `primary` keeps white text at 4.5:1 or better (checked in theme.test.ts). */
-export const SPORT_THEMES: Record<string, { primary: string; secondary: string }> = {
-  home: { primary: '#c2410c', secondary: '#fc5200' },
-  run: { primary: '#047857', secondary: '#10b981' },
-  ride: { primary: '#1d4ed8', secondary: '#3b82f6' },
-  walk: { primary: '#c2410c', secondary: '#f97316' },
-  hike: { primary: '#7e22ce', secondary: '#a855f7' },
-  rowing: { primary: '#0e7490', secondary: '#06b6d4' },
-  soccer: { primary: '#a16207', secondary: '#eab308' },
-  padel: { primary: '#be185d', secondary: '#ec4899' },
-  triathlon: { primary: '#6d28d9', secondary: '#8b5cf6' },
-  other: { primary: '#475569', secondary: '#64748b' },
+/**
+ * Per-sport accent. `primary` holds white text at 7:1 (WCAG AAA) and is the button/stripe colour;
+ * `onDark` holds 7:1 as text on the dark card colour (both checked in theme.test.ts).
+ */
+export const SPORT_THEMES: Record<
+  string,
+  { primary: string; secondary: string; onDark: string }
+> = {
+  home: { primary: '#9a3412', secondary: '#fc5200', onDark: '#fdba74' },
+  run: { primary: '#065f46', secondary: '#10b981', onDark: '#6ee7b7' },
+  ride: { primary: '#1e40af', secondary: '#3b82f6', onDark: '#bfdbfe' },
+  walk: { primary: '#9a3412', secondary: '#f97316', onDark: '#fdba74' },
+  hike: { primary: '#6b21a8', secondary: '#a855f7', onDark: '#e9d5ff' },
+  rowing: { primary: '#155e75', secondary: '#06b6d4', onDark: '#a5f3fc' },
+  soccer: { primary: '#713f12', secondary: '#eab308', onDark: '#fde047' },
+  padel: { primary: '#9d174d', secondary: '#ec4899', onDark: '#fbcfe8' },
+  triathlon: { primary: '#5b21b6', secondary: '#8b5cf6', onDark: '#ddd6fe' },
+  other: { primary: '#475569', secondary: '#64748b', onDark: '#e2e8f0' },
 };
 
-export function sportTheme(id: string): { primary: string; secondary: string } {
+export function sportTheme(id: string): { primary: string; secondary: string; onDark: string } {
   return SPORT_THEMES[id] ?? SPORT_THEMES.other;
 }
 
@@ -33,7 +39,7 @@ function read(): ThemeChoice {
 }
 
 /** Theme choice saved on this device; sets `data-theme` on <html> (index.html sets it before first paint). */
-export function useTheme(): { choice: ThemeChoice; cycle: () => void } {
+export function useTheme(): { choice: ThemeChoice; set: (c: ThemeChoice) => void } {
   const [choice, setChoice] = useState<ThemeChoice>(read);
 
   useEffect(() => {
@@ -46,14 +52,11 @@ export function useTheme(): { choice: ThemeChoice; cycle: () => void } {
     return () => mq.removeEventListener('change', apply);
   }, [choice]);
 
-  const cycle = useCallback(() => {
-    setChoice((c) => {
-      const next: ThemeChoice = c === 'system' ? 'light' : c === 'light' ? 'dark' : 'system';
-      if (next === 'system') localStorage.removeItem(KEY);
-      else localStorage.setItem(KEY, next);
-      return next;
-    });
+  const set = useCallback((next: ThemeChoice) => {
+    if (next === 'system') localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, next);
+    setChoice(next);
   }, []);
 
-  return { choice, cycle };
+  return { choice, set };
 }

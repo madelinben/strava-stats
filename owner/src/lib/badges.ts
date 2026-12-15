@@ -15,8 +15,8 @@ export interface Badge {
 
 const ACTIVITY_TIERS = [50, 100, 250, 500, 1000];
 const RUN_DISTANCE_TIERS_KM = [100, 500, 1000, 2000];
-/** parkrun's own "N Club" milestones — total parkruns completed, any location. */
-const PARKRUN_RUN_TIERS = [10, 25, 50, 100, 250];
+/** parkrun's own milestone clubs (10 is the first official club) plus your first run, any location. */
+const PARKRUN_RUN_TIERS = [1, 10, 25, 50, 100, 250, 500, 1000];
 /** Unofficial "tourist" challenge — different parkrun locations visited. */
 const PARKRUN_TOURIST_TIERS = [5, 10, 25, 50];
 
@@ -103,8 +103,8 @@ export function computeBadges(
   for (const tier of PARKRUN_RUN_TIERS) {
     badges.push({
       id: `parkrun-runs-${tier}`,
-      label: `${tier} parkruns`,
-      description: `Complete ${tier} parkruns (any location)`,
+      label: tier === 1 ? 'First parkrun' : `${tier} parkruns`,
+      description: tier === 1 ? 'Complete your first parkrun' : `Complete ${tier} parkruns (any location)`,
       color: 'var(--walk)',
       unlocked: parkrunCount >= tier,
       earnedNote: parkrunCount >= tier ? `${parkrunCount} completed` : undefined,

@@ -221,6 +221,19 @@ export interface StravaActivitySummary {
   max_speed: number;
   workout_type?: number | null;
   map?: { summary_polyline?: string | null };
+  /** Photos on the activity (Strava counts Instagram-linked ones too); 0 or missing means none. */
+  total_photo_count?: number;
+}
+
+/** One photo from a Strava activity, saved by the sync into photos.json. */
+export interface ActivityPhoto {
+  url: string;
+  caption?: string;
+}
+
+export interface PhotosFile {
+  generatedAt: string;
+  byActivity: Record<string, ActivityPhoto[]>;
 }
 
 export interface StravaAthlete {

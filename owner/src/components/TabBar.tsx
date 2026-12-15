@@ -1,11 +1,12 @@
-export type ViewId = 'home' | 'sports' | 'maps' | 'parkrun' | 'plan';
+export type ViewId = 'home' | 'stats' | 'maps' | 'events' | 'gallery' | 'target';
 
 export const VIEWS: { id: ViewId; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: '⌂' },
-  { id: 'sports', label: 'Sports', icon: '◔' },
+  { id: 'stats', label: 'Stats', icon: '◔' },
   { id: 'maps', label: 'Maps', icon: '◎' },
-  { id: 'parkrun', label: 'Parkrun', icon: '★' },
-  { id: 'plan', label: 'Plan', icon: '▤' },
+  { id: 'events', label: 'Events', icon: '★' },
+  { id: 'gallery', label: 'Gallery', icon: '▣' },
+  { id: 'target', label: 'Target', icon: '⚑' },
 ];
 
 /** Bottom bar on phones, left rail on wide screens (see .tabbar in index.css). */

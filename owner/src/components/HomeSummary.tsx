@@ -141,14 +141,14 @@ export function HomeSummary({
       </div>
       <EditorBanner recent={recent} />
       {sportLabel ? (
-        <div className="chips" role="list" aria-label={`${sportLabel}, all time`}>
+        <div className="chips" tabIndex={0} role="list" aria-label={`${sportLabel}, all time`}>
           <span role="listitem">{recent.length} {sportLabel.toLowerCase()} activities</span>
           <span role="listitem">{Number(recent.reduce((s, a) => s + a.distanceKm, 0).toFixed(1))} km</span>
           <span role="listitem">{formatDurationLong(recent.reduce((s, a) => s + a.movingTimeSec, 0))}</span>
           <span role="listitem">all time</span>
         </div>
       ) : (
-        <div className="chips" role="list" aria-label="Year so far">
+        <div className="chips" tabIndex={0} role="list" aria-label="Year so far">
           <span role="listitem">{summary.activities} activities</span>
           <span role="listitem">{summary.runDistanceKm} km run</span>
           <span role="listitem">{summary.runs} runs</span>

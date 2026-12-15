@@ -9,7 +9,8 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
-import { TRIM_METRES, TRIM_ROUTES } from '../src/lib/constants';
+import { MAX_PHOTO_REQUESTS, SYNC_PHOTOS, TRIM_METRES, TRIM_ROUTES } from '../src/lib/constants';
+import { groupOf } from '../src/lib/groups';
 import { trimRange } from '../src/lib/geo';
 import { encodePolyline } from '../src/lib/polyline';
 import { buildDashboard, buildYearBundle } from '../src/lib/stats';
@@ -291,6 +292,53 @@ async function fetchRouteStreams(
   }
 }
 
+
+interface StravaPhoto {
+  unique_id?: string;
+  caption?: string | null;
+  urls?: Record<string, string>;
+}
+
+/**
+ * Saves photos for activities that matter to the Events tab: parkruns, recurring groups (CHSTR, RCIC)
+ * and days of tracked events. Only activities Strava says have photos are requested, newest first,
+ * so this stays well inside the rate limit. Written to public/data/photos.json (generated, not tracked).
+ */
+async function fetchActivityPhotos(
+  accessToken: string,
+  activities: StravaActivitySummary[],
+  eventDates: Set<string>,
+): Promise<void> {
+  if (!SYNC_PHOTOS) return;
+  const targets = activities
+    .filter((a) => (a.total_photo_count ?? 0) > 0)
+    .filter((a) => groupOf(a.name) !== null || eventDates.has(a.start_date_local.slice(0, 10)))
+    .sort((a, b) => b.start_date.localeCompare(a.start_date))
+    .slice(0, MAX_PHOTO_REQUESTS);
+  console.log(`Fetching photos for ${targets.length} activities…`);
+  const byActivity: Record<string, { url: string; caption?: string }[]> = {};
+  for (const a of targets) {
+    const res = await stravaFetch(
+      `https://www.strava.com/api/v3/activities/${a.id}/photos?photo_sources=true&size=800`,
+      accessToken,
+    );
+    if (!res.ok) {
+      console.warn(`Skip photos ${a.id} (${res.status})`);
+      continue;
+    }
+    const photos = (await res.json()) as StravaPhoto[];
+    const list = photos
+      .map((p) => ({ url: p.urls?.['800'] ?? Object.values(p.urls ?? {})[0] ?? '', caption: p.caption ?? undefined }))
+      .filter((p) => p.url.startsWith('https://'));
+    if (list.length) byActivity[String(a.id)] = list;
+    await sleep(200);
+  }
+  const file = join(ROOT, 'public', 'data', 'photos.json');
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ generatedAt: new Date().toISOString(), byActivity }) + '\n', 'utf8');
+  console.log(`Wrote ${file} (${Object.keys(byActivity).length} activities with photos)`);
+}
+
 function activityYear(a: { start_date_local: string }): number {
   return Number(a.start_date_local.slice(0, 4));
 }
@@ -425,6 +473,11 @@ async function main(): Promise<void> {
   );
 
   await fetchRouteStreams(tokens.access_token, activities);
+  await fetchActivityPhotos(
+    tokens.access_token,
+    activities,
+    new Set(loadTrackedEvents().map((e) => e.date)),
+  );
 
   const now = new Date();
   const currentYear = now.getFullYear();

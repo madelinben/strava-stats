@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { DashboardData } from './types';
 import { HomeSummary } from './components/HomeSummary';
 import { TabBar, VIEWS, type ViewId } from './components/TabBar';
-import { ThemeToggle } from './components/ThemeToggle';
+import { AccountMenu } from './components/AccountMenu';
+import { ActivityGallery } from './components/ActivityGallery';
 import { SportSelect } from './components/SportSelect';
 import { sportTheme, useTheme } from './lib/theme';
 import { Heatmap } from './components/Heatmap';
@@ -63,6 +64,9 @@ const VIEW_IDS = VIEWS.map((v) => v.id);
 
 function readView(): ViewId {
   const h = window.location.hash.replace(/^#\/?/, '');
+  // Old links: the tabs were renamed (Sports -> Stats, Plan -> Target, Parkrun -> Events).
+  const old: Record<string, ViewId> = { sports: 'stats', plan: 'target', parkrun: 'events' };
+  if (old[h]) return old[h];
   return VIEW_IDS.includes(h as ViewId) ? (h as ViewId) : 'home';
 }
 
@@ -84,7 +88,7 @@ export default function App() {
     setSportState(id);
   };
   const [view, setViewState] = useState<ViewId>(readView);
-  const { choice: themeChoice, cycle: cycleTheme } = useTheme();
+  const { choice: themeChoice, set: setTheme } = useTheme();
   useEffect(() => {
     const onHash = () => setViewState(readView());
     window.addEventListener('hashchange', onHash);
@@ -239,22 +243,30 @@ export default function App() {
     <RouteExportProvider routes={allRoutes}>
       <div
         className={`app view-${view}`}
-        style={{ '--accent': accent.primary, '--accent-2': accent.secondary } as React.CSSProperties}
+        style={
+          {
+            '--accent': accent.primary,
+            '--accent-2': accent.secondary,
+            '--accent-text-dark': accent.onDark,
+          } as React.CSSProperties
+        }
       >
         <header className="topbar">
-          <div className="topbar-title">
-            <span className="avatar" aria-hidden="true">{data.athlete.initials}</span>
-            <span>
-              <strong>{data.athlete.name}</strong>
-              <small>{data.athlete.location}</small>
-            </span>
-          </div>
-          <ThemeToggle choice={themeChoice} onCycle={cycleTheme} />
+          <AccountMenu
+            name={data.athlete.name}
+            initials={data.athlete.initials}
+            updated={generated}
+            theme={themeChoice}
+            onTheme={setTheme}
+          />
           <SportSelect tabs={tabs} value={chosen} onChange={setSport} />
         </header>
         <TabBar view={view} onChange={setView} />
 
         <main className="wrap">
+          <h1 className="visually-hidden">
+            {VIEWS.find((v) => v.id === view)?.label} · Strava stats
+          </h1>
           <DevToolbar onAddEvent={addEvent} />
 
           {view === 'home' ? (
@@ -268,15 +280,16 @@ export default function App() {
                 summary={activeYear.summary}
               />
               <div className="jump-chips">
-                <button type="button" onClick={() => setView('sports')}>Stats</button>
+                <button type="button" onClick={() => setView('stats')}>Stats</button>
                 <button type="button" onClick={() => setView('maps')}>Maps</button>
-                <button type="button" onClick={() => setView('parkrun')}>Parkrun</button>
-                <button type="button" onClick={() => setView('plan')}>Plan</button>
+                <button type="button" onClick={() => setView('events')}>Events</button>
+                <button type="button" onClick={() => setView('gallery')}>Gallery</button>
+                <button type="button" onClick={() => setView('target')}>Target</button>
               </div>
             </>
           ) : null}
 
-          {view === 'sports' ? (
+          {view === 'stats' ? (
             <>
               {yearControls}
               {chosen === 'all' ? overview : null}
@@ -381,16 +394,24 @@ export default function App() {
             </>
           ) : null}
 
-          {view === 'parkrun' ? (
+          {view === 'events' ? (
             <>
-              <AchievementBadges activityLog={allActivityLog} events={events} runPoints={allRunPoints} />
-              <div style={{ marginTop: 14 }}>
+              <section id="parkrun-achievements" aria-labelledby="ach-title">
+                <h2 id="ach-title">Parkrun achievements</h2>
+                <AchievementBadges activityLog={allActivityLog} events={events} runPoints={allRunPoints} />
+              </section>
+              <section id="parkrun-finder" aria-labelledby="finder-title">
+                <h2 id="finder-title">Find your next parkrun letter</h2>
                 <AlphabeteerFinder runPoints={activeYear.pointsByBucket['run'] ?? []} />
-              </div>
+              </section>
             </>
           ) : null}
 
-          {view === 'plan' ? (
+          {view === 'gallery' ? (
+            <ActivityGallery activityLog={allActivityLog} events={events} />
+          ) : null}
+
+          {view === 'target' ? (
             <>
               <section id="compliance">
                 <h2>This week vs plan</h2>

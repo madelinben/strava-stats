@@ -11,16 +11,18 @@ export function SportSelect({
   onChange: (sport: string) => void;
 }) {
   return (
-    <label className="sport-select">
-      <span className="sport-select-label">Sport</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="all">All sports</option>
-        {tabs.map((t) => (
-          <option key={t.id} value={t.id}>
-            {t.label} ({t.count})
-          </option>
-        ))}
-      </select>
-    </label>
+    <select
+      className="sport-select"
+      aria-label="Sport"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      <option value="all">All sports</option>
+      {tabs.map((t) => (
+        <option key={t.id} value={t.id}>
+          {t.label} ({t.count})
+        </option>
+      ))}
+    </select>
   );
 }

@@ -8,9 +8,19 @@ function lum(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-test('every sport primary colour holds white text at 4.5:1 (WCAG AA)', () => {
+const ratio = (a: string, b: string) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test('every sport primary colour holds white text at 7:1 (WCAG AAA)', () => {
   for (const [id, t] of Object.entries(SPORT_THEMES)) {
-    const ratio = 1.05 / (lum(t.primary) + 0.05);
-    assert.ok(ratio >= 4.5, `${id} ${t.primary} contrast ${ratio.toFixed(2)}`);
+    assert.ok(ratio('#ffffff', t.primary) >= 7, `${id} ${t.primary} = ${ratio('#ffffff', t.primary).toFixed(2)}`);
+  }
+});
+
+test('every sport onDark colour holds 7:1 as text on the dark card (#181b21)', () => {
+  for (const [id, t] of Object.entries(SPORT_THEMES)) {
+    assert.ok(ratio(t.onDark, '#181b21') >= 7, `${id} ${t.onDark} = ${ratio(t.onDark, '#181b21').toFixed(2)}`);
   }
 });
