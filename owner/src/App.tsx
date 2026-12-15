@@ -1,7 +1,10 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { DashboardData } from './types';
-import { Hero } from './components/Hero';
+import { HomeSummary } from './components/HomeSummary';
+import { TabBar, VIEWS, type ViewId } from './components/TabBar';
+import { ThemeToggle } from './components/ThemeToggle';
+import { sportTheme, useTheme } from './lib/theme';
 import { Heatmap } from './components/Heatmap';
 import { StatCard } from './components/StatCard';
 import { GroupCards } from './components/GroupCards';
@@ -54,6 +57,13 @@ const BUCKET_HEX: Record<string, string> = {
   other: '#64748b',
 };
 
+const VIEW_IDS = VIEWS.map((v) => v.id);
+
+function readView(): ViewId {
+  const h = window.location.hash.replace(/^#\/?/, '');
+  return VIEW_IDS.includes(h as ViewId) ? (h as ViewId) : 'home';
+}
+
 async function fetchDashboard(): Promise<DashboardData> {
   const url = `${import.meta.env.BASE_URL}data/dashboard.json`;
   const res = await fetch(url);
@@ -67,6 +77,17 @@ async function fetchDashboard(): Promise<DashboardData> {
 
 export default function App() {
   const [tab, setTab] = useState('run');
+  const [view, setViewState] = useState<ViewId>(readView);
+  const { choice: themeChoice, cycle: cycleTheme } = useTheme();
+  useEffect(() => {
+    const onHash = () => setViewState(readView());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const setView = (v: ViewId) => {
+    window.location.hash = `/${v}`;
+    window.scrollTo({ top: 0 });
+  };
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [allTime, setAllTime] = useState(false);
   const [heatmapExportOpen, setHeatmapExportOpen] = useState(false);
@@ -152,315 +173,243 @@ export default function App() {
 
   const allRoutes = Object.values(data.years.all?.routesByBucket ?? {}).flat();
 
+  const accent = sportTheme(view === 'sports' || view === 'maps' ? activeTab : 'home');
+  const yearControls = (
+    <div className="year-row">
+      <YearNav
+        year={year}
+        availableYears={data.availableYears}
+        onChange={setSelectedYear}
+        allTime={allTime}
+        onToggleAllTime={setAllTime}
+      />
+      <span className="muted">{activeYear.summary.dateRange}</span>
+    </div>
+  );
+  const sportChips = (
+    <nav className="tabs" role="tablist" aria-label="Activity type">
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === t.id}
+          className={`tab-btn${activeTab === t.id ? ' is-active' : ''}`}
+          style={{ '--tab-color': t.color } as React.CSSProperties}
+          onClick={() => setTab(t.id)}
+        >
+          {t.label}
+        </button>
+      ))}
+    </nav>
+  );
+  const activeLabel = tabs.find((t) => t.id === activeTab)?.label ?? activeTab;
+  const mapProps =
+    activeTab === 'run' || activeTab === 'ride' || activeTab === 'hike'
+      ? {
+          points: activeYear.pointsByBucket[activeTab] ?? [],
+          routes: activeYear.routesByBucket[activeTab] ?? [],
+          regions: activeYear.regionsByBucket[activeTab] ?? [],
+          markerColor: activeTab === 'run' ? SPORT_COLORS.Run : activeTab === 'ride' ? SPORT_COLORS.Ride : SPORT_COLORS.Hike,
+        }
+      : { points: otherPoints, routes: otherRoutes, regions: otherRegions, markerColor: BUCKET_HEX[activeTab] ?? BUCKET_HEX.other };
+  const hasMap = ['run', 'ride', 'hike'].includes(activeTab) || MAP_BUCKET_IDS.has(activeTab);
+
   return (
     <RouteExportProvider routes={allRoutes}>
-    <div className="wrap">
-      <DevToolbar onAddEvent={addEvent} />
-      <Hero athlete={data.athlete} plan={plan} summary={activeYear.summary} />
-      <AchievementBadges activityLog={allActivityLog} events={events} runPoints={allRunPoints} />
+      <div
+        className={`app view-${view}`}
+        style={{ '--accent': accent.primary, '--accent-2': accent.secondary } as React.CSSProperties}
+      >
+        <header className="topbar">
+          <div className="topbar-title">
+            <span className="avatar" aria-hidden="true">{data.athlete.initials}</span>
+            <span>
+              <strong>{data.athlete.name}</strong>
+              <small>{data.athlete.location}</small>
+            </span>
+          </div>
+          <ThemeToggle choice={themeChoice} onCycle={cycleTheme} />
+        </header>
+        <TabBar view={view} onChange={setView} />
 
-      <section id="heatmap-section">
-        <h2 className="section-header-with-nav">
-          Past year activity
-          <YearNav
-            year={year}
-            availableYears={data.availableYears}
-            onChange={setSelectedYear}
-            allTime={allTime}
-            onToggleAllTime={setAllTime}
-          />
-        </h2>
-        <div className="card">
-          <Heatmap
-            days={data.years[String(year)]?.heatmap ?? []}
-            year={year}
-            activityLog={data.years[String(year)]?.activityLog ?? []}
-          />
-          <p className="muted">
-            Intensity: lighter = 1 activity, darker = 2+ activities per day. Grey =
-            no activity logged. Showing {data.years[String(year)]?.summary.dateRange ?? '—'}.
-          </p>
-          <button type="button" className="export-trigger" onClick={() => setHeatmapExportOpen(true)}>
-            Download image
-          </button>
-        </div>
-      </section>
+        <main className="wrap">
+          <DevToolbar onAddEvent={addEvent} />
 
-      <UpcomingEventsCarousel
-        events={upcoming}
-        activityLog={activityLog}
-        onRemove={removeEvent}
-        onToggleMilestone={toggleMilestone}
-      />
-
-      <nav className="tabs" role="tablist" aria-label="Activity type">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === t.id}
-            className={`tab-btn${activeTab === t.id ? ' is-active' : ''}`}
-            style={{ '--tab-color': t.color } as React.CSSProperties}
-            onClick={() => setTab(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      {activeTab === 'run' ? (
-        <div role="tabpanel">
-          <PastEventsCarousel
-            events={past.filter((e) => bucketForSport(e.activityType).id === 'run')}
-            activityLog={activityLog}
-            onRemove={removeEvent}
-            onToggleMilestone={toggleMilestone}
-            title="Past running events"
-          />
-
-          <section id="compliance">
-            <h2>This week vs plan</h2>
-            <ComplianceCard compliance={data.compliance} />
-          </section>
-
-          <section id="running-stats">
-            <h2>Running stats</h2>
-            <div className="grid grid-3" style={{ marginBottom: 14 }}>
-              <StatCard
-                label="Activities logged"
-                value={String(activeYear.summary.runs)}
-                sub="Runs"
+          {view === 'home' ? (
+            <>
+              <HomeSummary
+                activityLog={allActivityLog}
+                nextEvent={upcoming[0]}
+                plan={plan}
+                compliance={data.compliance}
+                summary={activeYear.summary}
               />
-              <StatCard
-                label="Total distance"
-                value={`${activeYear.summary.runDistanceKm} km`}
-                sub={`${activeYear.summary.runs} runs`}
-              />
-              <StatCard
-                label="Total time running"
-                value={activeYear.running.totalTime.value}
-                sub={activeYear.running.totalTime.sub}
-              />
-              {(activeYear.running.distancePbs ?? []).map((pb) => (
-                <StatCard
-                  key={pb.id}
-                  label={pb.label}
-                  value={pb.value}
-                  pace={pb.pace !== '—' ? pb.pace : undefined}
-                  sub={pb.sub}
-                />
-              ))}
-              <StatCard
-                label="Furthest run"
-                value={activeYear.running.furthest.value}
-                sub={activeYear.running.furthest.sub}
-              />
-            </div>
-            <div className="card">
-              <h3 style={{ marginBottom: 10 }}>Trainer wear estimate</h3>
-              <div className="shoe-wear">
-                <div style={{ minWidth: 90, fontSize: 13, color: 'var(--text-secondary)' }}>
-                  {activeYear.running.shoeWear.loggedKm} km logged
-                </div>
-                <div className="wear-bar-bg">
-                  <div
-                    className="wear-bar-fill"
-                    style={{ width: `${activeYear.running.shoeWear.percent}%` }}
-                  />
-                </div>
-                <div style={{ minWidth: 130, fontSize: 13, color: 'var(--text-secondary)' }}>
-                  ~{activeYear.running.shoeWear.percent}% of{' '}
-                  {activeYear.running.shoeWear.lifeKm} km life
-                </div>
+              <div className="jump-chips">
+                <button type="button" onClick={() => setView('sports')}>Stats</button>
+                <button type="button" onClick={() => setView('maps')}>Maps</button>
+                <button type="button" onClick={() => setView('parkrun')}>Parkrun</button>
+                <button type="button" onClick={() => setView('plan')}>Plan</button>
               </div>
-              <p className="muted">
-                Uses total logged running distance against a typical{' '}
-                {activeYear.running.shoeWear.lifeKm} km road shoe lifespan as a proxy.
-                Link a shoe in Strava gear settings for an exact reading.
-              </p>
-            </div>
-
-            <div style={{ marginTop: 14 }}>
-              <AlphabeteerFinder runPoints={(activeYear.pointsByBucket['run'] ?? [])} />
-            </div>
-          </section>
-
-          <section id="group-stats">
-            <h2>Running group stats</h2>
-            <GroupCards groups={activeYear.groups} />
-          </section>
-
-          <MapAndHeatmapSection
-            idPrefix="running"
-            label="Running"
-            points={activeYear.pointsByBucket['run'] ?? []}
-            routes={activeYear.routesByBucket['run'] ?? []}
-            regions={activeYear.regionsByBucket['run'] ?? []}
-            markerColor={SPORT_COLORS.Run}
-          />
-
-          <TrainingPlan analysis={data.analysis} plan={plan} />
-        </div>
-      ) : null}
-
-      {activeTab === 'ride' ? (
-        <div role="tabpanel">
-          <PastEventsCarousel
-            events={past.filter((e) => bucketForSport(e.activityType).id === 'ride')}
-            activityLog={activityLog}
-            onRemove={removeEvent}
-            onToggleMilestone={toggleMilestone}
-            title="Past cycling events"
-          />
-
-          <section id="cycling-stats">
-            <h2>Cycling stats</h2>
-            <div className="grid grid-4">
-              <StatCard
-                label="Activities logged"
-                value={String(activeYear.summary.rides)}
-                sub="Rides"
-              />
-              <StatCard
-                label="Furthest ride"
-                value={activeYear.cycling.furthest.value}
-                sub={activeYear.cycling.furthest.sub}
-              />
-              <StatCard
-                label="Longest ride (time)"
-                value={activeYear.cycling.longestTime.value}
-                sub={activeYear.cycling.longestTime.sub}
-              />
-              <StatCard
-                label="Total time on the bike"
-                value={activeYear.cycling.totalTime.value}
-                sub={activeYear.cycling.totalTime.sub}
-              />
-              <StatCard
-                label="Total distance"
-                value={activeYear.cycling.totalDistance.value}
-                sub={activeYear.cycling.totalDistance.sub}
-              />
-            </div>
-          </section>
-
-          <MapAndHeatmapSection
-            idPrefix="cycling"
-            label="Cycling"
-            points={activeYear.pointsByBucket['ride'] ?? []}
-            routes={activeYear.routesByBucket['ride'] ?? []}
-            regions={activeYear.regionsByBucket['ride'] ?? []}
-            markerColor={SPORT_COLORS.Ride}
-          />
-        </div>
-      ) : null}
-
-      {activeTab === 'hike' ? (
-        <div role="tabpanel">
-          <PastEventsCarousel
-            events={past.filter((e) => bucketForSport(e.activityType).id === 'hike')}
-            activityLog={activityLog}
-            onRemove={removeEvent}
-            onToggleMilestone={toggleMilestone}
-            title="Past hiking events"
-          />
-
-          <section id="hiking-stats">
-            <h2>Hiking stats</h2>
-            <div className="grid grid-4">
-              <StatCard
-                label="Activities logged"
-                value={String(activeYear.summary.hikes)}
-                sub="Hikes"
-              />
-              <StatCard
-                label="Total distance"
-                value={activeYear.hiking.totalDistance.value}
-                sub={activeYear.hiking.totalDistance.sub}
-              />
-              <StatCard
-                label="Highest elevation gain"
-                value={activeYear.hiking.highestElevation.value}
-                sub={activeYear.hiking.highestElevation.sub}
-              />
-              <StatCard
-                label="Favourite location"
-                value={activeYear.hiking.favouriteLocation.value}
-                sub={activeYear.hiking.favouriteLocation.sub}
-              />
-              <StatCard
-                label="Furthest hike"
-                value={activeYear.hiking.furthest.value}
-                sub={activeYear.hiking.furthest.sub}
-              />
-              <StatCard
-                label="Total time hiking"
-                value={activeYear.hiking.totalTime.value}
-                sub={activeYear.hiking.totalTime.sub}
-              />
-            </div>
-          </section>
-
-          <MapAndHeatmapSection
-            idPrefix="hiking"
-            label="Hiking"
-            points={activeYear.pointsByBucket['hike'] ?? []}
-            routes={activeYear.routesByBucket['hike'] ?? []}
-            regions={activeYear.regionsByBucket['hike'] ?? []}
-            markerColor={SPORT_COLORS.Hike}
-          />
-        </div>
-      ) : null}
-
-      {activeTab !== 'run' && activeTab !== 'ride' && activeTab !== 'hike' ? (
-        <div role="tabpanel">
-          <PastEventsCarousel
-            events={past.filter((e) => bucketForSport(e.activityType).id === activeTab)}
-            activityLog={activityLog}
-            onRemove={removeEvent}
-            onToggleMilestone={toggleMilestone}
-            title={`Past ${tabs.find((t) => t.id === activeTab)?.label.toLowerCase() ?? ''} events`}
-          />
-
-          <SportPanel
-            label={tabs.find((t) => t.id === activeTab)?.label ?? activeTab}
-            aggregate={otherAggregate}
-          />
-
-          {MAP_BUCKET_IDS.has(activeTab) ? (
-            <MapAndHeatmapSection
-              idPrefix="other"
-              label={tabs.find((t) => t.id === activeTab)?.label ?? activeTab}
-              points={otherPoints}
-              routes={otherRoutes}
-              regions={otherRegions}
-              markerColor={BUCKET_HEX[activeTab] ?? BUCKET_HEX.other}
-            />
+            </>
           ) : null}
-        </div>
-      ) : null}
 
-      {heatmapExportOpen ? (
-        <Suspense fallback={null}>
-          <HeatmapExport
-            years={(allTime ? data.availableYears : [year]).map((y) => ({
-              year: y,
-              days: data.years[String(y)]?.heatmap ?? [],
-            }))}
-            label={allTime ? 'all-time' : String(year)}
-            onClose={() => setHeatmapExportOpen(false)}
-          />
-        </Suspense>
-      ) : null}
+          {view === 'sports' ? (
+            <>
+              {yearControls}
+              {sportChips}
+              <div role="tabpanel">
+                {activeTab === 'run' ? (
+                  <>
+                    <section id="running-stats">
+                      <h2>Running stats</h2>
+                      <div className="grid grid-3" style={{ marginBottom: 14 }}>
+                        <StatCard label="Activities logged" value={String(activeYear.summary.runs)} sub="Runs" />
+                        <StatCard label="Total distance" value={`${activeYear.summary.runDistanceKm} km`} sub={`${activeYear.summary.runs} runs`} />
+                        <StatCard label="Total time running" value={activeYear.running.totalTime.value} sub={activeYear.running.totalTime.sub} />
+                        {(activeYear.running.distancePbs ?? []).map((pb) => (
+                          <StatCard key={pb.id} label={pb.label} value={pb.value} pace={pb.pace !== '—' ? pb.pace : undefined} sub={pb.sub} />
+                        ))}
+                        <StatCard label="Furthest run" value={activeYear.running.furthest.value} sub={activeYear.running.furthest.sub} />
+                      </div>
+                      <div className="card">
+                        <h3 style={{ marginBottom: 10 }}>Trainer wear estimate</h3>
+                        <div className="shoe-wear">
+                          <div style={{ minWidth: 90, fontSize: 13, color: 'var(--text-secondary)' }}>{activeYear.running.shoeWear.loggedKm} km logged</div>
+                          <div className="wear-bar-bg">
+                            <div className="wear-bar-fill" style={{ width: `${activeYear.running.shoeWear.percent}%` }} />
+                          </div>
+                          <div style={{ minWidth: 130, fontSize: 13, color: 'var(--text-secondary)' }}>
+                            ~{activeYear.running.shoeWear.percent}% of {activeYear.running.shoeWear.lifeKm} km life
+                          </div>
+                        </div>
+                        <p className="muted">
+                          Uses total logged running distance against a typical {activeYear.running.shoeWear.lifeKm} km road shoe lifespan as a proxy. Link a shoe in Strava gear settings for an exact reading.
+                        </p>
+                      </div>
+                    </section>
+                    <section id="group-stats">
+                      <h2>Running group stats</h2>
+                      <GroupCards groups={activeYear.groups} />
+                    </section>
+                  </>
+                ) : null}
 
-      <footer>
-        Strava dashboard generated from your activity history · {allTime ? 'All time' : year}
-        : {activeYear.summary.activities} activities · {activeYear.summary.dateRange}
-        <br />
-        Snapshot updated {generated} · browser never calls Strava (daily sync only)
-      </footer>
-    </div>
+                {activeTab === 'ride' ? (
+                  <section id="cycling-stats">
+                    <h2>Cycling stats</h2>
+                    <div className="grid grid-4">
+                      <StatCard label="Activities logged" value={String(activeYear.summary.rides)} sub="Rides" />
+                      <StatCard label="Furthest ride" value={activeYear.cycling.furthest.value} sub={activeYear.cycling.furthest.sub} />
+                      <StatCard label="Longest ride (time)" value={activeYear.cycling.longestTime.value} sub={activeYear.cycling.longestTime.sub} />
+                      <StatCard label="Total time on the bike" value={activeYear.cycling.totalTime.value} sub={activeYear.cycling.totalTime.sub} />
+                      <StatCard label="Total distance" value={activeYear.cycling.totalDistance.value} sub={activeYear.cycling.totalDistance.sub} />
+                    </div>
+                  </section>
+                ) : null}
+
+                {activeTab === 'hike' ? (
+                  <section id="hiking-stats">
+                    <h2>Hiking stats</h2>
+                    <div className="grid grid-4">
+                      <StatCard label="Activities logged" value={String(activeYear.summary.hikes)} sub="Hikes" />
+                      <StatCard label="Total distance" value={activeYear.hiking.totalDistance.value} sub={activeYear.hiking.totalDistance.sub} />
+                      <StatCard label="Highest elevation gain" value={activeYear.hiking.highestElevation.value} sub={activeYear.hiking.highestElevation.sub} />
+                      <StatCard label="Favourite location" value={activeYear.hiking.favouriteLocation.value} sub={activeYear.hiking.favouriteLocation.sub} />
+                      <StatCard label="Furthest hike" value={activeYear.hiking.furthest.value} sub={activeYear.hiking.furthest.sub} />
+                      <StatCard label="Total time hiking" value={activeYear.hiking.totalTime.value} sub={activeYear.hiking.totalTime.sub} />
+                    </div>
+                  </section>
+                ) : null}
+
+                {activeTab !== 'run' && activeTab !== 'ride' && activeTab !== 'hike' ? (
+                  <SportPanel label={activeLabel} aggregate={otherAggregate} />
+                ) : null}
+              </div>
+            </>
+          ) : null}
+
+          {view === 'maps' ? (
+            <>
+              {yearControls}
+              <section id="heatmap-section">
+                <h2>Activity heatmap</h2>
+                <div className="card">
+                  <Heatmap
+                    days={data.years[String(year)]?.heatmap ?? []}
+                    year={year}
+                    activityLog={data.years[String(year)]?.activityLog ?? []}
+                  />
+                  <p className="muted">
+                    Lighter = 1 activity, darker = 2+ activities per day. Grey = none. Showing{' '}
+                    {data.years[String(year)]?.summary.dateRange ?? '—'}.
+                  </p>
+                  <button type="button" className="export-trigger" onClick={() => setHeatmapExportOpen(true)}>
+                    Download image
+                  </button>
+                </div>
+              </section>
+              {sportChips}
+              {hasMap ? (
+                <MapAndHeatmapSection idPrefix={activeTab} label={activeLabel} {...mapProps} />
+              ) : (
+                <p className="muted">No GPS maps for {activeLabel}.</p>
+              )}
+            </>
+          ) : null}
+
+          {view === 'parkrun' ? (
+            <>
+              <AchievementBadges activityLog={allActivityLog} events={events} runPoints={allRunPoints} />
+              <div style={{ marginTop: 14 }}>
+                <AlphabeteerFinder runPoints={activeYear.pointsByBucket['run'] ?? []} />
+              </div>
+            </>
+          ) : null}
+
+          {view === 'plan' ? (
+            <>
+              <section id="compliance">
+                <h2>This week vs plan</h2>
+                <ComplianceCard compliance={data.compliance} />
+              </section>
+              <UpcomingEventsCarousel
+                events={upcoming}
+                activityLog={activityLog}
+                onRemove={removeEvent}
+                onToggleMilestone={toggleMilestone}
+              />
+              <PastEventsCarousel
+                events={past}
+                activityLog={activityLog}
+                onRemove={removeEvent}
+                onToggleMilestone={toggleMilestone}
+                title="Past events"
+              />
+              <TrainingPlan analysis={data.analysis} plan={plan} />
+            </>
+          ) : null}
+
+          {heatmapExportOpen ? (
+            <Suspense fallback={null}>
+              <HeatmapExport
+                years={(allTime ? data.availableYears : [year]).map((y) => ({
+                  year: y,
+                  days: data.years[String(y)]?.heatmap ?? [],
+                }))}
+                label={allTime ? 'all-time' : String(year)}
+                onClose={() => setHeatmapExportOpen(false)}
+              />
+            </Suspense>
+          ) : null}
+
+          <footer>
+            {allTime ? 'All time' : year}: {activeYear.summary.activities} activities · {activeYear.summary.dateRange}
+            <br />
+            Snapshot updated {generated}
+          </footer>
+        </main>
+      </div>
     </RouteExportProvider>
   );
 }
