@@ -1973,6 +1973,8 @@ footer {
 
 /* ---------- Photo gallery ---------- */
 .gallery-filters {
+  flex-wrap: wrap; /* all filters visible, none hidden off-screen */
+  overflow: visible;
   margin-bottom: 12px;
 }
 .gallery-chip {
@@ -2040,5 +2042,162 @@ footer {
 :root[data-theme='dark'] .app .place-list li.is-active {
   /* White text on the (dark) accent fill stays above 7:1 in both themes. */
   background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- Gallery: view modes, tiles, full-screen viewer ---------- */
+.gallery-modes {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+  background: var(--card);
+}
+.gallery-modes button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gallery-modes button:last-child {
+  border-right: 0;
+}
+.gallery-modes button.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+.gallery-section {
+  margin-bottom: 22px;
+}
+.gallery-section-title {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.gallery-tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
+.gallery-tile:focus-visible,
+.gallery-modes button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+}
+.viewer-head,
+.viewer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #000;
+}
+.viewer-foot {
+  flex-direction: column;
+  align-items: stretch;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+.viewer-foot p {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.viewer-caption {
+  color: #e5e5e5;
+}
+.viewer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.viewer-actions button,
+.viewer-actions a,
+.viewer-close,
+.viewer-nav {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.viewer-actions a {
+  font-size: 14px;
+  padding: 0 14px;
+  margin-left: auto;
+}
+.viewer-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.viewer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none; /* pinch and drag are handled in JS */
+  display: grid;
+  place-items: center;
+}
+.viewer-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  will-change: transform;
+}
+.viewer-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  opacity: 0.9;
+}
+.viewer-prev {
+  left: 8px;
+}
+.viewer-next {
+  right: 8px;
+}
+.viewer button:focus-visible,
+.viewer a:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+.viewer strong,
+.viewer p {
   color: #fff;
 }
