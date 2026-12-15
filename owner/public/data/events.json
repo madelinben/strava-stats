@@ -37,16 +37,6 @@
     "officialResultsUrl": "https://results.resultsbase.net/myresults.aspx?CId=8&RId=21255&EId=1&AId=13038"
   },
   {
-    "id": "tatton-half-2026",
-    "title": "Tatton Park Half Marathon",
-    "distanceKm": 21.1,
-    "activityType": "Run",
-    "date": "2026-11-08",
-    "link": "https://www.runthrough.co.uk/event/runtatton-half-marathon-november-2026",
-    "imageUrl": "https://cloudfront.runthrough.co.uk/uploads/public/media/images/UTWnwFwdCwvnk8hPeFCpfpxAcbWG6GJH9XO2l9LZ/UTWnwFwdCwvnk8hPeFCpfpxAcbWG6GJH9XO2l9LZ.png",
-    "description": "RunThrough closed-road half marathon in Tatton Park, Cheshire."
-  },
-  {
     "id": "chester-santa-dash-2026",
     "title": "Chester Santa Dash",
     "distanceKm": 3.75,
