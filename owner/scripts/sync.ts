@@ -50,7 +50,8 @@ let refreshToken = process.env.STRAVA_REFRESH_TOKEN;
 
 const MAX_PAGES = 40;
 const PER_PAGE = 100;
-const MAX_429_RETRIES = 3;
+// Strava allows 100 requests per 15 minutes: when limited, wait out the window (Retry-After, up to 15 min) and carry on.
+const MAX_429_RETRIES = 6;
 /** Min run distance to bother fetching detail for best efforts (5k). */
 const MIN_EFFORT_DISTANCE_M = 5000;
 /** Stream fetches per sync — Strava allows 100 req/15 min (1000/day), and best
@@ -83,7 +84,7 @@ async function stravaFetch(url: string, accessToken: string, attempt = 0): Promi
       throw new Error('Strava rate limit (429) — aborting to avoid retry storm');
     }
     const retryAfter = Number(res.headers.get('Retry-After') ?? 60);
-    const waitMs = Math.min(Math.max(retryAfter, 15), 300) * 1000;
+    const waitMs = Math.min(Math.max(retryAfter, 15), 900) * 1000;
     console.warn(`429 from Strava — waiting ${waitMs / 1000}s (attempt ${attempt + 1})`);
     await sleep(waitMs);
     return stravaFetch(url, accessToken, attempt + 1);
