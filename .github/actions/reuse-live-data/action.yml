@@ -16,6 +16,12 @@ runs:
         python3 - <<'PY'
         import json, subprocess
         d = json.load(open('public/data/dashboard.json'))
+        # Best efforts for the Android widget, rebuilt from the reused dashboard.
+        y = d['years'].get('all') or d['years'].get(str(d.get('currentYear'))) or {}
+        pbs = {p['id']: p for p in y.get('running', {}).get('distancePbs', [])}
+        json.dump({'generatedAt': d.get('generatedAt'), 'pbs': [
+            {'label': label, 'value': pbs.get(i, {}).get('value', '—'), 'pace': pbs.get(i, {}).get('pace', '—')}
+            for i, label in (('5k', '5k'), ('10k', '10k'), ('half', '21.1k'))]}, open('public/data/running-pbs.json', 'w'))
         ids = {a['id'] for y in d['years'].values() for a in y.get('activityLog', [])}
         for i in sorted(ids):
             subprocess.run(['curl', '-fsS', '-o', f'public/data/streams/{i}.json', f'https://madelinben.github.io/strava-stats/data/streams/{i}.json'], stderr=subprocess.DEVNULL)
