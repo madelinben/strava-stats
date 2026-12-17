@@ -77,7 +77,7 @@ pnpm run dev
 | --- | --- |
 | `pnpm run auth` | One-time OAuth; print refresh token |
 | `pnpm run sync` | Fetch Strava → reduce stats → `dashboard.json` + `version.json` (cache buster) |
-| `pnpm run parkruns:update` | Refresh hardcoded UK/IE parkrun lat/lng list (free, no key) |
+| `pnpm run parkrun-locations:update` | Refresh hardcoded UK/IE parkrun lat/lng list (free, no key) |
 | `pnpm run dev` | Vite dev server |
 | `pnpm run build` | Production build (`base: /strava-stats/`) |
 
@@ -88,3 +88,7 @@ Weekly compliance is deterministic (no AI): easy-run count, speed session detect
 ## PR previews (optional)
 
 Add the **preview** label to a pull request from this repo and the *PR preview* workflow builds it against the live data and publishes it at `https://madelinben.github.io/strava-stats/pr-preview/pr-<number>/`, with a link (and QR code for your phone) posted on the PR. It updates on each push and is removed when you remove the label or close the PR. Without the label nothing is deployed.
+
+## Christmas Day / New Year's Day parkruns
+
+The Alphabeteer festive cells read `owner/public/data/parkrun-special-events.json`, a hardcoded snapshot (like `parkrun-locations.json`) of the events on parkrun's [special events table](https://www.parkrun.org.uk/special-events/) as of the `updatedAt` date. Each entry is an event slug from `parkrun-locations.json` (which supplies the lat/lng) and a start time. It covers UK senior events only and is edited by hand, so refresh it from that page as clubs confirm.

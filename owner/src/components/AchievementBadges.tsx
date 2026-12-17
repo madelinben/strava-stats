@@ -9,7 +9,7 @@ const BadgeExport = lazy(() =>
 );
 
 async function fetchParkruns(): Promise<ParkrunsData> {
-  const url = `${import.meta.env.BASE_URL}data/parkruns.json`;
+  const url = `${import.meta.env.BASE_URL}data/parkrun-locations.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load parkrun list (${res.status})`);
   return res.json() as Promise<ParkrunsData>;

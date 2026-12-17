@@ -33,7 +33,7 @@ async function mockDashboard(page: Page, extraRuns: Array<Pick<Point, 'name' | '
 }
 
 async function mockFestive(page: Page, christmas: Record<string, string>, newYear: Record<string, string> = {}) {
-  await page.route('**/data/festive.json', (route) =>
+  await page.route('**/data/parkrun-special-events.json', (route) =>
     route.fulfill({
       json: { updatedAt: '2026-12-01', season: '2026/27', source: 'test', christmas, newYear },
     }),
@@ -116,4 +116,19 @@ test('events page does not scroll sideways', async ({ page }) => {
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('the committed festive snapshot lists events for both days', async ({ page }) => {
+  await mockDashboard(page);
+  await page.goto('#events');
+
+  for (const [cell, heading] of [
+    [cells(page).christmas, /Christmas Day/],
+    [cells(page).newYear, /New Year's Day/],
+  ] as const) {
+    await cell.click();
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.locator('.alphabeteer-list li')).toHaveCount(3);
+    await expect(page.getByText(/list from/)).toBeVisible();
+  }
 });

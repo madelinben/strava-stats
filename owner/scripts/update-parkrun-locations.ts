@@ -1,14 +1,14 @@
 /**
- * Regenerate public/data/parkruns.json from parkrun's public events feed.
+ * Regenerate public/data/parkrun-locations.json from parkrun's public events feed.
  * Free, no API key. Run occasionally when new events launch:
- *   pnpm run parkruns:update
+ *   pnpm run parkrun-locations:update
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(ROOT, 'public', 'data', 'parkruns.json');
+const OUT = join(ROOT, 'public', 'data', 'parkrun-locations.json');
 const SOURCE = 'https://images.parkrun.com/events.json';
 const UK_IE = new Set([97, 42]);
 
