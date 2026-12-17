@@ -13,6 +13,9 @@ import { GroupCards } from './components/GroupCards';
 import { TrainingPlan } from './components/TrainingPlan';
 import { ComplianceCard } from './components/ComplianceCard';
 import { AlphabeteerFinder } from './components/AlphabeteerFinder';
+import { ParkrunSpecialEvents } from './components/ParkrunSpecialEvents';
+import { SearchLocation } from './components/SearchLocation';
+import { SearchLocationProvider } from './hooks/useSearchLocation';
 import { AchievementBadges } from './components/AchievementBadges';
 import { DevToolbar } from './components/DevToolbar';
 import { RouteExportProvider } from './components/export/RouteExportProvider';
@@ -395,7 +398,11 @@ export default function App() {
           ) : null}
 
           {view === 'events' ? (
-            <>
+            <SearchLocationProvider>
+              <section id="parkrun-location" aria-labelledby="location-title">
+                <h2 id="location-title">Your location</h2>
+                <SearchLocation />
+              </section>
               <section id="parkrun-achievements" aria-labelledby="ach-title">
                 <h2 id="ach-title">Parkrun achievements</h2>
                 <AchievementBadges activityLog={allActivityLog} events={events} runPoints={allRunPoints} />
@@ -404,7 +411,11 @@ export default function App() {
                 <h2 id="finder-title">Find your next parkrun letter</h2>
                 <AlphabeteerFinder runPoints={activeYear.pointsByBucket['run'] ?? []} />
               </section>
-            </>
+              <section id="parkrun-special-events" aria-labelledby="special-events-title">
+                <h2 id="special-events-title">Parkrun special events</h2>
+                <ParkrunSpecialEvents runPoints={allRunPoints} />
+              </section>
+            </SearchLocationProvider>
           ) : null}
 
           {view === 'gallery' ? (

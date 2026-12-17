@@ -1,4 +1,4 @@
-import type { LatLng, ParkrunEvent } from './parkrun';
+import type { LatLng, ParkrunLocation } from './parkrun';
 
 export interface PlaceResult {
   label: string;
@@ -27,7 +27,7 @@ const norm = (s: string): string =>
 export function searchPlaces(
   query: string,
   towns: TownRow[],
-  events: ParkrunEvent[],
+  locations: ParkrunLocation[],
   limit = 8,
 ): PlaceResult[] {
   const q = norm(query);
@@ -47,9 +47,9 @@ export function searchPlaces(
     scored.push({ r: { label: name, sub, lat, lng }, score });
   };
   for (const [, name, lat, lng] of towns) add(name, 'Town or city', lat, lng, 0);
-  for (const e of events) {
-    add(e.name, 'parkrun course', e.lat, e.lng, 1);
-    if (norm(e.location) !== norm(e.name)) add(e.location, `Near ${e.name} parkrun`, e.lat, e.lng, 2);
+  for (const loc of locations) {
+    add(loc.name, 'parkrun course', loc.lat, loc.lng, 1);
+    if (norm(loc.location) !== norm(loc.name)) add(loc.location, `Near ${loc.name} parkrun`, loc.lat, loc.lng, 2);
   }
   return scored
     .sort((a, b) => a.score - b.score || a.r.label.localeCompare(b.r.label))

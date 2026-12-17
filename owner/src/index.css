@@ -605,7 +605,7 @@ footer {
   filter: brightness(1.05);
 }
 
-.alphabeteer-origin {
+.search-location-origin {
   font-size: 12.5px;
   color: var(--text-secondary);
   margin: 0 0 14px;
@@ -2202,10 +2202,24 @@ footer {
   color: #fff;
 }
 
-/* Alphabeteer festive cells (Christmas Day / New Year's Day) */
-.letter-btn.festive-btn {
-  display: grid;
-  place-items: center;
-  font-size: 16px;
-  line-height: 1;
+/* Parkrun special events (Christmas Day / New Year's Day) */
+.special-event-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.letter-btn.special-event-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+.special-event-btn svg {
+  font-size: 20px;
+  flex: 0 0 auto;
 }

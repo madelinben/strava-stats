@@ -1,6 +1,6 @@
 import type { ActivityLite, TrackedEvent } from '../types';
 import { matchActivities } from './events';
-import { letterStatuses, type ParkrunEvent, type ParkrunVisit } from './parkrun';
+import { letterStatuses, type ParkrunLocation, type ParkrunVisit } from './parkrun';
 import { bucketForSport } from './sports';
 
 export interface Badge {
@@ -33,7 +33,7 @@ function formatEventDate(iso: string): string {
 export function computeBadges(
   activityLog: ActivityLite[],
   events: TrackedEvent[],
-  parkrun: { events: ParkrunEvent[]; visits: ParkrunVisit[] } | null,
+  parkrun: { locations: ParkrunLocation[]; visits: ParkrunVisit[] } | null,
 ): Badge[] {
   const badges: Badge[] = [];
 
@@ -89,7 +89,7 @@ export function computeBadges(
   }
 
   const alphabeteerComplete = parkrun
-    ? Object.values(letterStatuses(parkrun.events, parkrun.visits)).every((s) => s !== 'todo')
+    ? Object.values(letterStatuses(parkrun.locations, parkrun.visits)).every((s) => s !== 'todo')
     : false;
   badges.push({
     id: 'alphabeteer',
@@ -111,7 +111,7 @@ export function computeBadges(
     });
   }
 
-  const parkrunLocations = parkrun ? new Set(parkrun.visits.map((v) => v.event.slug)).size : 0;
+  const parkrunLocations = parkrun ? new Set(parkrun.visits.map((v) => v.location.slug)).size : 0;
   for (const tier of PARKRUN_TOURIST_TIERS) {
     badges.push({
       id: `parkrun-tourist-${tier}`,

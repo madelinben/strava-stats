@@ -1,14 +1,14 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { searchPlaces, type PlaceResult, type TownRow } from '../lib/place-search';
-import type { ParkrunEvent } from '../lib/parkrun';
+import type { ParkrunLocation } from '../lib/parkrun';
 import towns from '../data/towns.json';
 
 /** Type a town or parkrun course and pick it (ARIA combobox with a listbox; arrows, Enter, Escape). */
 export function PlaceSearch({
-  events,
+  locations,
   onPick,
 }: {
-  events: ParkrunEvent[];
+  locations: ParkrunLocation[];
   onPick: (place: PlaceResult) => void;
 }) {
   const [text, setText] = useState('');
@@ -16,7 +16,7 @@ export function PlaceSearch({
   const [active, setActive] = useState(0);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchPlaces(text, towns as TownRow[], events), [text, events]);
+  const results = useMemo(() => searchPlaces(text, towns as TownRow[], locations), [text, locations]);
   const showList = open && text.trim().length >= 2;
 
   function choose(p: PlaceResult) {
