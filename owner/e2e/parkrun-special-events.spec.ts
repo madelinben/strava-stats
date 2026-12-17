@@ -33,7 +33,7 @@ async function mockDashboard(page: Page, extraRuns: Array<Pick<Point, 'name' | '
 }
 
 async function mockFestive(page: Page, christmas: Record<string, string>, newYear: Record<string, string> = {}) {
-  await page.route('**/data/festive.json', (route) =>
+  await page.route('**/data/parkrun-special-events.json', (route) =>
     route.fulfill({
       json: { updatedAt: '2026-12-01', season: '2026/27', source: 'test', christmas, newYear },
     }),

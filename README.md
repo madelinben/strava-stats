@@ -77,7 +77,7 @@ pnpm run dev
 | --- | --- |
 | `pnpm run auth` | One-time OAuth; print refresh token |
 | `pnpm run sync` | Fetch Strava → reduce stats → `dashboard.json` + `version.json` (cache buster) |
-| `pnpm run parkruns:update` | Refresh hardcoded UK/IE parkrun lat/lng list (free, no key) |
+| `pnpm run parkrun-locations:update` | Refresh hardcoded UK/IE parkrun lat/lng list (free, no key) |
 | `pnpm run dev` | Vite dev server |
 | `pnpm run build` | Production build (`base: /strava-stats/`) |
 
@@ -91,4 +91,4 @@ Add the **preview** label to a pull request from this repo and the *PR preview* 
 
 ## Christmas Day / New Year's Day parkruns
 
-The Alphabeteer festive cells read `owner/public/data/festive.json`, a hardcoded snapshot (like `parkruns.json`) of the events on parkrun's [special events table](https://www.parkrun.org.uk/special-events/) as of the `updatedAt` date. Each entry is an event slug from `parkruns.json` (which supplies the lat/lng) and a start time. It covers UK senior events only and is edited by hand, so refresh it from that page as clubs confirm.
+The Alphabeteer festive cells read `owner/public/data/parkrun-special-events.json`, a hardcoded snapshot (like `parkrun-locations.json`) of the events on parkrun's [special events table](https://www.parkrun.org.uk/special-events/) as of the `updatedAt` date. Each entry is an event slug from `parkrun-locations.json` (which supplies the lat/lng) and a start time. It covers UK senior events only and is edited by hand, so refresh it from that page as clubs confirm.

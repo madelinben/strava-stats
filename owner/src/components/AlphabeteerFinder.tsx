@@ -26,7 +26,7 @@ import {
 } from '../lib/parkrun';
 
 async function fetchParkruns(): Promise<ParkrunsData> {
-  const url = `${import.meta.env.BASE_URL}data/parkruns.json`;
+  const url = `${import.meta.env.BASE_URL}data/parkrun-locations.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load parkrun list (${res.status})`);
   return res.json() as Promise<ParkrunsData>;
@@ -34,7 +34,7 @@ async function fetchParkruns(): Promise<ParkrunsData> {
 
 /** Missing file (older deploys) reads as "no list yet" rather than an error. */
 async function fetchFestive(): Promise<FestiveData | null> {
-  const url = `${import.meta.env.BASE_URL}data/festive.json`;
+  const url = `${import.meta.env.BASE_URL}data/parkrun-special-events.json`;
   const res = await fetch(url);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Could not load festive parkrun list (${res.status})`);

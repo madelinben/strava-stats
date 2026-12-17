@@ -11,7 +11,7 @@
     "sync": "tsx scripts/sync.ts",
     "auth": "tsx scripts/auth.ts",
     "seed": "tsx scripts/seed.ts",
-    "parkruns:update": "tsx scripts/update-parkruns.ts",
+    "parkrun-locations:update": "tsx scripts/update-parkrun-locations.ts",
     "typecheck": "tsc -b --noEmit",
     "test": "tsx --test src/lib/geo.test.ts src/lib/theme.test.ts src/lib/sports.test.ts src/lib/export/frame.test.ts src/lib/place-search.test.ts src/lib/gallery.test.ts src/lib/parkrun.test.ts",
     "lint": "eslint .",
