@@ -117,3 +117,18 @@ test('events page does not scroll sideways', async ({ page }) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('the committed festive snapshot lists events for both days', async ({ page }) => {
+  await mockDashboard(page);
+  await page.goto('#events');
+
+  for (const [cell, heading] of [
+    [cells(page).christmas, /Christmas Day/],
+    [cells(page).newYear, /New Year's Day/],
+  ] as const) {
+    await cell.click();
+    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.locator('.alphabeteer-list li')).toHaveCount(3);
+    await expect(page.getByText(/list from/)).toBeVisible();
+  }
+});

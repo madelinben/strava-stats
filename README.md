@@ -88,3 +88,13 @@ Weekly compliance is deterministic (no AI): easy-run count, speed session detect
 ## PR previews (optional)
 
 Add the **preview** label to a pull request from this repo and the *PR preview* workflow builds it against the live data and publishes it at `https://madelinben.github.io/strava-stats/pr-preview/pr-<number>/`, with a link (and QR code for your phone) posted on the PR. It updates on each push and is removed when you remove the label or close the PR. Without the label nothing is deployed.
+
+## Christmas Day / New Year's Day parkruns
+
+The Alphabeteer festive cells read `owner/public/data/festive.json`, a snapshot of parkrun's [special events table](https://www.parkrun.org.uk/special-events/). parkrun blocks automated requests to that page, so it is not fetched in CI. To refresh it (clubs keep confirming through December), copy the table from your browser into a text file and run, from `owner/`:
+
+```
+pnpm run festive:import path/to/table.txt 2026/27
+```
+
+Only senior events already in `parkruns.json` are kept; it prints any running events it couldn't match (usually new events, so run `pnpm run parkruns:update` too). That page covers the UK only, so Irish events would need the equivalent table from parkrun.ie.

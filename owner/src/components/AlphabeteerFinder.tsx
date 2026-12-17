@@ -353,6 +353,10 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
               <p className="muted" style={{ marginBottom: 8 }}>
                 Nearest events running on {festive.label}
                 {festiveQuery.data?.season ? ` ${festiveQuery.data.season}` : ''}
+                {festiveQuery.data?.updatedAt
+                  ? ` (list from ${new Date(festiveQuery.data.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})`
+                  : ''}
+                . Usually a 9am start — check the event page before you go.
               </p>
               <ul className="alphabeteer-list">
                 {nearestFestiveEvents.map((event, i) => (
