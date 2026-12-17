@@ -179,3 +179,48 @@ export function visitsForLetter(
   }
   return out;
 }
+
+/** Which events hold a Christmas Day / New Year's Day run, keyed by event slug → start time. */
+export interface FestiveData {
+  updatedAt: string | null;
+  /** e.g. "2026/27", from the special-events page title; null when unknown. */
+  season: string | null;
+  source: string;
+  christmas: Record<string, string>;
+  newYear: Record<string, string>;
+}
+
+export type FestiveKey = 'christmas' | 'newYear';
+
+export interface FestiveDay {
+  key: FestiveKey;
+  label: string;
+  /** MM-DD of the run, compared against Strava activity dates. */
+  monthDay: string;
+}
+
+export const FESTIVE_DAYS: readonly FestiveDay[] = [
+  { key: 'christmas', label: 'Christmas Day', monthDay: '12-25' },
+  { key: 'newYear', label: "New Year's Day", monthDay: '01-01' },
+];
+
+/** Parkrun visits on that day of the year, oldest first. */
+export function festiveVisits(visits: ParkrunVisit[], monthDay: string): ParkrunVisit[] {
+  return visits
+    .filter((v) => v.date.slice(5, 10) === monthDay)
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Nearest events that have announced a run on the festive day, with their start time. */
+export function nearestFestive(
+  events: ParkrunEvent[],
+  times: Record<string, string>,
+  origin: LatLng,
+  limit = 3,
+): Array<ParkrunEvent & { distanceKm: number; time: string }> {
+  return events
+    .filter((e) => Object.hasOwn(times, e.slug))
+    .map((e) => ({ ...e, distanceKm: distanceKm(origin, e), time: times[e.slug] }))
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
+}

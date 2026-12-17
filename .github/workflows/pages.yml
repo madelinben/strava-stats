@@ -102,6 +102,12 @@ jobs:
         working-directory: owner
         run: pnpm run sync
 
+      # Christmas Day / New Year's Day events for the Alphabeteer festive cells. Best effort: a parkrun
+      # outage or layout change keeps the committed festive.json rather than failing the deploy.
+      - name: Update festive parkrun list
+        working-directory: owner
+        run: pnpm run festive:update || echo "::warning::Could not refresh festive.json; using the committed copy"
+
       - name: Build owner dashboard
         working-directory: owner
         run: pnpm run build

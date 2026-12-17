@@ -12,6 +12,7 @@
     "auth": "tsx scripts/auth.ts",
     "seed": "tsx scripts/seed.ts",
     "parkruns:update": "tsx scripts/update-parkruns.ts",
+    "festive:update": "tsx scripts/update-festive.ts",
     "typecheck": "tsc -b --noEmit",
     "test": "tsx --test src/lib/geo.test.ts src/lib/theme.test.ts src/lib/sports.test.ts src/lib/export/frame.test.ts src/lib/place-search.test.ts src/lib/gallery.test.ts"
   },
