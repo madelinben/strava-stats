@@ -12,19 +12,19 @@ interface Dashboard {
   years: Record<string, { pointsByBucket: Record<string, Point[]> }>;
 }
 
-const FESTIVE = /-(12-25|01-01)$/;
+const SPECIAL_EVENT_DATE = /-(12-25|01-01)$/;
 const CHESTER = { lat: 53.2078, lng: -2.90237 };
 
 /**
  * Serve the seeded dashboard with any 25 Dec / 1 Jan runs removed, then add
- * `extraRuns` to every year so the test controls which festive cell is done.
+ * `extraRuns` to every year so the test controls which special event cell is done.
  */
 async function mockDashboard(page: Page, extraRuns: Array<Pick<Point, 'name' | 'date'>> = []) {
   await page.route('**/data/dashboard.json', async (route) => {
     const res = await route.fetch();
     const data = (await res.json()) as Dashboard;
     for (const year of Object.values(data.years)) {
-      const runs = (year.pointsByBucket.run ?? []).filter((p) => !FESTIVE.test(p.date));
+      const runs = (year.pointsByBucket.run ?? []).filter((p) => !SPECIAL_EVENT_DATE.test(p.date));
       extraRuns.forEach((r, i) => runs.push({ id: 9_000_000 + i, ...CHESTER, ...r }));
       year.pointsByBucket.run = runs;
     }
@@ -32,7 +32,7 @@ async function mockDashboard(page: Page, extraRuns: Array<Pick<Point, 'name' | '
   });
 }
 
-async function mockFestive(page: Page, christmas: Record<string, string>, newYear: Record<string, string> = {}) {
+async function mockSpecialEvents(page: Page, christmas: Record<string, string>, newYear: Record<string, string> = {}) {
   await page.route('**/data/parkrun-special-events.json', (route) =>
     route.fulfill({
       json: { updatedAt: '2026-12-01', season: '2026/27', source: 'test', christmas, newYear },
@@ -49,9 +49,9 @@ function cells(page: Page) {
   };
 }
 
-test('festive cells sit after Z and are red when not done', async ({ page }) => {
+test('special event cells sit after Z and are red when not done', async ({ page }) => {
   await mockDashboard(page);
-  await mockFestive(page, {});
+  await mockSpecialEvents(page, {});
   await page.goto('#events');
 
   const { grid, christmas, newYear } = cells(page);
@@ -64,7 +64,7 @@ test('festive cells sit after Z and are red when not done', async ({ page }) => 
 
 test('a parkrun on 25 December turns the Christmas cell green only', async ({ page }) => {
   await mockDashboard(page, [{ name: 'Parkrun 99', date: '2026-12-25' }]);
-  await mockFestive(page, { chester: '09:00' });
+  await mockSpecialEvents(page, { chester: '09:00' });
   await page.goto('#events');
 
   const { christmas, newYear } = cells(page);
@@ -81,7 +81,7 @@ test('a parkrun on 25 December turns the Christmas cell green only', async ({ pa
 test('Christmas cell lists the nearest events running that day, nearest first', async ({ page }) => {
   await mockDashboard(page);
   // No saved location in a fresh browser, so distances are from London.
-  await mockFestive(page, { chester: '09:00', bushy: '09:00', delamere: '10:00' }, { chester: '10:30' });
+  await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00', delamere: '10:00' }, { chester: '10:30' });
   await page.goto('#events');
 
   await cells(page).christmas.click();
@@ -97,9 +97,9 @@ test('Christmas cell lists the nearest events running that day, nearest first', 
   await expect(items.nth(0)).toContainText('10:30 start');
 });
 
-test('shows a message when no festive list has been published', async ({ page }) => {
+test('shows a message when no special events list has been published', async ({ page }) => {
   await mockDashboard(page);
-  await mockFestive(page, {});
+  await mockSpecialEvents(page, {});
   await page.goto('#events');
 
   await cells(page).christmas.click();
@@ -108,7 +108,7 @@ test('shows a message when no festive list has been published', async ({ page })
 
 test('events page does not scroll sideways', async ({ page }) => {
   await mockDashboard(page);
-  await mockFestive(page, { chester: '09:00' });
+  await mockSpecialEvents(page, { chester: '09:00' });
   await page.goto('#events');
   await expect(cells(page).christmas).toBeVisible();
 
@@ -118,7 +118,7 @@ test('events page does not scroll sideways', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('the committed festive snapshot lists events for both days', async ({ page }) => {
+test('the committed special events data lists events for both days', async ({ page }) => {
   await mockDashboard(page);
   await page.goto('#events');
 

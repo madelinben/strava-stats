@@ -38,7 +38,7 @@ async function main(): Promise<void> {
 
   const features = raw.events.features.filter((f) => f.properties.seriesid === 1);
 
-  const toEvent = (f: Feature) => {
+  const toLocation = (f: Feature) => {
     const [lng, lat] = f.geometry.coordinates;
     const name = f.properties.EventShortName;
     const cc = f.properties.countrycode;
@@ -54,14 +54,14 @@ async function main(): Promise<void> {
     };
   };
 
-  const ukIe = features.filter((f) => UK_IE.has(f.properties.countrycode)).map(toEvent);
+  const ukIe = features.filter((f) => UK_IE.has(f.properties.countrycode)).map(toLocation);
   const zWorld = features
     .filter((f) => !UK_IE.has(f.properties.countrycode))
-    .map(toEvent)
-    .filter((e) => e.letter === 'Z');
+    .map(toLocation)
+    .filter((loc) => loc.letter === 'Z');
 
-  const events = [...ukIe, ...zWorld]
-    .filter((e) => /^[A-Z]$/.test(e.letter))
+  const locations = [...ukIe, ...zWorld]
+    .filter((loc) => /^[A-Z]$/.test(loc.letter))
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const out = {
@@ -70,12 +70,12 @@ async function main(): Promise<void> {
     source: SOURCE,
     notes:
       'Senior 5k events only. Letter = first character of EventShortName. No X events currently exist worldwide.',
-    events,
+    locations,
   };
 
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(out), 'utf8');
-  console.log(`Wrote ${events.length} events → ${OUT}`);
+  console.log(`Wrote ${locations.length} locations → ${OUT}`);
 }
 
 main().catch((err) => {

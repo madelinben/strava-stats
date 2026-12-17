@@ -2,17 +2,17 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { ActivityLite, MapPoint, TrackedEvent } from '../types';
 import { computeBadges, type Badge } from '../lib/badges';
-import { matchParkrunVisits, type ParkrunsData } from '../lib/parkrun';
+import { matchParkrunVisits, type ParkrunLocationsData } from '../lib/parkrun';
 
 const BadgeExport = lazy(() =>
   import('./export/BadgeExport').then((m) => ({ default: m.BadgeExport })),
 );
 
-async function fetchParkruns(): Promise<ParkrunsData> {
+async function fetchParkrunLocations(): Promise<ParkrunLocationsData> {
   const url = `${import.meta.env.BASE_URL}data/parkrun-locations.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load parkrun list (${res.status})`);
-  return res.json() as Promise<ParkrunsData>;
+  return res.json() as Promise<ParkrunLocationsData>;
 }
 
 function BadgeIcon({ label, color, unlocked }: { label: string; color: string; unlocked: boolean }) {
@@ -36,11 +36,11 @@ export function AchievementBadges({
   runPoints: MapPoint[];
 }) {
   const [exporting, setExporting] = useState<Badge | null>(null);
-  const { data } = useQuery({ queryKey: ['parkruns'], queryFn: fetchParkruns });
+  const { data } = useQuery({ queryKey: ['parkrun-locations'], queryFn: fetchParkrunLocations });
 
   const parkrun = useMemo(() => {
     if (!data) return null;
-    return { events: data.events, visits: matchParkrunVisits(runPoints, data.events) };
+    return { locations: data.locations, visits: matchParkrunVisits(runPoints, data.locations) };
   }, [data, runPoints]);
 
   const badges = useMemo(

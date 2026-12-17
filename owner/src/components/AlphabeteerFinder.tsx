@@ -8,40 +8,40 @@ import { PlaceSearch } from './PlaceSearch';
 import { toLatLng, type PlaceResult } from '../lib/place-search';
 import {
   DEFAULT_LOCATION,
-  FESTIVE_DAYS,
+  SPECIAL_EVENT_DAYS,
   LETTERS,
-  festiveVisits,
+  specialEventVisits,
   formatDistance,
   letterStatuses,
   matchParkrunVisits,
-  nearestFestive,
+  nearestForSpecialEvent,
   nearestForLetter,
   nearestNewLetter,
   visitsForLetter,
-  type FestiveData,
-  type FestiveKey,
+  type ParkrunSpecialEventsData,
+  type SpecialEventKey,
   type LatLng,
   type LetterStatus,
-  type ParkrunsData,
+  type ParkrunLocationsData,
 } from '../lib/parkrun';
 
-async function fetchParkruns(): Promise<ParkrunsData> {
+async function fetchParkrunLocations(): Promise<ParkrunLocationsData> {
   const url = `${import.meta.env.BASE_URL}data/parkrun-locations.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load parkrun list (${res.status})`);
-  return res.json() as Promise<ParkrunsData>;
+  return res.json() as Promise<ParkrunLocationsData>;
 }
 
 /** Missing file (older deploys) reads as "no list yet" rather than an error. */
-async function fetchFestive(): Promise<FestiveData | null> {
+async function fetchParkrunSpecialEvents(): Promise<ParkrunSpecialEventsData | null> {
   const url = `${import.meta.env.BASE_URL}data/parkrun-special-events.json`;
   const res = await fetch(url);
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`Could not load festive parkrun list (${res.status})`);
-  return res.json() as Promise<FestiveData>;
+  if (!res.ok) throw new Error(`Could not load parkrun special events (${res.status})`);
+  return res.json() as Promise<ParkrunSpecialEventsData>;
 }
 
-const FESTIVE_ICONS: Record<FestiveKey, IconType> = {
+const SPECIAL_EVENT_ICONS: Record<SpecialEventKey, IconType> = {
   christmas: MdAcUnit,
   newYear: MdCelebration,
 };
@@ -96,7 +96,7 @@ function statusClass(status: LetterStatus): string {
 }
 
 export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
-  // A letter A–Z, or a festive cell key ('christmas' / 'newYear')
+  // A letter A–Z, or a special event cell key ('christmas' / 'newYear')
   const [letter, setLetter] = useState('C');
   // Location hierarchy: saved > browser (on click only) > London
   const [saved] = useState(loadOrigin);
@@ -110,23 +110,23 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
   const [locationError, setLocationError] = useState<string | null>(null);
 
   const { data, isPending, isError } = useQuery({
-    queryKey: ['parkruns'],
-    queryFn: fetchParkruns,
+    queryKey: ['parkrun-locations'],
+    queryFn: fetchParkrunLocations,
   });
 
-  const festiveQuery = useQuery({
-    queryKey: ['parkruns-festive'],
-    queryFn: fetchFestive,
+  const specialEventsQuery = useQuery({
+    queryKey: ['parkrun-special-events'],
+    queryFn: fetchParkrunSpecialEvents,
   });
 
   const visits = useMemo(() => {
     if (!data) return [];
-    return matchParkrunVisits(runPoints, data.events);
+    return matchParkrunVisits(runPoints, data.locations);
   }, [data, runPoints]);
 
   const statuses = useMemo(() => {
     if (!data) return {} as Record<string, LetterStatus>;
-    return letterStatuses(data.events, visits);
+    return letterStatuses(data.locations, visits);
   }, [data, visits]);
 
   const doneCount = useMemo(
@@ -134,27 +134,27 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
     [statuses],
   );
 
-  const festive = FESTIVE_DAYS.find((d) => d.key === letter);
+  const specialEvent = SPECIAL_EVENT_DAYS.find((d) => d.key === letter);
 
-  const festiveDone = useMemo(() => {
-    const out = {} as Record<FestiveKey, boolean>;
-    for (const d of FESTIVE_DAYS) out[d.key] = festiveVisits(visits, d.monthDay).length > 0;
+  const specialEventDone = useMemo(() => {
+    const out = {} as Record<SpecialEventKey, boolean>;
+    for (const d of SPECIAL_EVENT_DAYS) out[d.key] = specialEventVisits(visits, d.monthDay).length > 0;
     return out;
   }, [visits]);
 
   const nearest = useMemo(() => {
-    if (!data || festive) return [];
-    return nearestForLetter(data.events, letter, origin, 3);
-  }, [data, festive, letter, origin]);
+    if (!data || specialEvent) return [];
+    return nearestForLetter(data.locations, letter, origin, 3);
+  }, [data, specialEvent, letter, origin]);
 
-  const nearestFestiveEvents = useMemo(() => {
-    if (!data || !festive || !festiveQuery.data) return [];
-    return nearestFestive(data.events, festiveQuery.data[festive.key], origin, 3);
-  }, [data, festive, festiveQuery.data, origin]);
+  const nearestSpecialEvents = useMemo(() => {
+    if (!data || !specialEvent || !specialEventsQuery.data) return [];
+    return nearestForSpecialEvent(data.locations, specialEventsQuery.data[specialEvent.key], origin, 3);
+  }, [data, specialEvent, specialEventsQuery.data, origin]);
 
-  const festiveCompleted = useMemo(
-    () => (festive ? festiveVisits(visits, festive.monthDay) : []),
-    [festive, visits],
+  const specialEventCompleted = useMemo(
+    () => (specialEvent ? specialEventVisits(visits, specialEvent.monthDay) : []),
+    [specialEvent, visits],
   );
 
   const completedHere = useMemo(
@@ -207,14 +207,14 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
   async function findNearest() {
     if (!data) return;
     const from = locationSource === 'default' ? await locate() : origin;
-    const next = nearestNewLetter(data.events, statuses, from);
+    const next = nearestNewLetter(data.locations, statuses, from);
     if (!next) return;
     // flushSync so focus lands on the heading after it shows the new letter
     flushSync(() => setLetter(next.letter));
     heading.current?.focus();
   }
 
-  const allDone = !!data && !nearestNewLetter(data.events, statuses, origin);
+  const allDone = !!data && !nearestNewLetter(data.locations, statuses, origin);
 
   return (
     <div className="card alphabeteer">
@@ -243,7 +243,7 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
         </div>
       </div>
 
-      {data ? <PlaceSearch events={data.events} onPick={pickPlace} /> : null}
+      {data ? <PlaceSearch locations={data.locations} onPick={pickPlace} /> : null}
 
       <p className="alphabeteer-origin">
         {locationSource === 'place'
@@ -297,14 +297,14 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
             </button>
           );
         })}
-        {FESTIVE_DAYS.map((d) => {
-          const Icon = FESTIVE_ICONS[d.key];
-          const done = festiveDone[d.key];
+        {SPECIAL_EVENT_DAYS.map((d) => {
+          const Icon = SPECIAL_EVENT_ICONS[d.key];
+          const done = specialEventDone[d.key];
           return (
             <button
               key={d.key}
               type="button"
-              className={`letter-btn festive-btn ${done ? 'letter-done' : 'letter-todo'}${letter === d.key ? ' is-active' : ''}`}
+              className={`letter-btn special-event-btn ${done ? 'letter-done' : 'letter-todo'}${letter === d.key ? ' is-active' : ''}`}
               onClick={() => setLetter(d.key)}
               aria-pressed={letter === d.key}
               aria-label={`${d.label} parkrun — ${done ? 'done' : 'not done yet'}`}
@@ -316,61 +316,61 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
         })}
       </div>
 
-      {festive ? (
+      {specialEvent ? (
         <div className="alphabeteer-results">
           <h3 className="alphabeteer-letter-heading" ref={heading} tabIndex={-1}>
-            <span>{festive.label}</span>
-            {festiveDone[festive.key] ? (
+            <span>{specialEvent.label}</span>
+            {specialEventDone[specialEvent.key] ? (
               <span className="status-pill status-met" style={{ marginLeft: 8 }}>
                 done
               </span>
             ) : null}
           </h3>
 
-          {festiveCompleted.length > 0 ? (
+          {specialEventCompleted.length > 0 ? (
             <div className="alphabeteer-done-box">
               <strong>Completed:</strong>{' '}
-              {festiveCompleted.map((v) => `${v.event.name} (${v.date})`).join(' · ')}
+              {specialEventCompleted.map((v) => `${v.location.name} (${v.date})`).join(' · ')}
             </div>
           ) : null}
 
-          {isPending || festiveQuery.isPending ? (
-            <p className="muted">Loading {festive.label} events…</p>
+          {isPending || specialEventsQuery.isPending ? (
+            <p className="muted">Loading {specialEvent.label} events…</p>
           ) : null}
-          {isError || festiveQuery.isError ? (
-            <p className="alphabeteer-warn">Could not load {festive.label} events.</p>
+          {isError || specialEventsQuery.isError ? (
+            <p className="alphabeteer-warn">Could not load {specialEvent.label} events.</p>
           ) : null}
 
-          {data && festiveQuery.isSuccess && nearestFestiveEvents.length === 0 ? (
+          {data && specialEventsQuery.isSuccess && nearestSpecialEvents.length === 0 ? (
             <p className="muted">
-              No {festive.label} parkruns listed yet. parkrun publishes them on its
+              No {specialEvent.label} parkruns listed yet. parkrun publishes them on its
               special events page in late autumn.
             </p>
           ) : null}
 
-          {nearestFestiveEvents.length > 0 ? (
+          {nearestSpecialEvents.length > 0 ? (
             <>
               <p className="muted" style={{ marginBottom: 8 }}>
-                Nearest events running on {festive.label}
-                {festiveQuery.data?.season ? ` ${festiveQuery.data.season}` : ''}
-                {festiveQuery.data?.updatedAt
-                  ? ` (list from ${new Date(festiveQuery.data.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})`
+                Nearest events running on {specialEvent.label}
+                {specialEventsQuery.data?.season ? ` ${specialEventsQuery.data.season}` : ''}
+                {specialEventsQuery.data?.updatedAt
+                  ? ` (list from ${new Date(specialEventsQuery.data.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })})`
                   : ''}
                 . Usually a 9am start — check the event page before you go.
               </p>
               <ul className="alphabeteer-list">
-                {nearestFestiveEvents.map((event, i) => (
-                  <li key={event.slug}>
+                {nearestSpecialEvents.map((loc, i) => (
+                  <li key={loc.slug}>
                     <div className="alphabeteer-rank">{i + 1}</div>
                     <div className="alphabeteer-meta">
-                      <a href={event.url} target="_blank" rel="noreferrer">
-                        {event.name}
+                      <a href={loc.url} target="_blank" rel="noreferrer">
+                        {loc.name}
                       </a>
                       <div className="muted">
-                        {event.time} start · {event.location || event.country}
+                        {loc.time} start · {loc.location || loc.country}
                       </div>
                     </div>
-                    <div className="alphabeteer-dist">{formatDistance(event.distanceKm)}</div>
+                    <div className="alphabeteer-dist">{formatDistance(loc.distanceKm)}</div>
                   </li>
                 ))}
               </ul>
@@ -392,7 +392,7 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
             <div className="alphabeteer-done-box">
               <strong>Completed:</strong>{' '}
               {completedHere
-                .map((v) => `${v.event.name} (${v.date})`)
+                .map((v) => `${v.location.name} (${v.date})`)
                 .join(' · ')}
             </div>
           ) : null}
@@ -417,20 +417,20 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
                 Nearest options from your location
               </p>
               <ul className="alphabeteer-list">
-                {nearest.map((event, i) => (
-                  <li key={event.slug}>
+                {nearest.map((loc, i) => (
+                  <li key={loc.slug}>
                     <div className="alphabeteer-rank">{i + 1}</div>
                     <div className="alphabeteer-meta">
-                      <a href={event.url} target="_blank" rel="noreferrer">
-                        {event.name}
+                      <a href={loc.url} target="_blank" rel="noreferrer">
+                        {loc.name}
                       </a>
                       <div className="muted">
-                        {event.location || event.country}
-                        {event.country === 'INT' ? ' · abroad' : ` · ${event.country}`}
+                        {loc.location || loc.country}
+                        {loc.country === 'INT' ? ' · abroad' : ` · ${loc.country}`}
                       </div>
                     </div>
                     <div className="alphabeteer-dist">
-                      {formatDistance(event.distanceKm)}
+                      {formatDistance(loc.distanceKm)}
                     </div>
                   </li>
                 ))}
