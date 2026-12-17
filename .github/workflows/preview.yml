@@ -1,0 +1,80 @@
+name: PR preview
+
+# Opt-in: add the "preview" label to a pull request to publish it at
+#   https://madelinben.github.io/strava-stats/pr-preview/pr-<number>/
+# Remove the label or close the PR to delete the preview. Same-repo PRs only.
+# Uses the data already live on the site (no Strava calls).
+
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Separate from the site deploy's group so a preview never cancels a deploy.
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: >
+      github.event.pull_request.head.repo.full_name == github.repository && (
+        github.event.action == 'closed' ||
+        (github.event.action == 'unlabeled' && github.event.label.name == 'preview') ||
+        (github.event.action == 'labeled' && github.event.label.name == 'preview') ||
+        ((github.event.action == 'synchronize' || github.event.action == 'reopened') &&
+          contains(github.event.pull_request.labels.*.name, 'preview'))
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Decide deploy or remove
+        id: mode
+        run: |
+          if [ "${{ github.event.action }}" = "closed" ] || [ "${{ github.event.action }}" = "unlabeled" ]; then
+            echo "action=remove" >> "$GITHUB_OUTPUT"
+          else
+            echo "action=deploy" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup pnpm
+        if: steps.mode.outputs.action == 'deploy'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.7.0
+
+      - name: Setup Node
+        if: steps.mode.outputs.action == 'deploy'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: owner/pnpm-lock.yaml
+
+      # Throwaway build, so don't fail if the lockfile lags package.json
+      - name: Install
+        if: steps.mode.outputs.action == 'deploy'
+        working-directory: owner
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Reuse live data
+        if: steps.mode.outputs.action == 'deploy'
+        uses: ./.github/actions/reuse-live-data
+
+      - name: Build
+        if: steps.mode.outputs.action == 'deploy'
+        working-directory: owner
+        env:
+          VITE_BASE: /strava-stats/pr-preview/pr-${{ github.event.pull_request.number }}/
+        run: pnpm run build
+
+      - name: Publish or remove preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: owner/dist
+          action: ${{ steps.mode.outputs.action }}

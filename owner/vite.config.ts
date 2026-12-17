@@ -174,5 +174,6 @@ function devStravaAuthEndpoint(): Plugin {
 
 export default defineConfig({
   plugins: [react(), devSyncEndpoint(), devEventsEndpoint(), devStravaAuthEndpoint()],
-  base: '/strava-stats/',
+  // PR previews build under /strava-stats/pr-preview/pr-N/ (see .github/workflows/preview.yml)
+  base: process.env.VITE_BASE ?? '/strava-stats/',
 });
