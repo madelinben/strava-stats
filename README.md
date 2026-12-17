@@ -91,10 +91,4 @@ Add the **preview** label to a pull request from this repo and the *PR preview* 
 
 ## Christmas Day / New Year's Day parkruns
 
-The Alphabeteer festive cells read `owner/public/data/festive.json`, a snapshot of parkrun's [special events table](https://www.parkrun.org.uk/special-events/). parkrun blocks automated requests to that page, so it is not fetched in CI. To refresh it (clubs keep confirming through December), copy the table from your browser into a text file and run, from `owner/`:
-
-```
-pnpm run festive:import path/to/table.txt 2026/27
-```
-
-Only senior events already in `parkruns.json` are kept; it prints any running events it couldn't match (usually new events, so run `pnpm run parkruns:update` too). That page covers the UK only, so Irish events would need the equivalent table from parkrun.ie.
+The Alphabeteer festive cells read `owner/public/data/festive.json`, a hardcoded snapshot (like `parkruns.json`) of the events on parkrun's [special events table](https://www.parkrun.org.uk/special-events/) as of the `updatedAt` date. Each entry is an event slug from `parkruns.json` (which supplies the lat/lng) and a start time. It covers UK senior events only and is edited by hand, so refresh it from that page as clubs confirm.
