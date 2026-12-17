@@ -125,7 +125,7 @@ test('the Your location section sets the search origin for both sections', async
   await expect(special.first()).toContainText('Bushy Park');
 
   await page.locator('#parkrun-location').getByRole('combobox').fill('Chester');
-  await page.getByRole('option').first().click();
+  await page.getByRole('listbox', { name: 'Matching places' }).getByRole('option').first().click();
 
   await expect(page.getByText(/Searching from Chester/)).toBeVisible();
   await expect(special.first()).toContainText('Chester');
