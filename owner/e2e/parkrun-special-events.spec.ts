@@ -40,26 +40,45 @@ async function mockSpecialEvents(page: Page, christmas: Record<string, string>, 
   );
 }
 
+const SECTION = '#parkrun-special-events';
+
 function cells(page: Page) {
-  const grid = page.getByRole('group', { name: 'Alphabet letters' });
+  const group = page.getByRole('group', { name: 'Special event days' });
   return {
-    grid,
-    christmas: grid.getByRole('button', { name: /^Christmas Day parkrun/ }),
-    newYear: grid.getByRole('button', { name: /^New Year's Day parkrun/ }),
+    group,
+    christmas: group.getByRole('button', { name: /^Christmas Day parkrun/ }),
+    newYear: group.getByRole('button', { name: /^New Year's Day parkrun/ }),
   };
 }
 
-test('special event cells sit after Z and are red when not done', async ({ page }) => {
+test('special events are their own section below the Alphabeteer, with red cells until done', async ({ page }) => {
   await mockDashboard(page);
   await mockSpecialEvents(page, {});
   await page.goto('#events');
 
-  const { grid, christmas, newYear } = cells(page);
-  await expect(grid.getByRole('button')).toHaveCount(28);
-  await expect(grid.getByRole('button').nth(25)).toHaveText('Z');
+  // The letter grid is back to A–Z only; the festive cells live in their own section.
+  await expect(page.getByRole('group', { name: 'Alphabet letters' }).getByRole('button')).toHaveCount(26);
+  const { group, christmas, newYear } = cells(page);
+  await expect(group.getByRole('button')).toHaveCount(2);
+  await expect(page.locator(SECTION).getByRole('heading', { level: 2 })).toHaveText('Parkrun special events');
   await expect(christmas).toHaveClass(/letter-todo/);
   await expect(christmas.locator('svg')).toBeVisible();
   await expect(newYear).toHaveClass(/letter-todo/);
+});
+
+test('sections run location, achievements, Alphabeteer, special events from the top', async ({ page }) => {
+  await mockDashboard(page);
+  await mockSpecialEvents(page, {});
+  await page.goto('#events');
+  await expect(cells(page).christmas).toBeVisible();
+
+  const tops = await page.evaluate(() =>
+    ['parkrun-location', 'parkrun-achievements', 'parkrun-finder', 'parkrun-special-events'].map(
+      (id) => document.getElementById(id)!.getBoundingClientRect().top,
+    ),
+  );
+  expect(tops).toEqual([...tops].sort((a, b) => a - b));
+  await expect(page.locator('#parkrun-location').getByRole('heading', { level: 2 })).toHaveText('Your location');
 });
 
 test('a parkrun on 25 December turns the Christmas cell green only', async ({ page }) => {
@@ -72,29 +91,45 @@ test('a parkrun on 25 December turns the Christmas cell green only', async ({ pa
   await expect(christmas).toHaveAccessibleName(/done$/);
   await expect(newYear).toHaveClass(/letter-todo/);
 
-  await christmas.click();
-  await expect(page.getByRole('heading', { name: /Christmas Day/ })).toBeVisible();
-  await expect(page.getByText('Completed:')).toBeVisible();
+  await expect(page.locator(SECTION).getByRole('heading', { name: /Christmas Day/ })).toBeVisible();
+  await expect(page.getByText('Completed:').last()).toBeVisible();
   await expect(page.getByText('Chester (2026-12-25)')).toBeVisible();
 });
 
-test('Christmas cell lists the nearest events running that day, nearest first', async ({ page }) => {
+test('lists the nearest events running each day, nearest first', async ({ page }) => {
   await mockDashboard(page);
   // No saved location in a fresh browser, so distances are from London.
   await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00', delamere: '10:00' }, { chester: '10:30' });
   await page.goto('#events');
 
-  await cells(page).christmas.click();
-  const items = page.locator('.alphabeteer-list li');
+  const items = page.locator(`${SECTION} .alphabeteer-list li`);
   await expect(items).toHaveCount(3);
   await expect(items.nth(0)).toContainText('Bushy Park');
   await expect(items.nth(0)).toContainText('09:00 start');
   await expect(items.nth(2)).toContainText('Chester');
 
   await cells(page).newYear.click();
-  await expect(page.getByRole('heading', { name: /New Year's Day/ })).toBeVisible();
+  await expect(page.locator(SECTION).getByRole('heading', { name: /New Year's Day/ })).toBeVisible();
   await expect(items).toHaveCount(1);
   await expect(items.nth(0)).toContainText('10:30 start');
+});
+
+test('the Your location section sets the search origin for both sections', async ({ page }) => {
+  await mockDashboard(page);
+  await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00' });
+  await page.goto('#events');
+
+  const special = page.locator(`${SECTION} .alphabeteer-list li`);
+  const letterC = page.locator('#parkrun-finder .alphabeteer-list li');
+  await expect(page.getByText(/Fallback · London/)).toBeVisible();
+  await expect(special.first()).toContainText('Bushy Park');
+
+  await page.locator('#parkrun-location').getByRole('combobox').fill('Chester');
+  await page.getByRole('option').first().click();
+
+  await expect(page.getByText(/Searching from Chester/)).toBeVisible();
+  await expect(special.first()).toContainText('Chester');
+  await expect(letterC.first()).toContainText('Chester');
 });
 
 test('shows a message when no special events list has been published', async ({ page }) => {
@@ -102,7 +137,6 @@ test('shows a message when no special events list has been published', async ({ 
   await mockSpecialEvents(page, {});
   await page.goto('#events');
 
-  await cells(page).christmas.click();
   await expect(page.getByText(/No Christmas Day parkruns listed yet/)).toBeVisible();
 });
 
@@ -127,8 +161,8 @@ test('the committed special events data lists events for both days', async ({ pa
     [cells(page).newYear, /New Year's Day/],
   ] as const) {
     await cell.click();
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-    await expect(page.locator('.alphabeteer-list li')).toHaveCount(3);
-    await expect(page.getByText(/list from/)).toBeVisible();
+    await expect(page.locator(SECTION).getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.locator(`${SECTION} .alphabeteer-list li`)).toHaveCount(3);
+    await expect(page.locator(SECTION).getByText(/list from/)).toBeVisible();
   }
 });
