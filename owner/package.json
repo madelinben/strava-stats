@@ -6,14 +6,14 @@
   "packageManager": "pnpm@11.7.0",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsx scripts/write-running-pbs.ts && tsc -b && vite build",
     "preview": "vite preview",
     "sync": "tsx scripts/sync.ts",
     "auth": "tsx scripts/auth.ts",
     "seed": "tsx scripts/seed.ts",
     "parkrun-locations:update": "tsx scripts/update-parkrun-locations.ts",
     "typecheck": "tsc -b --noEmit",
-    "test": "tsx --test src/lib/geo.test.ts src/lib/theme.test.ts src/lib/sports.test.ts src/lib/export/frame.test.ts src/lib/place-search.test.ts src/lib/gallery.test.ts src/lib/parkrun.test.ts",
+    "test": "tsx --test src/lib/geo.test.ts src/lib/theme.test.ts src/lib/sports.test.ts src/lib/export/frame.test.ts src/lib/place-search.test.ts src/lib/gallery.test.ts src/lib/parkrun.test.ts src/lib/running-pbs.test.ts",
     "lint": "eslint .",
     "e2e": "playwright test"
   },
