@@ -29,6 +29,7 @@ config();
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_PATH = join(ROOT, 'public', 'data', 'dashboard.json');
 const VERSION_PATH = join(ROOT, 'public', 'data', 'version.json');
+const PBS_PATH = join(ROOT, 'public', 'data', 'running-pbs.json');
 const YEARS_DIR = join(ROOT, 'public', 'data', 'years');
 const EVENTS_PATH = join(ROOT, 'public', 'data', 'events.json');
 const STREAMS_DIR = join(ROOT, 'public', 'data', 'streams');
@@ -508,8 +509,24 @@ async function main(): Promise<void> {
     ) + '\n',
     'utf8',
   );
+  // Small all-time best-efforts file for the Android home-screen widget
+  // (dashboard.json is far too large for a widget to fetch).
+  const pbSource = years.all ?? years[String(currentYear)];
+  const WIDGET_PBS: Array<[id: string, label: string]> = [['5k', '5k'], ['10k', '10k'], ['half', '21.1k']];
+  writeFileSync(
+    PBS_PATH,
+    JSON.stringify({
+      generatedAt: dashboard.generatedAt,
+      pbs: WIDGET_PBS.map(([id, label]) => {
+        const pb = pbSource?.running.distancePbs.find((p) => p.id === id);
+        return { label, value: pb?.value ?? '—', pace: pb?.pace ?? '—' };
+      }),
+    }) + '\n',
+    'utf8',
+  );
   console.log(`Wrote ${OUT_PATH}`);
   console.log(`Wrote ${VERSION_PATH} (cache buster ${dashboard.generatedAt})`);
+  console.log(`Wrote ${PBS_PATH}`);
   const currentYearBundle = years[String(currentYear)];
   console.log(
     `Summary (${currentYear}): ${currentYearBundle.summary.activities} activities · ${currentYearBundle.summary.runDistanceKm} km run`,
