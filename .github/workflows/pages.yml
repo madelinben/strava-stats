@@ -10,10 +10,10 @@ on:
   push:
     branches: [master]
 
+# Publishes to the gh-pages branch (Settings → Pages → Deploy from a branch → gh-pages) so PR previews
+# can live next to the site under pr-preview/.
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -37,9 +37,6 @@ jobs:
     needs: gate
     if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,24 +70,11 @@ jobs:
             exit 1
           fi
 
-      # A code push must not spend the Strava rate limit (100 requests per 15 minutes): reuse the data
-      # already live on the site. Only the schedule and manual runs call Strava.
+      # A code push must not spend the Strava rate limit: reuse the data already live on the site.
+      # Only the schedule and manual runs call Strava.
       - name: Reuse live data (no Strava calls on pushes)
         if: github.event_name == 'push'
-        working-directory: owner
-        run: |
-          mkdir -p public/data/streams
-          base=https://madelinben.github.io/strava-stats/data
-          for f in dashboard.json version.json photos.json; do
-            curl -fsS "$base/$f" -o "public/data/$f" || { [ "$f" = dashboard.json ] && { echo "::error::No live dashboard.json to reuse; run the workflow manually once"; exit 1; }; }
-          done
-          python3 - <<'PY'
-          import json, subprocess
-          d = json.load(open('public/data/dashboard.json'))
-          ids = {a['id'] for y in d['years'].values() for a in y.get('activityLog', [])}
-          for i in sorted(ids):
-              subprocess.run(['curl', '-fsS', '-o', f'public/data/streams/{i}.json', f'https://madelinben.github.io/strava-stats/data/streams/{i}.json'], stderr=subprocess.DEVNULL)
-          PY
+        uses: ./.github/actions/reuse-live-data
 
       - name: Sync dashboard from Strava
         if: github.event_name != 'push'
@@ -118,14 +102,11 @@ jobs:
           pnpm install --no-frozen-lockfile
           pnpm run build:demo
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      # clean-exclude keeps open PR previews; force: false rebases instead of overwriting them.
+      - name: Deploy to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
-          path: owner/dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          folder: owner/dist
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false

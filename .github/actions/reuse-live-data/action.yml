@@ -1,0 +1,22 @@
+name: Reuse live data
+description: >
+  Download the dashboard data already live on the site so a build does not spend the Strava
+  rate limit (100 requests per 15 minutes).
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: owner
+      run: |
+        mkdir -p public/data/streams
+        base=https://madelinben.github.io/strava-stats/data
+        for f in dashboard.json version.json photos.json; do
+          curl -fsS "$base/$f" -o "public/data/$f" || { [ "$f" = dashboard.json ] && { echo "::error::No live dashboard.json to reuse; run the workflow manually once"; exit 1; }; }
+        done
+        python3 - <<'PY'
+        import json, subprocess
+        d = json.load(open('public/data/dashboard.json'))
+        ids = {a['id'] for y in d['years'].values() for a in y.get('activityLog', [])}
+        for i in sorted(ids):
+            subprocess.run(['curl', '-fsS', '-o', f'public/data/streams/{i}.json', f'https://madelinben.github.io/strava-stats/data/streams/{i}.json'], stderr=subprocess.DEVNULL)
+        PY

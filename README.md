@@ -52,7 +52,7 @@ pnpm run dev
 
 ## GitHub Pages + Secrets
 
-1. Repo **Settings → Pages → Source: GitHub Actions**.
+1. Repo **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`** (the deploy workflow creates the branch on its first run). Settings → Actions → General → Workflow permissions: **Read and write**.
 2. **Settings → Secrets and variables → Actions** — add:
    - `STRAVA_CLIENT_ID`
    - `STRAVA_CLIENT_SECRET`
@@ -84,3 +84,7 @@ pnpm run dev
 ## Training plan checks
 
 Weekly compliance is deterministic (no AI): easy-run count, speed session detection, long-run km vs plan week target, rest-day count. Plan data lives in `src/data/trainingPlan.ts`.
+
+## PR previews (optional)
+
+Add the **preview** label to a pull request from this repo and the *PR preview* workflow builds it against the live data and publishes it at `https://madelinben.github.io/strava-stats/pr-preview/pr-<number>/`, with a link (and QR code for your phone) posted on the PR. It updates on each push and is removed when you remove the label or close the PR. Without the label nothing is deployed.
