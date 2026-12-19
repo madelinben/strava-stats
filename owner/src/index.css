@@ -2571,3 +2571,7 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.route-opacity {
+  padding: 4px 16px 12px;
+}

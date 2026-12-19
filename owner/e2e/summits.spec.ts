@@ -74,3 +74,15 @@ test('the Summits tab fits a phone screen with no sideways scrolling', async ({ 
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('the route heatmap has an opacity slider that is remembered', async ({ page }) => {
+  await mockHikes(page, [PEN_Y_GHENT_HIKE]);
+  await chooseSport(page, 'hike');
+  await page.goto('#/maps');
+  const slider = page.getByRole('slider', { name: 'Route opacity' });
+  await expect(slider).toHaveValue('15');
+  await slider.fill('60');
+  await expect(slider).toHaveValue('60');
+  await page.reload();
+  await expect(page.getByRole('slider', { name: 'Route opacity' })).toHaveValue('60');
+});
