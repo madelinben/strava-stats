@@ -41,7 +41,7 @@ test('specialEventVisits matches the day in any year, oldest first', () => {
   );
 });
 
-test('matchParkrunVisits counts only activities titled parkrun or CHSTR, however they are worded', () => {
+test('matchParkrunVisits counts only activities with parkrun in the title, however it is capitalised', () => {
   const chester = makeLocation('chester', 53.2078, -2.90237);
   const at = { lat: 53.2078, lng: -2.90237 };
   const visits = matchParkrunVisits(
@@ -52,5 +52,5 @@ test('matchParkrunVisits counts only activities titled parkrun or CHSTR, however
     ],
     [chester],
   );
-  assert.deepEqual(visits.map((v) => v.activityName).sort(), ['CHSTR 14', 'Saturday Parkrun 19']);
+  assert.deepEqual(visits.map((v) => v.activityName).sort(), ['Saturday Parkrun 19']);
 });
