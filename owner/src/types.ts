@@ -82,6 +82,8 @@ export interface TrackedEvent {
   officialTime?: string;
   /** Link to the official results lookup (e.g. resultsbase.net, SportIdent). */
   officialResultsUrl?: string;
+  /** A finisher medal cut-out committed to the repo (e.g. data/medals/<id>.png), shown in the medal cabinet. */
+  medalUrl?: string;
 }
 
 /** Best effort at a standard race distance — time highlighted, pace secondary. */
