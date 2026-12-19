@@ -54,7 +54,7 @@ function cells(page: Page) {
 test('special events are their own section below the Alphabeteer, with red cells until done', async ({ page }) => {
   await mockDashboard(page);
   await mockSpecialEvents(page, {});
-  await page.goto('#events');
+  await page.goto('#parkrun');
 
   // The letter grid is back to A–Z only; the festive cells live in their own section.
   await expect(page.getByRole('group', { name: 'Alphabet letters' }).getByRole('button')).toHaveCount(26);
@@ -69,7 +69,7 @@ test('special events are their own section below the Alphabeteer, with red cells
 test('sections run location, achievements, Alphabeteer, special events from the top', async ({ page }) => {
   await mockDashboard(page);
   await mockSpecialEvents(page, {});
-  await page.goto('#events');
+  await page.goto('#parkrun');
   await expect(cells(page).christmas).toBeVisible();
 
   const tops = await page.evaluate(() =>
@@ -84,7 +84,7 @@ test('sections run location, achievements, Alphabeteer, special events from the 
 test('a parkrun on 25 December turns the Christmas cell green only', async ({ page }) => {
   await mockDashboard(page, [{ name: 'Parkrun 99', date: '2026-12-25' }]);
   await mockSpecialEvents(page, { chester: '09:00' });
-  await page.goto('#events');
+  await page.goto('#parkrun');
 
   const { christmas, newYear } = cells(page);
   await expect(christmas).toHaveClass(/letter-done/);
@@ -100,7 +100,7 @@ test('lists the nearest events running each day, nearest first', async ({ page }
   await mockDashboard(page);
   // No saved location in a fresh browser, so distances are from London.
   await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00', delamere: '10:00' }, { chester: '10:30' });
-  await page.goto('#events');
+  await page.goto('#parkrun');
 
   const items = page.locator(`${SECTION} .alphabeteer-list li`);
   await expect(items).toHaveCount(3);
@@ -117,7 +117,7 @@ test('lists the nearest events running each day, nearest first', async ({ page }
 test('the Your location section sets the search origin for both sections', async ({ page }) => {
   await mockDashboard(page);
   await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00' });
-  await page.goto('#events');
+  await page.goto('#parkrun');
 
   const special = page.locator(`${SECTION} .alphabeteer-list li`);
   const letterC = page.locator('#parkrun-finder .alphabeteer-list li');
@@ -135,7 +135,7 @@ test('the Your location section sets the search origin for both sections', async
 test('shows a message when no special events list has been published', async ({ page }) => {
   await mockDashboard(page);
   await mockSpecialEvents(page, {});
-  await page.goto('#events');
+  await page.goto('#parkrun');
 
   await expect(page.getByText(/No Christmas Day parkruns listed yet/)).toBeVisible();
 });
@@ -143,7 +143,7 @@ test('shows a message when no special events list has been published', async ({ 
 test('events page does not scroll sideways', async ({ page }) => {
   await mockDashboard(page);
   await mockSpecialEvents(page, { chester: '09:00' });
-  await page.goto('#events');
+  await page.goto('#parkrun');
   await expect(cells(page).christmas).toBeVisible();
 
   const overflow = await page.evaluate(
@@ -154,7 +154,7 @@ test('events page does not scroll sideways', async ({ page }) => {
 
 test('the committed special events data lists events for both days', async ({ page }) => {
   await mockDashboard(page);
-  await page.goto('#events');
+  await page.goto('#parkrun');
 
   for (const [cell, heading] of [
     [cells(page).christmas, /Christmas Day/],

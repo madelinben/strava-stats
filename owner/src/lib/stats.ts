@@ -441,6 +441,7 @@ export function buildYearBundle(
     movingTime: formatDurationLong(a.moving_time),
     movingTimeSec: a.moving_time,
     pace: pacePerKm(a.average_speed),
+    elevationM: Math.round(a.total_elevation_gain ?? 0),
   }));
 
   const loggedKm = Number(metresToKm(runDistance).toFixed(1));

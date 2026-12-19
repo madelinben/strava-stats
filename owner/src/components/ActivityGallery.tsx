@@ -16,9 +16,18 @@ const dateLabel = (d: string) =>
   new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Photos from Strava activities: parkruns, recurring groups and tracked events, newest first. */
-export function ActivityGallery({ activityLog, events }: { activityLog: ActivityLite[]; events: TrackedEvent[] }) {
+export function ActivityGallery({
+  activityLog,
+  events,
+  eventsOnly = false,
+}: {
+  activityLog: ActivityLite[];
+  events: TrackedEvent[];
+  /** Events tab: only the photos from days of the given events, no group filter chips. */
+  eventsOnly?: boolean;
+}) {
   const { data, isPending } = useQuery({ queryKey: ['photos'], queryFn: fetchPhotos });
-  const [filter, setFilter] = useState<Filter>('all');
+  const [filter, setFilter] = useState<Filter>(eventsOnly ? 'events' : 'all');
   const [mode, setMode] = useState<GalleryMode>('all');
   const [open, setOpen] = useState<number | null>(null);
 
@@ -62,7 +71,8 @@ export function ActivityGallery({ activityLog, events }: { activityLog: Activity
 
   return (
     <section id="gallery" aria-labelledby="gallery-title">
-      <h2 id="gallery-title">Photos</h2>
+      <h2 id="gallery-title">{eventsOnly ? 'Event photos' : 'Photos'}</h2>
+      {eventsOnly ? null : (
       <div className="chips gallery-filters" role="group" aria-label="Show photos from">
         {([['all', 'All'], ...GROUPS.map((g) => [g.id, g.name] as const), ['events', 'Events']] as [Filter, string][]).map(
           ([id, label]) => (
@@ -78,6 +88,7 @@ export function ActivityGallery({ activityLog, events }: { activityLog: Activity
           ),
         )}
       </div>
+      )}
       <div className="gallery-modes" role="radiogroup" aria-label="Group photos by">
         {([['all', 'Grid'], ['activity', 'Activity'], ['month', 'Month'], ['group', 'Group']] as [GalleryMode, string][]).map(
           ([id, label]) => (
@@ -98,8 +109,9 @@ export function ActivityGallery({ activityLog, events }: { activityLog: Activity
         <p className="muted">Loading photos…</p>
       ) : shown.length === 0 ? (
         <p className="muted">
-          No photos yet. Photos you add to parkrun, group (CHSTR, RCIC) and event activities on Strava
-          appear here after the next sync (Saturdays at 10:00).
+          {eventsOnly
+            ? 'No event photos yet. Photos you add to a completed event on Strava appear here after the next sync (Saturdays at 10:00).'
+            : 'No photos yet. Photos you add to parkrun, group (CHSTR, RCIC) and event activities on Strava appear here after the next sync (Saturdays at 10:00).'}
         </p>
       ) : (
         <>

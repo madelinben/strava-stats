@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { DashboardData } from './types';
 import { HomeSummary } from './components/HomeSummary';
-import { TabBar, VIEWS, type ViewId } from './components/TabBar';
+import { ALL_VIEWS, SPORT_VIEWS, TabBar, viewsFor, type ViewId } from './components/TabBar';
 import { AccountMenu } from './components/AccountMenu';
 import { ActivityGallery } from './components/ActivityGallery';
 import { SportSelect } from './components/SportSelect';
@@ -27,6 +27,7 @@ const HeatmapExport = lazy(() =>
 import { StravaConnectButton } from './components/StravaConnectButton';
 import { UpcomingEventsCarousel, PastEventsCarousel } from './components/EventsCarousel';
 import { SportPanel } from './components/SportPanel';
+import { SummitsPanel } from './components/SummitsPanel';
 import { MapAndHeatmapSection } from './components/MapAndHeatmapSection';
 import { YearNav } from './components/YearNav';
 import { useEvents } from './hooks/useEvents';
@@ -63,12 +64,12 @@ const BUCKET_HEX: Record<string, string> = {
   other: '#64748b',
 };
 
-const VIEW_IDS = VIEWS.map((v) => v.id);
+const VIEW_IDS = ALL_VIEWS.map((v) => v.id);
 
 function readView(): ViewId {
   const h = window.location.hash.replace(/^#\/?/, '');
-  // Old links: the tabs were renamed (Sports -> Stats, Plan -> Target, Parkrun -> Events).
-  const old: Record<string, ViewId> = { sports: 'stats', plan: 'target', parkrun: 'events' };
+  // Old links: the tabs were renamed (Sports -> Stats, Plan -> Target).
+  const old: Record<string, ViewId> = { sports: 'stats', plan: 'target' };
   if (old[h]) return old[h];
   return VIEW_IDS.includes(h as ViewId) ? (h as ViewId) : 'home';
 }
@@ -90,7 +91,7 @@ export default function App() {
     localStorage.setItem('strava-sport', id);
     setSportState(id);
   };
-  const [view, setViewState] = useState<ViewId>(readView);
+  const [rawView, setViewState] = useState<ViewId>(readView);
   const { choice: themeChoice, set: setTheme } = useTheme();
   useEffect(() => {
     const onHash = () => setViewState(readView());
@@ -101,6 +102,12 @@ export default function App() {
     window.location.hash = `/${v}`;
     window.scrollTo({ top: 0 });
   };
+  // A link to a tab that belongs to one activity type (#/parkrun) selects that type.
+  useEffect(() => {
+    const owner = Object.entries(SPORT_VIEWS).find(([, vs]) => vs.some((v) => v.id === rawView))?.[0];
+    if (owner && sport !== owner) setSport(owner);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rawView]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [allTime, setAllTime] = useState(false);
   const [heatmapExportOpen, setHeatmapExportOpen] = useState(false);
@@ -164,6 +171,11 @@ export default function App() {
   const chosen = tabs.some((t) => t.id === sport) ? sport : 'all';
   // The panel/map need one concrete sport: "All sports" falls back to the most-logged one.
   const activeTab = chosen === 'all' ? (tabs[0]?.id ?? 'run') : chosen;
+  // Tabs depend on the activity type; a tab the type doesn't have falls back to Home.
+  const views = viewsFor(chosen);
+  const view: ViewId = views.some((v) => v.id === rawView) ? rawView : 'home';
+  // Events tab: completed events (and their photos) for the selected activity type, all years.
+  const doneEvents = past.filter((e) => chosen === 'all' || bucketForSport(e.activityType).id === chosen);
 
   // Triathlon has no native Strava activity type — its tab is built from
   // whichever hike/ride/rowing legs match a Triathlon-tagged tracked event on
@@ -264,11 +276,11 @@ export default function App() {
           />
           <SportSelect tabs={tabs} value={chosen} onChange={setSport} />
         </header>
-        <TabBar view={view} onChange={setView} />
+        <TabBar views={views} view={view} onChange={setView} />
 
         <main className="wrap">
           <h1 className="visually-hidden">
-            {VIEWS.find((v) => v.id === view)?.label} · Strava stats
+            {ALL_VIEWS.find((v) => v.id === view)?.label} · Strava stats
           </h1>
           <DevToolbar onAddEvent={addEvent} />
 
@@ -283,11 +295,13 @@ export default function App() {
                 summary={activeYear.summary}
               />
               <div className="jump-chips">
-                <button type="button" onClick={() => setView('stats')}>Stats</button>
-                <button type="button" onClick={() => setView('maps')}>Maps</button>
-                <button type="button" onClick={() => setView('events')}>Events</button>
-                <button type="button" onClick={() => setView('gallery')}>Gallery</button>
-                <button type="button" onClick={() => setView('target')}>Target</button>
+                {views
+                  .filter((v) => v.id !== 'home')
+                  .map((v) => (
+                    <button key={v.id} type="button" onClick={() => setView(v.id)}>
+                      {v.label}
+                    </button>
+                  ))}
               </div>
             </>
           ) : null}
@@ -295,6 +309,23 @@ export default function App() {
           {view === 'stats' ? (
             <>
               {yearControls}
+              <section id="heatmap-section">
+                <h2>Activity heatmap</h2>
+                <div className="card">
+                  <Heatmap
+                    days={data.years[String(year)]?.heatmap ?? []}
+                    year={year}
+                    activityLog={data.years[String(year)]?.activityLog ?? []}
+                  />
+                  <p className="muted">
+                    Lighter = 1 activity, darker = 2+ activities per day. Grey = none. Showing{' '}
+                    {data.years[String(year)]?.summary.dateRange ?? '—'}.
+                  </p>
+                  <button type="button" className="export-trigger" onClick={() => setHeatmapExportOpen(true)}>
+                    Download image
+                  </button>
+                </div>
+              </section>
               {chosen === 'all' ? overview : null}
               {chosen !== 'all' ? (
               <div role="tabpanel">
@@ -372,23 +403,6 @@ export default function App() {
           {view === 'maps' ? (
             <>
               {yearControls}
-              <section id="heatmap-section">
-                <h2>Activity heatmap</h2>
-                <div className="card">
-                  <Heatmap
-                    days={data.years[String(year)]?.heatmap ?? []}
-                    year={year}
-                    activityLog={data.years[String(year)]?.activityLog ?? []}
-                  />
-                  <p className="muted">
-                    Lighter = 1 activity, darker = 2+ activities per day. Grey = none. Showing{' '}
-                    {data.years[String(year)]?.summary.dateRange ?? '—'}.
-                  </p>
-                  <button type="button" className="export-trigger" onClick={() => setHeatmapExportOpen(true)}>
-                    Download image
-                  </button>
-                </div>
-              </section>
               {hasMap ? (
                 <MapAndHeatmapSection idPrefix={activeTab} label={activeLabel} {...mapProps} />
               ) : (
@@ -397,7 +411,7 @@ export default function App() {
             </>
           ) : null}
 
-          {view === 'events' ? (
+          {view === 'parkrun' ? (
             <SearchLocationProvider>
               <section id="parkrun-location" aria-labelledby="location-title">
                 <h2 id="location-title">Your location</h2>
@@ -418,6 +432,29 @@ export default function App() {
             </SearchLocationProvider>
           ) : null}
 
+          {view === 'summits' ? (
+            <SummitsPanel bundle={data.years.all} />
+          ) : null}
+
+          {view === 'events' ? (
+            <>
+              <PastEventsCarousel
+                events={doneEvents}
+                activityLog={allActivityLog}
+                onRemove={removeEvent}
+                onToggleMilestone={toggleMilestone}
+                title={chosen === 'all' ? 'Completed events' : `Completed events · ${tabs.find((t) => t.id === chosen)?.label ?? chosen}`}
+              />
+              {doneEvents.length === 0 ? (
+                <p className="muted">
+                  No completed events yet{chosen === 'all' ? '' : ' for this activity type'}. Big events you
+                  finish appear here with their photos.
+                </p>
+              ) : null}
+              <ActivityGallery activityLog={allActivityLog} events={doneEvents} eventsOnly />
+            </>
+          ) : null}
+
           {view === 'gallery' ? (
             <ActivityGallery activityLog={allActivityLog} events={events} />
           ) : null}
@@ -433,13 +470,6 @@ export default function App() {
                 activityLog={activityLog}
                 onRemove={removeEvent}
                 onToggleMilestone={toggleMilestone}
-              />
-              <PastEventsCarousel
-                events={past}
-                activityLog={activityLog}
-                onRemove={removeEvent}
-                onToggleMilestone={toggleMilestone}
-                title="Past events"
               />
               <TrainingPlan analysis={data.analysis} plan={plan} />
             </>

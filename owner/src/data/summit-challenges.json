@@ -1,0 +1,276 @@
+{
+ "note": "Hill positions: Database of British and Irish Hills v18 (CC BY 4.0, hill-bagging.co.uk). Cheshire and Peak District extras are from OS grid references, accurate to about 10 m.",
+ "challenges": [
+  {
+   "id": "national-three-peaks",
+   "name": "National Three Peaks",
+   "region": "Challenges",
+   "blurb": "Ben Nevis, Scafell Pike and Snowdon.",
+   "items": [
+    {
+     "id": "278",
+     "name": "Ben Nevis",
+     "lat": 56.79689,
+     "lng": -5.00368,
+     "metres": 1345
+    },
+    {
+     "id": "2359",
+     "name": "Scafell Pike",
+     "lat": 54.45426,
+     "lng": -3.21168,
+     "metres": 978
+    },
+    {
+     "id": "1963",
+     "name": "Snowdon - Yr Wyddfa",
+     "lat": 53.0685,
+     "lng": -4.07623,
+     "metres": 1085
+    }
+   ]
+  },
+  {
+   "id": "yorkshire-three-peaks",
+   "name": "Yorkshire Three Peaks",
+   "region": "Challenges",
+   "blurb": "Pen-y-ghent, Whernside and Ingleborough.",
+   "items": [
+    {
+     "id": "2783",
+     "name": "Pen-y-ghent",
+     "lat": 54.15601,
+     "lng": -2.24874,
+     "metres": 694
+    },
+    {
+     "id": "2779",
+     "name": "Whernside",
+     "lat": 54.22895,
+     "lng": -2.40198,
+     "metres": 737
+    },
+    {
+     "id": "2780",
+     "name": "Ingleborough",
+     "lat": 54.16643,
+     "lng": -2.39782,
+     "metres": 723
+    }
+   ]
+  },
+  {
+   "id": "cheshire-best",
+   "name": "Cheshire best hikes",
+   "region": "Cheshire",
+   "blurb": "The best hills on your doorstep.",
+   "items": [
+    {
+     "id": "shutlingsloe",
+     "name": "Shutlingsloe",
+     "lat": 53.22407,
+     "lng": -2.03681,
+     "metres": 506
+    },
+    {
+     "id": "shining-tor",
+     "name": "Shining Tor",
+     "lat": 53.26093,
+     "lng": -2.00985,
+     "metres": 559
+    },
+    {
+     "id": "bosley-cloud",
+     "name": "Bosley Cloud",
+     "lat": 53.16826,
+     "lng": -2.14476,
+     "metres": 343
+    },
+    {
+     "id": "helsby-hill",
+     "name": "Helsby Hill",
+     "lat": 53.26846,
+     "lng": -2.76389,
+     "metres": 141
+    },
+    {
+     "id": "alderley-edge",
+     "name": "Alderley Edge",
+     "lat": 53.29607,
+     "lng": -2.21301,
+     "metres": 195
+    },
+    {
+     "id": "beeston-castle",
+     "name": "Beeston Castle",
+     "lat": 53.12615,
+     "lng": -2.69336,
+     "metres": 160
+    }
+   ]
+  },
+  {
+   "id": "peak-district-best",
+   "name": "Peak District best hikes",
+   "region": "Peak District",
+   "blurb": "Edges, ridges and the high moors.",
+   "items": [
+    {
+     "id": "2807",
+     "name": "Kinder Scout",
+     "lat": 53.38481,
+     "lng": -1.87391,
+     "metres": 636
+    },
+    {
+     "id": "2808",
+     "name": "Bleaklow Head",
+     "lat": 53.46127,
+     "lng": -1.85896,
+     "metres": 633
+    },
+    {
+     "id": "mam-tor",
+     "name": "Mam Tor",
+     "lat": 53.34932,
+     "lng": -1.80918,
+     "metres": 517
+    },
+    {
+     "id": "lose-hill",
+     "name": "Lose Hill",
+     "lat": 53.36498,
+     "lng": -1.77154,
+     "metres": 476
+    },
+    {
+     "id": "win-hill",
+     "name": "Win Hill",
+     "lat": 53.36568,
+     "lng": -1.72165,
+     "metres": 462
+    },
+    {
+     "id": "stanage-edge",
+     "name": "Stanage Edge (High Neb)",
+     "lat": 53.36166,
+     "lng": -1.66142,
+     "metres": 458
+    }
+   ]
+  },
+  {
+   "id": "lake-district-classics",
+   "name": "Lake District classics",
+   "region": "Lake District",
+   "blurb": "The fells everyone talks about.",
+   "items": [
+    {
+     "id": "2515",
+     "name": "Helvellyn",
+     "lat": 54.527,
+     "lng": -3.01751,
+     "metres": 950
+    },
+    {
+     "id": "2359",
+     "name": "Scafell Pike",
+     "lat": 54.45426,
+     "lng": -3.21168,
+     "metres": 978
+    },
+    {
+     "id": "2319",
+     "name": "Skiddaw",
+     "lat": 54.65139,
+     "lng": -3.14776,
+     "metres": 930
+    },
+    {
+     "id": "2367",
+     "name": "Great Gable",
+     "lat": 54.48208,
+     "lng": -3.2193,
+     "metres": 899
+    },
+    {
+     "id": "2634",
+     "name": "The Old Man of Coniston",
+     "lat": 54.37066,
+     "lng": -3.12145,
+     "metres": 802
+    },
+    {
+     "id": "2490",
+     "name": "Cat Bells",
+     "lat": 54.56832,
+     "lng": -3.1707,
+     "metres": 451
+    },
+    {
+     "id": "2320",
+     "name": "Blencathra - Hallsfell Top",
+     "lat": 54.63995,
+     "lng": -3.04979,
+     "metres": 868
+    }
+   ]
+  },
+  {
+   "id": "wales-highlights",
+   "name": "Wales highlights",
+   "region": "Wales",
+   "blurb": "Snowdon, Tryfan, Cadair Idris and Pen y Fan.",
+   "items": [
+    {
+     "id": "1963",
+     "name": "Snowdon - Yr Wyddfa",
+     "lat": 53.0685,
+     "lng": -4.07623,
+     "metres": 1085
+    },
+    {
+     "id": "1977",
+     "name": "Tryfan",
+     "lat": 53.1149,
+     "lng": -3.99749,
+     "metres": 918
+    },
+    {
+     "id": "2137",
+     "name": "Cadair Idris - Penygadair",
+     "lat": 52.69962,
+     "lng": -3.90878,
+     "metres": 893
+    },
+    {
+     "id": "2226",
+     "name": "Pen y Fan",
+     "lat": 51.88403,
+     "lng": -3.43676,
+     "metres": 886
+    }
+   ]
+  }
+ ],
+ "bigLists": [
+  {
+   "id": "wainwrights",
+   "name": "Wainwrights",
+   "blurb": "The 214 Lake District fells in Alfred Wainwright's Pictorial Guides.",
+   "region": "Hill lists"
+  },
+  {
+   "id": "munros",
+   "name": "Munros",
+   "blurb": "The 282 Scottish mountains over 3,000 ft.",
+   "region": "Hill lists"
+  },
+  {
+   "id": "corbetts",
+   "name": "Corbetts",
+   "blurb": "Scottish hills between 2,500 and 3,000 ft with 500 ft of drop.",
+   "region": "Hill lists"
+  }
+ ]
+}
