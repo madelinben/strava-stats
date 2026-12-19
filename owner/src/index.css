@@ -2224,3 +2224,174 @@ footer {
   font-size: 20px;
   flex: 0 0 auto;
 }
+
+/* ---------- Darts-tracker look: navy-style gradient header, rounded white cards, chunky pill tabs ----------
+   Same visual language as madelinben/dart-tracker (ink gradient bar, bright "ball" badge, black-weight type,
+   rounded-2xl cards with a hairline ring, pill tab buttons, blurred sheet backdrop). The colour is still the
+   selected activity type's: --accent (dark) is the "ink", --accent-text-dark (light) is the "ball". */
+:root {
+  --bg: #eef2f7;
+  --border: #e2e8f0;
+  --ring: 0 0 0 1px var(--border), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --radius: 16px;
+}
+:root[data-theme='dark'] {
+  --ring: 0 0 0 1px var(--border);
+}
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+.app button {
+  touch-action: manipulation;
+}
+.app button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* header */
+.app .topbar {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, #000), var(--accent));
+  border-bottom: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  color: #fff;
+}
+.app .topbar .account-btn,
+.app .topbar .account-name,
+.app .topbar .account-caret {
+  color: #fff;
+  font-weight: 800;
+}
+.app .topbar .avatar,
+:root[data-theme='dark'] .app .topbar .avatar {
+  background: var(--accent-text-dark);
+  color: color-mix(in srgb, var(--accent) 55%, #000);
+  font-weight: 900;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+.app .topbar .sport-select {
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 800;
+}
+.app .topbar .sport-select option {
+  background: #fff;
+  color: #0f172a;
+}
+.app .account-panel {
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+}
+
+/* bottom bar on phones, left rail on wide screens: pill buttons, the active one filled with the accent */
+.app .tabbar {
+  gap: 4px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+}
+.app .tabbar-btn {
+  border-radius: var(--radius);
+  font-weight: 800;
+  transition: background-color 0.15s;
+}
+.app .tabbar-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+:root[data-theme='dark'] .app .tabbar-btn.is-active {
+  box-shadow: inset 0 0 0 2px var(--accent-text-dark);
+}
+@media (min-width: 860px) {
+  .app .tabbar {
+    padding: 8px;
+    border-top: 0;
+    box-shadow: 4px 0 20px rgba(15, 23, 42, 0.06);
+  }
+}
+
+/* type */
+.app h1,
+.app h2,
+.app h3 {
+  letter-spacing: -0.01em;
+}
+.app h2 {
+  margin-bottom: 12px;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+.app h3 {
+  font-weight: 800;
+}
+
+/* cards, tiles, inputs, buttons */
+.app .card,
+.app .home-card,
+.app .sport-card {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--ring);
+}
+.app .chips span {
+  border: 0;
+  background: color-mix(in srgb, var(--text) 7%, var(--card));
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 800;
+}
+.app .jump-chips button,
+.app .gallery-chip,
+.app .export-trigger,
+.app .btn-location,
+.app .home-action {
+  border-radius: var(--radius);
+  font-weight: 800;
+}
+.app .jump-chips button {
+  border: 0;
+  box-shadow: var(--ring);
+}
+.app .gallery-modes {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--ring);
+}
+.app .place-search input,
+.app .modal-form input,
+.app .modal-form select,
+.app .modal-form textarea {
+  border-radius: 12px;
+}
+
+/* sheets */
+.modal-overlay {
+  background: rgba(11, 29, 58, 0.7);
+  backdrop-filter: blur(4px);
+}
+.modal-box {
+  border-radius: 24px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  animation: sheet-in 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-box {
+    animation: none;
+  }
+  .app button:active:not(:disabled) {
+    transform: none;
+  }
+}
