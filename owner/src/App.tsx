@@ -308,6 +308,23 @@ export default function App() {
           {view === 'stats' ? (
             <>
               {yearControls}
+              <section id="heatmap-section">
+                <h2>Activity heatmap</h2>
+                <div className="card">
+                  <Heatmap
+                    days={data.years[String(year)]?.heatmap ?? []}
+                    year={year}
+                    activityLog={data.years[String(year)]?.activityLog ?? []}
+                  />
+                  <p className="muted">
+                    Lighter = 1 activity, darker = 2+ activities per day. Grey = none. Showing{' '}
+                    {data.years[String(year)]?.summary.dateRange ?? '—'}.
+                  </p>
+                  <button type="button" className="export-trigger" onClick={() => setHeatmapExportOpen(true)}>
+                    Download image
+                  </button>
+                </div>
+              </section>
               {chosen === 'all' ? overview : null}
               {chosen !== 'all' ? (
               <div role="tabpanel">
@@ -385,23 +402,6 @@ export default function App() {
           {view === 'maps' ? (
             <>
               {yearControls}
-              <section id="heatmap-section">
-                <h2>Activity heatmap</h2>
-                <div className="card">
-                  <Heatmap
-                    days={data.years[String(year)]?.heatmap ?? []}
-                    year={year}
-                    activityLog={data.years[String(year)]?.activityLog ?? []}
-                  />
-                  <p className="muted">
-                    Lighter = 1 activity, darker = 2+ activities per day. Grey = none. Showing{' '}
-                    {data.years[String(year)]?.summary.dateRange ?? '—'}.
-                  </p>
-                  <button type="button" className="export-trigger" onClick={() => setHeatmapExportOpen(true)}>
-                    Download image
-                  </button>
-                </div>
-              </section>
               {hasMap ? (
                 <MapAndHeatmapSection idPrefix={activeTab} label={activeLabel} {...mapProps} />
               ) : (
