@@ -27,6 +27,7 @@ const HeatmapExport = lazy(() =>
 import { StravaConnectButton } from './components/StravaConnectButton';
 import { UpcomingEventsCarousel, PastEventsCarousel } from './components/EventsCarousel';
 import { SportPanel } from './components/SportPanel';
+import { MedalCabinet } from './components/MedalCabinet';
 import { SummitsPanel } from './components/SummitsPanel';
 import { MapAndHeatmapSection } from './components/MapAndHeatmapSection';
 import { YearNav } from './components/YearNav';
@@ -451,6 +452,7 @@ export default function App() {
 
           {view === 'events' ? (
             <>
+              <MedalCabinet events={doneEvents} />
               <PastEventsCarousel
                 events={doneEvents}
                 activityLog={allActivityLog}

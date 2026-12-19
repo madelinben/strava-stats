@@ -2,8 +2,10 @@ import { lazy, Suspense, useState } from 'react';
 import type { ActivityLite, TrackedEvent } from '../types';
 import { matchActivities, sportColorVar } from '../lib/events';
 import { ExportRouteButton } from './export/RouteExportProvider';
+import { useMedals } from '../lib/medals';
 import { formatDurationWithSeconds, formatPace, parseClockToSeconds } from '../lib/format';
 
+const MedalScanner = lazy(() => import('./MedalScanner').then((m) => ({ default: m.MedalScanner })));
 const EventResultExport = lazy(() =>
   import('./export/EventResultExport').then((m) => ({ default: m.EventResultExport })),
 );
@@ -51,6 +53,9 @@ function EventCard({
   onToggleMilestone: () => void;
 }) {
   const [cardOpen, setCardOpen] = useState(false);
+  const [medalOpen, setMedalOpen] = useState(false);
+  const medals = useMedals();
+  const medal = medals[event.id] ?? (event.medalUrl ? `${import.meta.env.BASE_URL}${event.medalUrl}` : null);
   const completed = isPast ? matchActivities(event, activityLog) : undefined;
   const stravaUrl = completed ? `https://www.strava.com/activities/${completed.primaryId}` : undefined;
 
@@ -124,6 +129,21 @@ function EventCard({
           <div className="event-overlay-sub event-description">{event.description}</div>
         ) : null}
 
+        {isPast && (completed || event.officialTime) ? (
+          <span className="export-trigger-on-card-wrap">
+            <button
+              type="button"
+              className="export-trigger export-trigger-sm event-medal-btn"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMedalOpen(true);
+              }}
+            >
+              {medal ? <img src={medal} alt="" /> : null}
+              {medal ? 'Medal' : 'Add medal'}
+            </button>
+          </span>
+        ) : null}
         {isPast && event.officialTime ? (
           <span className="export-trigger-on-card-wrap">
             <button
@@ -170,6 +190,13 @@ function EventCard({
           </a>
         ) : null}
       </div>
+      {medalOpen ? (
+        <Suspense fallback={null}>
+          <span onClick={(e) => e.stopPropagation()}>
+            <MedalScanner event={event} hasMedal={Boolean(medals[event.id])} onClose={() => setMedalOpen(false)} />
+          </span>
+        </Suspense>
+      ) : null}
       {cardOpen ? (
         <Suspense fallback={null}>
           <EventResultExport event={event} onClose={() => setCardOpen(false)} />
