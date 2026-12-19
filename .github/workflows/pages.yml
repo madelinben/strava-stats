@@ -2,10 +2,11 @@ name: Sync & Deploy Pages
 
 on:
   schedule:
-    # Saturdays at 10:00 UK (just after the 9am parkrun) and again at 11:00 UK as a retry in case the
-    # first sync had issues. Cron is UTC and UK time shifts with daylight saving, so fire at 09:00, 10:00
-    # and 11:00 UTC and let the gate job keep only the runs that are 10:00 or 11:00 in Europe/London.
-    - cron: '0 9 * * 6'
+    # Every day at 09:00 UK, plus Saturdays at 10:00 (just after the 9am parkrun) and 11:00 as a retry.
+    # Cron is UTC and UK time shifts with daylight saving, so fire at every UTC hour that could be one of
+    # those times and let the gate job keep only the runs that are the right hour in Europe/London.
+    - cron: '0 8 * * *'
+    - cron: '0 9 * * *'
     - cron: '0 10 * * 6'
     - cron: '0 11 * * 6'
   workflow_dispatch:
@@ -33,7 +34,8 @@ jobs:
     steps:
       - id: g
         run: |
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(TZ=Europe/London date +%H)" = "10" ] || [ "$(TZ=Europe/London date +%H)" = "11" ]; then
+          H=$(TZ=Europe/London date +%H); D=$(TZ=Europe/London date +%u)
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$H" = "09" ] || { [ "$D" = "6" ] && { [ "$H" = "10" ] || [ "$H" = "11" ]; }; }; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
