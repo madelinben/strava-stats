@@ -2582,8 +2582,9 @@ body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   column-gap: 10px;
-  row-gap: 6px;
-  padding-bottom: 60px;
+  row-gap: 14px;
+  align-items: start;
+  margin-bottom: 8px;
 }
 .hex-frame {
   display: flex;
@@ -2598,9 +2599,11 @@ body {
   font: inherit;
   cursor: pointer;
 }
-/* Every second column drops half a frame, so the frames interlock like a honeycomb wall. */
+/* Every second column drops half a frame (a margin, which a percentage resolves against the column
+   width, so 57.7% is half the frame's height). Unlike a transform it reserves the space, so the next
+   section can never overlap the wall. */
 .honeycomb .hex-frame:nth-child(3n + 2) {
-  transform: translateY(50%);
+  margin-top: 57.7%;
 }
 .hex-inner {
   position: relative;
@@ -2660,11 +2663,11 @@ body {
     grid-template-columns: repeat(5, 1fr);
   }
   .honeycomb .hex-frame:nth-child(3n + 2) {
-    transform: none;
+    margin-top: 0;
   }
   .honeycomb .hex-frame:nth-child(5n + 2),
   .honeycomb .hex-frame:nth-child(5n + 4) {
-    transform: translateY(50%);
+    margin-top: 57.7%;
   }
 }
 
@@ -2729,5 +2732,112 @@ body {
   .medal-stage {
     grid-template-columns: 3fr 2fr;
     align-items: center;
+  }
+}
+
+/* Medal cabinet views */
+.medal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.medal-head p {
+  margin: 0;
+}
+.medal-carousel {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+.hex-frame.carousel-frame {
+  flex: 0 0 auto;
+  width: 150px;
+  scroll-snap-align: start;
+}
+.medal-timeline {
+  position: relative;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+/* The trail: one vertical line down the left, a dot per medal. */
+.medal-timeline::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 9px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), color-mix(in srgb, var(--accent) 15%, transparent));
+}
+.timeline-item {
+  position: relative;
+  padding: 0 0 14px 34px;
+}
+.timeline-dot {
+  position: absolute;
+  top: 22px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--text-secondary);
+  box-shadow: 0 0 0 2px var(--text-secondary);
+}
+.timeline-item.has-medal .timeline-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.timeline-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: var(--radius, 16px);
+  background: var(--card);
+  box-shadow: var(--ring, 0 0 0 1px var(--border));
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.timeline-hex {
+  flex: 0 0 72px;
+  width: 72px;
+}
+.timeline-item:not(.has-medal) .timeline-hex {
+  opacity: 0.55;
+}
+.timeline-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.timeline-text b {
+  overflow-wrap: anywhere;
+}
+.timeline-text small {
+  color: var(--text-secondary);
+}
+@media (min-width: 640px) {
+  .medal-head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .medal-timeline {
+    max-width: 640px;
   }
 }
