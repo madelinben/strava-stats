@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { specialEventVisits, nearestForSpecialEvent, type ParkrunLocation, type ParkrunVisit } from './parkrun.ts';
+import { matchParkrunVisits, specialEventVisits, nearestForSpecialEvent, type ParkrunLocation, type ParkrunVisit } from './parkrun.ts';
 
 const makeLocation = (slug: string, lat: number, lng: number): ParkrunLocation => ({
   name: slug,
@@ -39,4 +39,18 @@ test('specialEventVisits matches the day in any year, oldest first', () => {
     out.map((v) => v.date),
     ['2025-12-25', '2026-12-25'],
   );
+});
+
+test('matchParkrunVisits counts only activities titled parkrun or CHSTR, however they are worded', () => {
+  const chester = makeLocation('chester', 53.2078, -2.90237);
+  const at = { lat: 53.2078, lng: -2.90237 };
+  const visits = matchParkrunVisits(
+    [
+      { name: 'CHSTR 14', date: '2026-12-12', ...at },
+      { name: 'Saturday Parkrun 19', date: '2026-12-05', ...at },
+      { name: 'Morning Run', date: '2026-12-06', ...at },
+    ],
+    [chester],
+  );
+  assert.deepEqual(visits.map((v) => v.activityName).sort(), ['CHSTR 14', 'Saturday Parkrun 19']);
 });
