@@ -326,6 +326,13 @@ export default function App() {
                   </button>
                 </div>
               </section>
+              <AchievementBadges
+                activityLog={allActivityLog}
+                events={events}
+                runPoints={allRunPoints}
+                categories={['strava', 'event']}
+                id="strava-achievements"
+              />
               {chosen === 'all' ? overview : null}
               {chosen !== 'all' ? (
               <div role="tabpanel">
@@ -419,7 +426,13 @@ export default function App() {
               </section>
               <section id="parkrun-achievements" aria-labelledby="ach-title">
                 <h2 id="ach-title">Parkrun achievements</h2>
-                <AchievementBadges activityLog={allActivityLog} events={events} runPoints={allRunPoints} />
+                <AchievementBadges
+                  activityLog={allActivityLog}
+                  events={events}
+                  runPoints={allRunPoints}
+                  categories={['parkrun']}
+                  title={null}
+                />
               </section>
               <section id="parkrun-finder" aria-labelledby="finder-title">
                 <h2 id="finder-title">Find your next parkrun letter</h2>

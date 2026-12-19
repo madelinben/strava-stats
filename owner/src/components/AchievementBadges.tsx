@@ -1,6 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import type { ActivityLite, MapPoint, TrackedEvent } from '../types';
-import { computeBadges, type Badge } from '../lib/badges';
+import { BADGE_CATEGORIES, computeBadges, type Badge, type BadgeCategory } from '../lib/badges';
 import { matchParkrunVisits } from '../lib/parkrun';
 import { useParkrunLocations } from '../hooks/useParkrunData';
 
@@ -23,10 +23,17 @@ export function AchievementBadges({
   activityLog,
   events,
   runPoints,
+  categories,
+  title = 'Achievements',
+  id = 'achievements',
 }: {
   activityLog: ActivityLite[];
   events: TrackedEvent[];
   runPoints: MapPoint[];
+  /** Which kinds to show; all of them if left out. */
+  categories?: BadgeCategory[];
+  title?: string | null;
+  id?: string;
 }) {
   const [exporting, setExporting] = useState<Badge | null>(null);
   const { data } = useParkrunLocations();
@@ -37,21 +44,23 @@ export function AchievementBadges({
   }, [data, runPoints]);
 
   const badges = useMemo(
-    () => computeBadges(activityLog, events, parkrun),
-    [activityLog, events, parkrun],
+    () => computeBadges(activityLog, events, parkrun).filter((b) => !categories || categories.includes(b.category)),
+    [activityLog, events, parkrun, categories],
   );
 
   return (
-    <section id="achievements">
-      <h2>Achievements</h2>
+    <section id={id}>
+      {title ? <h2>{title}</h2> : null}
       <div className="badges-carousel">
         {badges.map((badge) => (
           <div
             key={badge.id}
             className={`badge-card${badge.unlocked ? ' is-unlocked' : ''}`}
+            data-category={badge.category}
             title={badge.description}
           >
             <BadgeIcon label={badge.label} color={badge.color} unlocked={badge.unlocked} />
+            <span className="badge-tag">{BADGE_CATEGORIES[badge.category]}</span>
             <div className="badge-label">{badge.label}</div>
             <div className="badge-note">{badge.unlocked ? (badge.earnedNote ?? 'Unlocked') : badge.description}</div>
             {badge.unlocked ? (

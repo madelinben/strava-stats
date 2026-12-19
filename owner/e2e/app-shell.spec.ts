@@ -123,3 +123,19 @@ test.describe('events, gallery and target', () => {
     await expect(page.getByRole('heading', { level: 2, name: /Upcoming events/ })).toBeVisible();
   });
 });
+
+test.describe('achievements', () => {
+  test('Strava milestones sit on Stats, tagged Strava, and never in the Parkrun tab', async ({ page }) => {
+    await chooseSport(page, 'run');
+    await page.goto('#/stats');
+    const strava = page.locator('#strava-achievements');
+    await expect(strava.getByText('50 activities')).toBeVisible();
+    await expect(strava.locator('.badge-tag').first()).toHaveText('Strava');
+
+    await page.goto('#/parkrun');
+    const parkrun = page.locator('#achievements');
+    await expect(parkrun.getByText('First parkrun')).toBeVisible();
+    await expect(parkrun.getByText('50 activities')).toHaveCount(0);
+    await expect(parkrun.locator('.badge-tag').first()).toHaveText('Parkrun');
+  });
+});
