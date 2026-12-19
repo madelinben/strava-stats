@@ -74,7 +74,7 @@ test.describe('stats and maps', () => {
 
 test.describe('activity type and year', () => {
   test('the activity type sets the accent colour and is remembered after a reload', async ({ page }) => {
-    await chooseSport(page, 'all');
+    // No chooseSport here: its init script would reset the choice on reload and hide what is being tested.
     await page.goto('#/home');
     const accent = () => page.locator('.app').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--accent'));
     const before = await accent();

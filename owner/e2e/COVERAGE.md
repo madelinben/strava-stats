@@ -1,0 +1,20 @@
+# E2E coverage
+
+Run against the production build with the seeded sample data, at desktop and 375 px mobile widths
+(see `playwright.config.ts`). Every journey below has at least one test; a change that breaks one fails CI.
+
+| Journey | Spec |
+|---|---|
+| Open each tab by click and by link; page title; no sideways scroll | `app-shell.spec.ts` (navigation) |
+| Old links (`#/sports`, `#/plan`) and unknown links | `app-shell.spec.ts` (navigation) |
+| Home: last activity, jump links open the tab | `app-shell.spec.ts` (home) |
+| Stats holds the heatmap, Maps does not; All sports cards select a sport | `app-shell.spec.ts` (stats and maps) |
+| Activity type sets the accent colour and is remembered; All time switch | `app-shell.spec.ts` (activity type and year) |
+| Light/dark theme applies and persists | `app-shell.spec.ts` (site preferences) |
+| Gallery, Target (this week vs plan, upcoming events) | `app-shell.spec.ts` |
+| Parkrun tab only for Run; deep link selects Run; sections; Events is completed events and photos | `activity-tabs.spec.ts` |
+| Parkrun special events: Christmas Day and New Year's Day cells, done/not done, mobile fit | `parkrun-special-events.spec.ts` |
+| Summits tab only for Hiking; deep link; Yorkshire Three Peaks ticked from a Strava route; hikes tagged with distance, ascent and peaks; grouped by location; mobile fit | `summits.spec.ts` |
+
+Not covered yet (needs data or a Strava login that tests cannot use): connecting Strava, the export-image dialogs,
+adding an event, the training plan, route heatmap rendering.
