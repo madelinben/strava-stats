@@ -3,8 +3,18 @@ import { matchActivities } from './events';
 import { letterStatuses, type ParkrunLocation, type ParkrunVisit } from './parkrun';
 import { bucketForSport } from './sports';
 
+export type BadgeCategory = 'strava' | 'event' | 'parkrun';
+
+export const BADGE_CATEGORIES: Record<BadgeCategory, string> = {
+  strava: 'Strava',
+  event: 'Event',
+  parkrun: 'Parkrun',
+};
+
 export interface Badge {
   id: string;
+  /** Where the achievement comes from, so a Strava milestone is never mistaken for a parkrun one. */
+  category: BadgeCategory;
   label: string;
   description: string;
   color: string;
@@ -41,6 +51,7 @@ export function computeBadges(
   for (const tier of ACTIVITY_TIERS) {
     badges.push({
       id: `activities-${tier}`,
+      category: 'strava',
       label: `${tier} activities`,
       description: `Log ${tier} activities`,
       color: 'var(--run)',
@@ -55,6 +66,7 @@ export function computeBadges(
   for (const tier of RUN_DISTANCE_TIERS_KM) {
     badges.push({
       id: `run-distance-${tier}`,
+      category: 'strava',
       label: `${tier} km run`,
       description: `Run a total of ${tier} km`,
       color: 'var(--run)',
@@ -68,6 +80,7 @@ export function computeBadges(
   for (const tier of varietyTiers) {
     badges.push({
       id: `variety-${tier}`,
+      category: 'strava',
       label: `${tier} sports`,
       description: `Log activity in ${tier} different sports`,
       color: 'var(--padel)',
@@ -80,6 +93,7 @@ export function computeBadges(
     const completed = matchActivities(event, activityLog);
     badges.push({
       id: `milestone-${event.id}`,
+      category: 'event',
       label: event.title,
       description: `Complete ${event.title}`,
       color: 'var(--hike)',
@@ -93,6 +107,7 @@ export function computeBadges(
     : false;
   badges.push({
     id: 'alphabeteer',
+    category: 'parkrun',
     label: 'Parkrun Alphabeteer',
     description: 'Run a parkrun starting with every letter A–Z',
     color: 'var(--walk)',
@@ -103,6 +118,7 @@ export function computeBadges(
   for (const tier of PARKRUN_RUN_TIERS) {
     badges.push({
       id: `parkrun-runs-${tier}`,
+      category: 'parkrun',
       label: tier === 1 ? 'First parkrun' : `${tier} parkruns`,
       description: tier === 1 ? 'Complete your first parkrun' : `Complete ${tier} parkruns (any location)`,
       color: 'var(--walk)',
@@ -115,6 +131,7 @@ export function computeBadges(
   for (const tier of PARKRUN_TOURIST_TIERS) {
     badges.push({
       id: `parkrun-tourist-${tier}`,
+      category: 'parkrun',
       label: `${tier} parkrun locations`,
       description: `Run ${tier} different parkrun locations`,
       color: 'var(--walk)',

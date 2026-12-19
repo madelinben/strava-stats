@@ -944,6 +944,34 @@ footer {
   background: color-mix(in srgb, var(--badge-color) 50%, #000);
 }
 
+.badge-card {
+  --tag: #475569;
+  border-top: 4px solid var(--tag);
+}
+.badge-card[data-category='strava'] {
+  --tag: #9a3412;
+}
+.badge-card[data-category='parkrun'] {
+  --tag: #065f46;
+}
+.badge-card[data-category='event'] {
+  --tag: #6b21a8;
+}
+.badge-card.is-unlocked {
+  background: color-mix(in srgb, var(--tag) 8%, var(--card));
+}
+/* White on the three tag colours is 7:1 or better. */
+.badge-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tag);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .badge-icon.is-locked {
   background: transparent;
   color: var(--text);

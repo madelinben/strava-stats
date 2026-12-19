@@ -42,7 +42,8 @@ export const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 /** Max distance from Strava start pin to count as that parkrun location. */
 export const PARKRUN_MATCH_KM = 1.5;
 
-const PARKRUN_TITLE = /parkrun/i;
+/** Titles the user labels parkrun results with: "parkrun" or CHSTR (Chester) anywhere in the name. */
+const PARKRUN_TITLE = /parkrun|chstr/i;
 
 export function nearestForLetter(
   locations: ParkrunLocation[],
