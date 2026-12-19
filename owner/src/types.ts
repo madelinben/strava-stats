@@ -56,6 +56,8 @@ export interface ActivityLite {
   movingTime: string;
   movingTimeSec: number;
   pace: string;
+  /** Total ascent in metres (absent in data synced before this field existed). */
+  elevationM?: number;
 }
 
 /** User-tracked upcoming/past event (races, park runs, etc.) — stored client-side. */

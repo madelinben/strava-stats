@@ -27,6 +27,7 @@ const HeatmapExport = lazy(() =>
 import { StravaConnectButton } from './components/StravaConnectButton';
 import { UpcomingEventsCarousel, PastEventsCarousel } from './components/EventsCarousel';
 import { SportPanel } from './components/SportPanel';
+import { SummitsPanel } from './components/SummitsPanel';
 import { MapAndHeatmapSection } from './components/MapAndHeatmapSection';
 import { YearNav } from './components/YearNav';
 import { useEvents } from './hooks/useEvents';
@@ -429,6 +430,10 @@ export default function App() {
                 <ParkrunSpecialEvents runPoints={allRunPoints} />
               </section>
             </SearchLocationProvider>
+          ) : null}
+
+          {view === 'summits' ? (
+            <SummitsPanel bundle={data.years.all} />
           ) : null}
 
           {view === 'events' ? (

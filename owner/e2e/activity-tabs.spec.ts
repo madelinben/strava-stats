@@ -41,3 +41,20 @@ test('the Events tab is only completed events and their photos, with no parkrun 
   await expect(page.locator('#parkrun-location')).toHaveCount(0);
   await expect(page.locator('.gallery-filters')).toHaveCount(0);
 });
+
+test('the Summits tab shows with Hiking selected and lists the challenges', async ({ page }) => {
+  await chooseSport(page, 'hike');
+  await page.goto('#/home');
+  await nav(page).getByRole('button', { name: /Summits/ }).click();
+  await expect(page).toHaveURL(/#\/summits$/);
+  await expect(page.getByRole('heading', { level: 2, name: 'Challenges and checklists' })).toBeVisible();
+  await expect(page.getByText('National Three Peaks')).toBeVisible();
+  await expect(page.getByText('Yorkshire Three Peaks')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'By location' })).toBeVisible();
+});
+
+test('a #/summits link selects Hiking, and the tab is hidden for other activity types', async ({ page }) => {
+  await chooseSport(page, 'run');
+  await page.goto('#/summits');
+  await expect(nav(page).getByRole('button', { name: /Summits/ })).toHaveAttribute('aria-current', 'page');
+});

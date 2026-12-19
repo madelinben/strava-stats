@@ -1,4 +1,4 @@
-export type ViewId = 'home' | 'stats' | 'maps' | 'parkrun' | 'events' | 'gallery' | 'target';
+export type ViewId = 'home' | 'stats' | 'maps' | 'parkrun' | 'summits' | 'events' | 'gallery' | 'target';
 
 export interface ViewDef {
   id: ViewId;
@@ -19,6 +19,7 @@ const BASE_VIEWS: ViewDef[] = [
 /** Extra tabs that only exist while one activity type is selected (key = sport bucket id). */
 export const SPORT_VIEWS: Record<string, ViewDef[]> = {
   run: [{ id: 'parkrun', label: 'Parkrun', icon: '◉' }],
+  hike: [{ id: 'summits', label: 'Summits', icon: '▲' }],
 };
 
 /** Every tab there can be, for routing and page titles. */

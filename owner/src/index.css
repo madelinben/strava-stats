@@ -2395,3 +2395,143 @@ body {
     transform: none;
   }
 }
+
+/* ---------- Summits tab ---------- */
+.summit-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.summit-stat .muted {
+  margin: 4px 0 0;
+}
+.summit-figure {
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--accent-text, var(--accent));
+}
+.summit-records {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.summit-rank {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.summit-rank li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.summit-rank li:first-child {
+  border-top: 0;
+}
+.summit-rank li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.summit-rank li b {
+  flex: 0 0 auto;
+}
+.summit-groups {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 12px;
+  overflow-x: auto;
+}
+.summit-group {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+  padding: 10px 16px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.summit-group.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+.summit-region {
+  margin: 16px 0 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.summit-challenge {
+  margin-bottom: 10px;
+}
+.summit-challenge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.summit-count {
+  flex: 0 0 auto;
+  font-weight: 900;
+}
+.summit-done {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--met-bg);
+  color: var(--met);
+  font-size: 12px;
+  font-weight: 800;
+}
+.summit-peaks {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.summit-peaks li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+}
+.summit-peaks label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+.summit-peaks input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+@media (min-width: 640px) {
+  .summit-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .summit-records {
+    grid-template-columns: 1fr 1fr;
+  }
+}
