@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import type { YearBundle } from '../types';
+import type { ActivityLite, YearBundle } from '../types';
 import { bucketForSport } from '../lib/sports';
 import {
   LISTS_NOTE,
   detectSummits,
   groupByRegion,
   loadChallenges,
-  readListTrackerTicks,
-  readManualTicks,
   routeInputs,
-  writeManualTicks,
   type Challenge,
   type Peak,
 } from '../lib/summits';
@@ -36,7 +33,6 @@ export function SummitsPanel({ bundle }: Props) {
   const activityNames = useMemo(() => new Map((bundle?.activityLog ?? []).map((a) => [a.id, a.name])), [bundle]);
 
   const [challenges, setChallenges] = useState<Challenge[] | null>(null);
-  const [manual, setManual] = useState<Record<string, string>>(() => readManualTicks());
   const [open, setOpen] = useState<string | null>('national-three-peaks');
   const [region, setRegion] = useState<string | null>(null);
 
@@ -48,32 +44,29 @@ export function SummitsPanel({ bundle }: Props) {
     };
   }, []);
 
-  const listTracker = useMemo(() => readListTrackerTicks(), []);
   const peaks = useMemo(() => {
     const byId = new Map<string, Peak>();
     for (const c of challenges ?? []) for (const p of c.items) byId.set(p.id, p);
     return [...byId.values()];
   }, [challenges]);
-  const found = useMemo(
+  const detection = useMemo(
     () => detectSummits(peaks, routeInputs(routes, activityNames)),
     [peaks, routes, activityNames],
   );
 
+  const found = detection.first;
   const done = (id: string): { date: string; how: string } | null => {
     const f = found.get(id);
-    if (f) return { date: f.date, how: 'From Strava' };
-    if (manual[id]) return { date: manual[id], how: 'Ticked by you' };
-    if (listTracker[id]) return { date: listTracker[id], how: 'From list-tracker' };
-    return null;
+    return f ? { date: f.date, how: f.activityName } : null;
   };
-
-  const toggle = (id: string) => {
-    const next = { ...manual };
-    if (next[id]) delete next[id];
-    else next[id] = new Date().toISOString().slice(0, 10);
-    setManual(next);
-    writeManualTicks(next);
+  /** A hike's tags: distance, ascent and the peaks it passed, all from Strava. */
+  const tags = (h: ActivityLite): string => {
+    const up = h.elevationM ? ` · ${h.elevationM} m up` : '';
+    const n = detection.byActivity.get(h.id)?.length ?? 0;
+    return `${h.distanceKm} km${up}${n ? ` · ${n} peak${n === 1 ? '' : 's'}` : ''}`;
   };
+  const peakNames = (h: ActivityLite): string =>
+    (detection.byActivity.get(h.id) ?? []).slice(0, 4).map((p) => p.name).join(', ');
 
   const climbed = peaks.filter((p) => done(p.id));
   const highest = climbed.reduce<Peak | null>((m, p) => (!m || p.metres > m.metres ? p : m), null);
@@ -128,7 +121,10 @@ export function SummitsPanel({ bundle }: Props) {
             <ol className="summit-rank">
               {longest.map((h) => (
                 <li key={h.id}>
-                  <span>{h.name}</span>
+                  <span>
+                    {h.name}
+                    <small className="muted"> {tags(h)}</small>
+                  </span>
                   <b>{h.distanceKm} km</b>
                 </li>
               ))}
@@ -140,7 +136,10 @@ export function SummitsPanel({ bundle }: Props) {
               <ol className="summit-rank">
                 {biggest.map((h) => (
                   <li key={h.id}>
-                    <span>{h.name}</span>
+                    <span>
+                      {h.name}
+                      <small className="muted"> {tags(h)}</small>
+                    </span>
                     <b>{h.elevationM} m</b>
                   </li>
                 ))}
@@ -154,12 +153,11 @@ export function SummitsPanel({ bundle }: Props) {
 
       <section id="summits-locations">
         <h2>By location</h2>
-        <div className="summit-groups" role="list">
+        <div className="summit-groups">
           {groups.map((g) => (
             <button
               key={g.region}
               type="button"
-              role="listitem"
               className={`card summit-group${region === g.region ? ' is-active' : ''}`}
               aria-pressed={region === g.region}
               onClick={() => setRegion(region === g.region ? null : g.region)}
@@ -179,7 +177,8 @@ export function SummitsPanel({ bundle }: Props) {
               {regionHikes.slice(0, 8).map((h) => (
                 <li key={h.id}>
                   <span>
-                    {h.name} <small className="muted">{fmtDate(h.date)}</small>
+                    {h.name} <small className="muted">{fmtDate(h.date)} · {tags(h)}</small>
+                    {peakNames(h) ? <small className="muted summit-tagline">Summited: {peakNames(h)}</small> : null}
                   </span>
                   <b>{h.distanceKm} km</b>
                 </li>
@@ -223,18 +222,14 @@ export function SummitsPanel({ bundle }: Props) {
                       {c.items.slice(0, 300).map((p) => {
                         const d = done(p.id);
                         return (
-                          <li key={p.id}>
-                            <label>
-                              <input
-                                type="checkbox"
-                                checked={Boolean(d)}
-                                disabled={Boolean(found.get(p.id))}
-                                onChange={() => toggle(p.id)}
-                              />
-                              <span>
-                                {p.name} <small className="muted">{p.metres} m</small>
-                              </span>
-                            </label>
+                          <li key={p.id} className="summit-peak">
+                            <span className={d ? 'summit-tick is-done' : 'summit-tick'} aria-hidden="true">
+                              {d ? '✓' : '○'}
+                            </span>
+                            <span>
+                              {p.name} <small className="muted">{p.metres} m</small>
+                              <span className="visually-hidden">{d ? ', climbed' : ', not yet'}</span>
+                            </span>
                             <small className="muted">{d ? `${fmtDate(d.date)} · ${d.how}` : ''}</small>
                           </li>
                         );
@@ -247,8 +242,8 @@ export function SummitsPanel({ bundle }: Props) {
           </div>
         ))}
         <p className="muted">
-          A peak is ticked automatically when a hike, walk or run passes within 300 m of it. Untick-able ticks are
-          the ones you made yourself or in list-tracker. {LISTS_NOTE}
+          Ticked automatically from your Strava hikes, walks and runs: a peak counts when a route passes within 300 m
+          of it. {LISTS_NOTE}
         </p>
       </section>
     </>

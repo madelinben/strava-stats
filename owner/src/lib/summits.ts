@@ -22,9 +22,6 @@ export interface Challenge {
 /** A peak counts as summited when a route passes within this distance of it. */
 export const SUMMIT_RADIUS_KM = 0.3;
 
-export const TICKS_KEY = 'strava-summit-ticks';
-const LIST_TRACKER_KEY = 'list-tracker';
-
 /** Where a hike started, as the places people name hikes by. Checked in order, first match wins. */
 const REGIONS: Array<{ name: string; south: number; north: number; west: number; east: number }> = [
   { name: 'Lake District', south: 54.2, north: 54.8, west: -3.5, east: -2.8 },
@@ -94,65 +91,44 @@ export function routeInputs(routes: SportRoute[], names: Map<number, string>): R
 const CELL = 0.01;
 const cellKey = (lat: number, lng: number) => `${Math.floor(lat / CELL)}:${Math.floor(lng / CELL)}`;
 
-/** Each peak's first ascent: the earliest route that passes within SUMMIT_RADIUS_KM of it. */
-export function detectSummits(peaks: Peak[], routes: RouteInput[]): Map<string, Summit> {
+export interface Detection {
+  /** Each peak's first ascent: the earliest route that passes within SUMMIT_RADIUS_KM of it. */
+  first: Map<string, Summit>;
+  /** Every peak each route passes, by activity id — this is what tags a hike with its summits. */
+  byActivity: Map<number, Peak[]>;
+}
+
+export function detectSummits(peaks: Peak[], routes: RouteInput[]): Detection {
   const grid = new Map<string, Peak[]>();
   for (const p of peaks) {
     const k = cellKey(p.lat, p.lng);
     (grid.get(k) ?? grid.set(k, []).get(k)!).push(p);
   }
-  const found = new Map<string, Summit>();
+  const first = new Map<string, Summit>();
+  const byActivity = new Map<number, Peak[]>();
   for (const route of routes) {
+    const passed = new Map<string, Peak>();
     for (const [lat, lng] of route.points) {
       const ci = Math.floor(lat / CELL);
       const cj = Math.floor(lng / CELL);
       for (let di = -1; di <= 1; di++) {
         for (let dj = -1; dj <= 1; dj++) {
           for (const p of grid.get(`${ci + di}:${cj + dj}`) ?? []) {
-            if (distanceKm({ lat, lng }, p) > SUMMIT_RADIUS_KM) continue;
-            const prev = found.get(p.id);
-            if (!prev || route.date < prev.date) {
-              found.set(p.id, { date: route.date, activityId: route.id, activityName: route.name });
-            }
+            if (!passed.has(p.id) && distanceKm({ lat, lng }, p) <= SUMMIT_RADIUS_KM) passed.set(p.id, p);
           }
         }
       }
     }
-  }
-  return found;
-}
-
-export function readManualTicks(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(TICKS_KEY) ?? '{}') as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
-export function writeManualTicks(ticks: Record<string, string>): void {
-  try {
-    localStorage.setItem(TICKS_KEY, JSON.stringify(ticks));
-  } catch {
-    /* storage can be blocked; ticks then last for this visit only */
-  }
-}
-
-/** Ticks made in list-tracker (same site, so same storage), as hill id → date. */
-export function readListTrackerTicks(): Record<string, string> {
-  const out: Record<string, string> = {};
-  try {
-    const data = JSON.parse(localStorage.getItem(LIST_TRACKER_KEY) ?? 'null') as {
-      lists?: Array<{ presetId?: string; done?: Record<string, { date: string }> }>;
-    } | null;
-    for (const l of data?.lists ?? []) {
-      if (!l.presetId) continue;
-      for (const [id, tick] of Object.entries(l.done ?? {})) out[id] = tick.date;
+    if (!passed.size) continue;
+    byActivity.set(route.id, [...passed.values()].sort((a, b) => b.metres - a.metres));
+    for (const p of passed.values()) {
+      const prev = first.get(p.id);
+      if (!prev || route.date < prev.date) {
+        first.set(p.id, { date: route.date, activityId: route.id, activityName: route.name });
+      }
     }
-  } catch {
-    /* ignore a missing or malformed list-tracker store */
   }
-  return out;
+  return { first, byActivity };
 }
 
 export interface HikeGroup {

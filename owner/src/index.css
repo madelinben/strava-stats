@@ -2516,16 +2516,24 @@ body {
   padding: 6px 0;
   border-top: 1px solid var(--border);
 }
-.summit-peaks label {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.summit-peak {
+  display: grid !important;
+  grid-template-columns: 24px 1fr;
+  column-gap: 10px;
   min-height: 40px;
 }
-.summit-peaks input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--accent);
+.summit-peak small:last-child {
+  grid-column: 2;
+}
+.summit-tick {
+  font-weight: 900;
+  color: var(--text-muted);
+}
+.summit-tick.is-done {
+  color: var(--met);
+}
+.summit-tagline {
+  display: block;
 }
 @media (min-width: 640px) {
   .summit-stats {
