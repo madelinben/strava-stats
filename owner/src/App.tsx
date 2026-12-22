@@ -314,6 +314,7 @@ export default function App() {
               <YearSoFar
                 year={year}
                 activityLog={data.years[String(year)]?.activityLog ?? []}
+                previousLog={data.years[String(year - 1)]?.activityLog ?? null}
                 routesByBucket={data.years[String(year)]?.routesByBucket ?? {}}
                 sport={chosen}
                 sportLabel={tabs.find((t) => t.id === chosen)?.label ?? chosen}

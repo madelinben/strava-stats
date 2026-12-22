@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { PEN_Y_GHENT_HIKE, chooseSport, mockHikes } from './fixtures';
+import { PEN_Y_GHENT_HIKE, chooseSport, mockHikes, mockPreviousYear } from './fixtures';
 
 async function noSidewaysScroll(page: import('@playwright/test').Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -50,5 +50,36 @@ test.describe('year so far', () => {
       page.getByRole('button', { name: 'Download poster' }).click(),
     ]);
     expect(download.suggestedFilename()).toBe('shape-of-my-2026.png');
+  });
+
+  test('this year is compared with last year, over the same days', async ({ page }) => {
+    await mockPreviousYear(page);
+    await chooseSport(page, 'all');
+    await page.goto('#/stats');
+    const card = page.locator('#year-vs-last-year');
+    await expect(card).toContainText('2026 vs 2025');
+    await expect(card.locator('svg.yr-line')).toBeVisible();
+    for (const row of ['Distance', 'Activities', 'Time', 'Active days']) {
+      await expect(card.getByRole('rowheader', { name: row })).toBeVisible();
+    }
+    await expect(card).toContainText('Same days in both');
+    await noSidewaysScroll(page);
+  });
+
+  test('without last year\'s data the comparison says so instead of showing zeros', async ({ page }) => {
+    await chooseSport(page, 'all');
+    await page.goto('#/stats');
+    await expect(page.locator('#year-vs-last-year')).toContainText('no 2025 data to compare');
+  });
+
+  test('this month is compared with the month before', async ({ page }) => {
+    await mockPreviousYear(page);
+    await chooseSport(page, 'all');
+    await page.goto('#/stats');
+    const card = page.locator('#month-vs-last-month');
+    await expect(card).toBeVisible();
+    await expect(card.getByRole('columnheader').nth(1)).not.toHaveText('');
+    await expect(card.getByRole('rowheader', { name: 'Distance' })).toBeVisible();
+    await noSidewaysScroll(page);
   });
 });

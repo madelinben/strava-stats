@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { ActivityLite, SportRoute } from '../types';
 import { SPORT_BUCKETS, bucketForSport } from '../lib/sports';
+import { ComparisonCard } from './ComparisonCard';
 import {
   MONTHS,
+  compareMonths,
+  compareYears,
   MONTH_NAMES,
   formatHours,
   layoutPoster,
@@ -17,6 +20,8 @@ import {
 interface Props {
   year: number;
   activityLog: ActivityLite[];
+  /** The year before's activities, or null when the data has no such year. */
+  previousLog: ActivityLite[] | null;
   /** Every route this year, keyed by sport-bucket id. */
   routesByBucket: Record<string, SportRoute[]>;
   /** The selected activity type: 'all' or a bucket id. */
@@ -61,11 +66,15 @@ function MixBar({ sports, total }: { sports: SportShare[]; total: number }) {
 }
 
 /** "Year so far": a Strava/Spotify-wrapped style round-up for the year and each month. */
-export function YearSoFar({ year, activityLog, routesByBucket, sport, sportLabel }: Props) {
+export function YearSoFar({ year, activityLog, previousLog, routesByBucket, sport, sportLabel }: Props) {
   const [downloading, setDownloading] = useState(false);
   const log = useMemo(
     () => activityLog.filter((a) => sport === 'all' || bucketForSport(a.type).id === sport),
     [activityLog, sport],
+  );
+  const lastLog = useMemo(
+    () => (previousLog ? previousLog.filter((a) => sport === 'all' || bucketForSport(a.type).id === sport) : null),
+    [previousLog, sport],
   );
   const total = useMemo(() => summariseYear(log), [log]);
   const months = useMemo(() => monthsSoFar(log, year).map((m) => summariseMonth(log, m)), [log, year]);
@@ -95,6 +104,9 @@ export function YearSoFar({ year, activityLog, routesByBucket, sport, sportLabel
     );
   }
 
+  const yearCompare = lastLog ? compareYears(log, lastLog, year) : null;
+  const lastMonth = months.at(-1)?.month;
+  const monthCompare = lastMonth === undefined ? null : compareMonths(log, lastLog ?? [], year, lastMonth);
   const poster = posterSvg({ layout, year, km: routeKm, legend });
   const maxKm = Math.max(...months.map((m) => m.km), 1);
   const best = total.busiestMonth?.month;
@@ -195,6 +207,18 @@ export function YearSoFar({ year, activityLog, routesByBucket, sport, sportLabel
             </article>
           ))}
       </div>
+
+      {yearCompare ? (
+        <ComparisonCard c={yearCompare} id="year-vs-last-year" />
+      ) : (
+        <div className="yr-card" id="year-vs-last-year">
+          <p className="yr-kicker">{year} vs {year - 1}</p>
+          <p className="yr-unit">There is no {year - 1} data to compare with.</p>
+        </div>
+      )}
+      {monthCompare && (monthCompare.lastFull.activities > 0 || lastMonth !== 0 || lastLog) ? (
+        <ComparisonCard c={monthCompare} id="month-vs-last-month" />
+      ) : null}
 
       <div className="yr-card">
         <p className="yr-kicker">Kilometres each month</p>

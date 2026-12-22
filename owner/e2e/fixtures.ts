@@ -89,3 +89,14 @@ export const PEN_Y_GHENT_HIKE: TestHike = {
     [54.1498, -2.2975],
   ],
 };
+
+/** Serve the seeded dashboard with a 2025 year as a copy of 2026 with every date moved back a year. */
+export async function mockPreviousYear(page: Page) {
+  await page.route('**/data/dashboard.json', async (route) => {
+    const res = await route.fetch();
+    const data = (await res.json()) as { years: Record<string, unknown>; availableYears: number[] };
+    data.years['2025'] = JSON.parse(JSON.stringify(data.years['2026']).replace(/2026-/g, '2025-'));
+    data.availableYears = [...new Set([...data.availableYears, 2025])].sort((a, b) => b - a);
+    await route.fulfill({ response: res, json: data });
+  });
+}

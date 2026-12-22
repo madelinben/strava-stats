@@ -249,3 +249,109 @@ ${key}
 <text x="${margin}" y="1322" font-size="26" fill="#9ca3af" font-family="${mono}" letter-spacing="2">${layout.glyphs.length} GPS ROUTES / ${km.toLocaleString('en-GB', { maximumFractionDigits: 1 })} KM / ${year}</text>
 </svg>`;
 }
+
+const dayOfYear = (iso: string) =>
+  Math.floor((Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) - Date.UTC(+iso.slice(0, 4), 0, 1)) / 86_400_000) + 1;
+
+/** Activities up to and including a month/day (month 0-11), so two periods are compared like for like. */
+export function upTo(log: ActivityLite[], month: number, day: number): ActivityLite[] {
+  return log.filter((a) => {
+    const m = monthOf(a.date);
+    return m < month || (m === month && Number(a.date.slice(8, 10)) <= day);
+  });
+}
+
+/** The cut-off for comparing a year with the one before: today in the current year, else the year's end. */
+export function yearCutoff(year: number, today: Date = new Date()): { month: number; day: number } {
+  return year === today.getFullYear() ? { month: today.getMonth(), day: today.getDate() } : { month: 11, day: 31 };
+}
+
+/** Running kilometres by day (index 0 = day 1) across `length` days; `dayOf` maps an activity to its day. */
+export function cumulativeKm(log: ActivityLite[], dayOf: (a: ActivityLite) => number, length: number): number[] {
+  const perDay = new Array<number>(length).fill(0);
+  for (const a of log) {
+    const d = dayOf(a);
+    if (d >= 1 && d <= length) perDay[d - 1] += a.distanceKm;
+  }
+  let run = 0;
+  return perDay.map((v) => (run += v));
+}
+
+export interface Comparison {
+  title: string;
+  thisLabel: string;
+  lastLabel: string;
+  /** What the like-for-like window is, e.g. "1 Jan – 22 Dec". */
+  window: string;
+  thisTotals: YearSummary;
+  lastTotals: YearSummary;
+  /** Last period in full, for the footnote. */
+  lastFull: YearSummary;
+  thisSeries: number[];
+  lastSeries: number[];
+  /** x-axis end labels for the chart. */
+  axis: [string, string];
+}
+
+const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
+
+/** This year so far against the same days of last year. */
+export function compareYears(thisLog: ActivityLite[], lastLog: ActivityLite[], year: number, today: Date = new Date()): Comparison {
+  const { month, day } = yearCutoff(year, today);
+  const cutoffDoy = dayOfYear(`${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+  const lastDays = year % 4 === 1 ? 366 : 365;
+  const dayOf = (a: ActivityLite) => dayOfYear(a.date);
+  const thisPart = upTo(thisLog, month, day);
+  const lastPart = upTo(lastLog, month, day);
+  return {
+    title: `${year} vs ${year - 1}`,
+    thisLabel: String(year),
+    lastLabel: String(year - 1),
+    window: `1 Jan – ${day} ${MONTHS[month]}`,
+    thisTotals: summariseYear(thisPart),
+    lastTotals: summariseYear(lastPart),
+    lastFull: summariseYear(lastLog),
+    thisSeries: cumulativeKm(thisPart, dayOf, cutoffDoy),
+    lastSeries: cumulativeKm(lastLog, dayOf, lastDays),
+    axis: ['1 Jan', '31 Dec'],
+  };
+}
+
+/** A month so far against the month before it, over the same days. January compares with last December. */
+export function compareMonths(
+  thisLog: ActivityLite[],
+  lastYearLog: ActivityLite[],
+  year: number,
+  month: number,
+  today: Date = new Date(),
+): Comparison {
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const prevLog = (month === 0 ? lastYearLog : thisLog).filter((a) => monthOf(a.date) === prevMonth);
+  const cur = thisLog.filter((a) => monthOf(a.date) === month);
+  const isNow = year === today.getFullYear() && month === today.getMonth();
+  const day = isNow ? today.getDate() : daysInMonth(year, month);
+  const prevYear = month === 0 ? year - 1 : year;
+  const prevLen = daysInMonth(prevYear, prevMonth);
+  const dayOf = (a: ActivityLite) => Number(a.date.slice(8, 10));
+  const within = (log: ActivityLite[]) => log.filter((a) => dayOf(a) <= day);
+  return {
+    title: `${MONTH_NAMES[month]} vs ${MONTH_NAMES[prevMonth]}`,
+    thisLabel: MONTH_NAMES[month],
+    lastLabel: MONTH_NAMES[prevMonth],
+    window: `1 – ${day} ${MONTHS[month]} against 1 – ${Math.min(day, prevLen)} ${MONTHS[prevMonth]}`,
+    thisTotals: summariseYear(within(cur)),
+    lastTotals: summariseYear(prevLog.filter((a) => dayOf(a) <= Math.min(day, prevLen))),
+    lastFull: summariseYear(prevLog),
+    thisSeries: cumulativeKm(within(cur), dayOf, day),
+    lastSeries: cumulativeKm(prevLog, dayOf, prevLen),
+    axis: ['1', String(Math.max(daysInMonth(year, month), prevLen))],
+  };
+}
+
+/** Change from last to this as a short label: "▲ 12%", "▼ 8%", "no change", or "new" when there was nothing before. */
+export function deltaLabel(now: number, before: number): { text: string; dir: 'up' | 'down' | 'flat' } {
+  if (before === 0) return now > 0 ? { text: 'new', dir: 'up' } : { text: '–', dir: 'flat' };
+  const pct = Math.round(((now - before) / before) * 100);
+  if (pct === 0) return { text: 'no change', dir: 'flat' };
+  return { text: `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%`, dir: pct > 0 ? 'up' : 'down' };
+}
