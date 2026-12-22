@@ -26,3 +26,7 @@ runs:
         for i in sorted(ids):
             subprocess.run(['curl', '-fsS', '-o', f'public/data/streams/{i}.json', f'https://madelinben.github.io/strava-stats/data/streams/{i}.json'], stderr=subprocess.DEVNULL)
         PY
+    - name: Copy photos onto the site
+      shell: bash
+      working-directory: owner
+      run: node scripts/mirror-photos.mjs
