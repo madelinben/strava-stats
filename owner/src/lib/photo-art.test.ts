@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { GalleryPhoto } from './gallery.ts';
+import { pickEvenly, recapByYear, stripPanels, tileUrls } from './photo-art.ts';
+
+const ph = (date: string, n = 0): GalleryPhoto => ({
+  key: `${date}-${n}`, activityId: 1, activityName: 'Run', date, group: 'Other', url: `u-${date}-${n}`,
+});
+
+test('photos are picked evenly, keeping first and last', () => {
+  assert.deepEqual(pickEvenly([1, 2, 3, 4, 5, 6, 7], 3), [1, 4, 7]);
+  assert.deepEqual(pickEvenly([1, 2], 3), [1, 2]);
+  assert.deepEqual(pickEvenly([1, 2, 3], 1), [2]);
+  assert.deepEqual(pickEvenly([], 3), []);
+});
+
+test('a strip has one panel per photo, straight on the outer edges and slanted between them', () => {
+  assert.equal(stripPanels(0).length, 0);
+  assert.equal(stripPanels(1)[0].clip, 'none');
+  const three = stripPanels(3, 30, 4);
+  assert.equal(three.length, 3);
+  assert.ok(three[0].clip.startsWith('polygon(0px 0, '));
+  assert.ok(three[2].clip.includes('100% 0, 100% 100%'));
+  assert.ok(three[1].clip.includes('32px 0'));
+  assert.ok(three[1].clip.includes('2px 100%'));
+});
+
+test('photos group by year then month, newest first', () => {
+  const years = recapByYear([ph('2026-12-06'), ph('2026-11-29'), ph('2026-11-02', 1), ph('2025-03-01')]);
+  assert.deepEqual(years.map((y) => y.year), [2026, 2025]);
+  assert.deepEqual(years[0].months.map((m) => [m.label, m.photos.length]), [['Dec', 1], ['Nov', 2]]);
+  assert.equal(years[0].photos.length, 3);
+});
+
+test('letters take photos in turn, cycling when there are fewer photos than letters', () => {
+  assert.deepEqual(tileUrls(['a', 'b'], '2026'), ['a', 'b', 'a', 'b']);
+  assert.deepEqual(tileUrls([], 'Feb'), []);
+});

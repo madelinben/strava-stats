@@ -3,6 +3,9 @@ import type { ActivityLite, TrackedEvent } from '../types';
 import { matchActivities, sportColorVar } from '../lib/events';
 import { ExportRouteButton } from './export/RouteExportProvider';
 import { useMedals } from '../lib/medals';
+import { usePhotos } from '../lib/photos';
+import { pickEvenly } from '../lib/photo-art';
+import { PhotoStrip } from './PhotoStrip';
 import { formatDurationWithSeconds, formatPace, parseClockToSeconds } from '../lib/format';
 
 const MedalScanner = lazy(() => import('./MedalScanner').then((m) => ({ default: m.MedalScanner })));
@@ -57,16 +60,25 @@ function EventCard({
   const medals = useMedals();
   const medal = medals[event.id] ?? (event.medalUrl ? `${import.meta.env.BASE_URL}${event.medalUrl}` : null);
   const completed = isPast ? matchActivities(event, activityLog) : undefined;
+  const { data: photoFile } = usePhotos();
+  const stripUrls = completed
+    ? pickEvenly(
+        completed.activities.flatMap((a) => photoFile?.byActivity[String(a.id)] ?? []).map((p) => p.url),
+        3,
+      )
+    : [];
   const stravaUrl = completed ? `https://www.strava.com/activities/${completed.primaryId}` : undefined;
 
   return (
     <div
-      className={`event-photo-card${isPast ? ' is-past' : ''}${stravaUrl ? ' is-clickable' : ''}${event.imageUrl ? ' has-image' : ''}`}
+      className={`event-photo-card${isPast ? ' is-past' : ''}${stravaUrl ? ' is-clickable' : ''}${event.imageUrl || stripUrls.length ? ' has-image' : ''}`}
       style={{ '--card-color': sportColorVar(event.activityType) } as React.CSSProperties}
       onClick={stravaUrl ? () => window.open(stravaUrl, '_blank', 'noreferrer') : undefined}
       title={stravaUrl ? 'View on Strava' : undefined}
     >
-      {event.imageUrl ? (
+      {stripUrls.length ? (
+        <PhotoStrip urls={stripUrls} className="event-photo-bg" />
+      ) : event.imageUrl ? (
         <div className="event-photo-bg" style={{ backgroundImage: `url(${event.imageUrl})` }} />
       ) : null}
       {import.meta.env.DEV ? (

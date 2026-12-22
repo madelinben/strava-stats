@@ -20,3 +20,4 @@ Run against the production build with the seeded sample data, at desktop and 375
 
 Not covered yet (needs data or a Strava login that tests cannot use): connecting Strava, the export-image dialogs,
 adding an event, the training plan, route heatmap rendering.
+| Photo recap + diagonal photo strips | `photo-art.spec.ts` | Gallery Recap view (photo-filled year and month labels, opens viewer), completed event card with three photos split by diagonal dividers |

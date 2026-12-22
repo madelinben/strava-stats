@@ -3137,3 +3137,72 @@ body {
   color: #94a3b8;
   font-size: 12px;
 }
+
+/* Photo-filled labels and diagonal photo strips */
+.photo-word {
+  display: block;
+  max-width: 100%;
+}
+.photo-word-fill {
+  fill: var(--accent);
+}
+.photo-strip {
+  position: relative;
+  overflow: hidden;
+}
+.photo-strip-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+}
+.event-photo-card .photo-strip.event-photo-bg {
+  position: absolute;
+}
+.photo-recap-year {
+  margin-bottom: 26px;
+}
+.photo-recap-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+.photo-recap-head p {
+  margin: 0 0 8px;
+}
+.photo-recap-months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-recap-month {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.photo-recap-strip {
+  width: 100%;
+  height: 96px;
+  border-radius: 10px;
+}
+.photo-recap-count {
+  font-size: 13px;
+  color: var(--muted, #6b7280);
+}
