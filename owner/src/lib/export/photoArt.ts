@@ -1,14 +1,22 @@
 import { stripPolygons, tileUrls, type PhotoArtOptions } from '../photo-art';
 
 /** Draw `img` to fill the box like CSS object-fit: cover. */
-function drawCover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  focusY = 0.5,
+) {
   const sw = img.naturalWidth || img.width;
   const sh = img.naturalHeight || img.height;
   if (!sw || !sh) return;
   const r = Math.max(w / sw, h / sh);
   const dw = sw * r;
   const dh = sh * r;
-  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) * focusY, dw, dh);
 }
 
 const FALLBACK = '#fc5200';
@@ -31,7 +39,7 @@ function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanv
   f.fillStyle = FALLBACK;
   f.fillRect(0, 0, w, LETTER_H);
   const order = tileUrls(images.map((_, i) => String(i)), text).map(Number);
-  order.forEach((idx, i) => drawCover(f, images[idx], i * LETTER_W, 0, LETTER_W, LETTER_H));
+  order.forEach((idx, i) => drawCover(f, images[idx], i * LETTER_W, 0, LETTER_W, LETTER_H, 0.3));
 
   const mask = document.createElement('canvas');
   mask.width = w;
@@ -40,9 +48,17 @@ function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanv
   m.font = `900 ${LETTER_H * 0.95}px system-ui, "Segoe UI", Arial, sans-serif`;
   m.textBaseline = 'alphabetic';
   const measured = Math.max(m.measureText(text).width, 1);
+  const t = Math.max(0, o.weight);
+  // The stroke thickens every letter outwards; the text is squeezed in so the thick letters still fit the photo area.
+  const fit = Math.max(w - t, 1) / measured;
+  m.lineWidth = t;
+  m.lineJoin = 'round';
+  m.strokeStyle = '#000';
   m.save();
-  m.scale(w / measured, 1);
+  m.translate(t / 2, 0);
+  m.scale(fit, 1);
   m.fillText(text, 0, LETTER_H * 0.8);
+  if (t > 0) m.strokeText(text, 0, LETTER_H * 0.8);
   m.restore();
   f.globalCompositeOperation = 'destination-in';
   f.drawImage(mask, 0, 0);
@@ -53,12 +69,12 @@ function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanv
     edge.height = c.height;
     const e = edge.getContext('2d')!;
     e.font = m.font;
-    e.lineWidth = 8;
+    e.lineWidth = t + 16;
     e.lineJoin = 'round';
     e.strokeStyle = '#ffffff';
     e.save();
-    e.translate(pad, pad);
-    e.scale(w / measured, 1);
+    e.translate(pad + t / 2, pad);
+    e.scale(fit, 1);
     e.strokeText(text, 0, LETTER_H * 0.8);
     e.restore();
     ctx.drawImage(edge, 0, 0);

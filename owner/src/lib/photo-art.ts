@@ -111,6 +111,8 @@ export interface PhotoArtOptions {
   slant: number;
   gap: number;
   outline: boolean;
+  /** Extra letter thickness, so more of each photo shows inside the letters. */
+  weight: number;
 }
 
-export const PHOTO_ART_DEFAULTS: PhotoArtOptions = { style: 'letters', text: '2026', slant: 56, gap: 8, outline: true };
+export const PHOTO_ART_DEFAULTS: PhotoArtOptions = { style: 'letters', text: '2026', slant: 56, gap: 8, outline: true, weight: 28 };

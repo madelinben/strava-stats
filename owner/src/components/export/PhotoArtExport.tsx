@@ -101,6 +101,14 @@ export function PhotoArtExport({
                   onChange={(e) => set('text', e.target.value)}
                 />
               </Field>
+              <Slider
+                label="Letter thickness"
+                value={opts.weight}
+                min={0}
+                max={50}
+                format={(v) => `${v}`}
+                onChange={(v) => set('weight', v)}
+              />
               <Toggle label="White outline" checked={opts.outline} onChange={(v) => set('outline', v)} />
             </>
           ) : (

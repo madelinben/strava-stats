@@ -3,6 +3,8 @@ import { tileUrls } from '../lib/photo-art';
 
 const CHAR_W = 64;
 const H = 100;
+/** Extra letter thickness so more of each photo shows. */
+const STROKE = 14;
 
 /**
  * A word or number cut out of photos: each letter shows its own photo (they repeat when there are
@@ -22,13 +24,24 @@ export function PhotoWord({ text, urls, height = 64 }: { text: string; urls: str
       data-photos={tiles.length}
     >
       <defs>
-        <clipPath id={`pw-${id}`}>
-          <text x="0" y="82" fontSize="104" fontWeight="900" textLength={w} lengthAdjust="spacingAndGlyphs">
+        <mask id={`pw-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width={w} height={H}>
+          <text
+            x={STROKE / 2}
+            y="82"
+            fontSize="104"
+            fontWeight="900"
+            fill="#fff"
+            stroke="#fff"
+            strokeWidth={STROKE}
+            strokeLinejoin="round"
+            textLength={w - STROKE}
+            lengthAdjust="spacingAndGlyphs"
+          >
             {text}
           </text>
-        </clipPath>
+        </mask>
       </defs>
-      <g clipPath={`url(#pw-${id})`}>
+      <g mask={`url(#pw-${id})`}>
         <rect width={w} height={H} className="photo-word-fill" />
         {tiles.map((u, i) => (
           <image
@@ -38,7 +51,7 @@ export function PhotoWord({ text, urls, height = 64 }: { text: string; urls: str
             y="0"
             width={CHAR_W}
             height={H}
-            preserveAspectRatio="xMidYMid slice"
+            preserveAspectRatio="xMidYMin slice"
           />
         ))}
       </g>
