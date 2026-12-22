@@ -111,6 +111,65 @@ export interface PhotoArtOptions {
   slant: number;
   gap: number;
   outline: boolean;
+  /** Extra letter thickness, so more of each photo shows inside the letters. */
+  weight: number;
 }
 
-export const PHOTO_ART_DEFAULTS: PhotoArtOptions = { style: 'letters', text: '2026', slant: 56, gap: 8, outline: true };
+export const PHOTO_ART_DEFAULTS: PhotoArtOptions = { style: 'letters', text: '2026', slant: 56, gap: 8, outline: true, weight: 28 };
+
+export interface Cell {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Index into the photo list. */
+  photo: number;
+}
+
+/** Split a rectangle into `m` equal-area cells by halving the longer side again and again (a binary tree). */
+function subdivide(r: { x: number; y: number; w: number; h: number }, m: number, out: Array<{ x: number; y: number; w: number; h: number }>) {
+  if (m <= 1) {
+    out.push(r);
+    return;
+  }
+  const a = Math.ceil(m / 2);
+  const share = a / m;
+  if (r.h >= r.w) {
+    subdivide({ x: r.x, y: r.y, w: r.w, h: r.h * share }, a, out);
+    subdivide({ x: r.x, y: r.y + r.h * share, w: r.w, h: r.h * (1 - share) }, m - a, out);
+  } else {
+    subdivide({ x: r.x, y: r.y, w: r.w * share, h: r.h }, a, out);
+    subdivide({ x: r.x + r.w * share, y: r.y, w: r.w * (1 - share), h: r.h }, m - a, out);
+  }
+}
+
+/**
+ * Where each photo goes behind a row of letters (`widths` are the letter boxes). A photo edge never falls inside a letter
+ * unless there are more photos than letters:
+ * - 1 photo covers every letter; 2 photos take half the letters each; with fewer photos than letters the letters are
+ *   shared out as evenly as possible (4 letters, 3 photos: 1 + 2 + 1).
+ * - With at least one photo per letter, each letter gets its share and splits it into a binary tree of equal cells.
+ */
+export function layoutCells(widths: number[], h: number, photos: number): Cell[] {
+  const n = widths.length;
+  if (n === 0 || photos <= 0) return [];
+  const left = [0];
+  for (const w of widths) left.push(left[left.length - 1] + w);
+  const cells: Cell[] = [];
+  if (photos <= n) {
+    for (let i = 0; i < photos; i++) {
+      const a = Math.round((i * n) / photos);
+      const b = Math.round(((i + 1) * n) / photos);
+      cells.push({ x: left[a], y: 0, w: left[b] - left[a], h, photo: i });
+    }
+    return cells;
+  }
+  let next = 0;
+  for (let j = 0; j < n; j++) {
+    const count = Math.round(((j + 1) * photos) / n) - Math.round((j * photos) / n);
+    const rects: Array<{ x: number; y: number; w: number; h: number }> = [];
+    subdivide({ x: left[j], y: 0, w: widths[j], h }, count, rects);
+    for (const r of rects) cells.push({ ...r, photo: next++ });
+  }
+  return cells;
+}

@@ -101,6 +101,14 @@ export function PhotoArtExport({
                   onChange={(e) => set('text', e.target.value)}
                 />
               </Field>
+              <Slider
+                label="Letter thickness"
+                value={opts.weight}
+                min={0}
+                max={50}
+                format={(v) => `${v}`}
+                onChange={(v) => set('weight', v)}
+              />
               <Toggle label="White outline" checked={opts.outline} onChange={(v) => set('outline', v)} />
             </>
           ) : (
@@ -111,6 +119,11 @@ export function PhotoArtExport({
             </>
           )}
 
+          <p className="muted photo-art-hint">
+            {opts.style === 'letters'
+              ? 'Photos go left to right. One photo covers every letter, two take half each, and with one photo per letter each letter has its own. More photos than letters split each letter into equal pieces.'
+              : 'The first three photos fill the strip left to right.'}
+          </p>
           <Field label={`Photos, in order (${photos.length})`}>
             <ol className="photo-art-list">
               {photos.map((p, i) => (

@@ -1,47 +1,33 @@
-import { useId } from 'react';
-import { tileUrls } from '../lib/photo-art';
+import { useEffect, useState } from 'react';
+import { PHOTO_ART_DEFAULTS } from '../lib/photo-art';
+import { loadArtImage, renderPhotoArt } from '../lib/export/photoArt';
 
-const CHAR_W = 64;
-const H = 100;
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 /**
- * A word or number cut out of photos: each letter shows its own photo (they repeat when there are
- * fewer photos than letters). With no photos the letters are a flat accent colour.
+ * A word or number cut out of photos, drawn by the same code as the downloadable image, so what you see is what you get.
+ * Photo edges only fall between letters: one photo covers every letter, two split them in half, and so on.
  */
 export function PhotoWord({ text, urls, height = 64 }: { text: string; urls: string[]; height?: number }) {
-  const id = useId().replace(/:/g, '');
-  const w = text.length * CHAR_W;
-  const tiles = tileUrls(urls, text);
-  return (
-    <svg
-      className="photo-word"
-      viewBox={`0 0 ${w} ${H}`}
-      style={{ height, width: (w / H) * height }}
-      role="img"
-      aria-label={text}
-      data-photos={tiles.length}
-    >
-      <defs>
-        <clipPath id={`pw-${id}`}>
-          <text x="0" y="82" fontSize="104" fontWeight="900" textLength={w} lengthAdjust="spacingAndGlyphs">
-            {text}
-          </text>
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#pw-${id})`}>
-        <rect width={w} height={H} className="photo-word-fill" />
-        {tiles.map((u, i) => (
-          <image
-            key={i}
-            href={u}
-            x={i * CHAR_W}
-            y="0"
-            width={CHAR_W}
-            height={H}
-            preserveAspectRatio="xMidYMid slice"
-          />
-        ))}
-      </g>
-    </svg>
-  );
+  const [src, setSrc] = useState(BLANK);
+  const key = `${text}|${urls.join('|')}`;
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      const loaded = (await Promise.all(urls.map(loadArtImage))).filter((i): i is HTMLImageElement => !!i);
+      const opts = { ...PHOTO_ART_DEFAULTS, text, style: 'letters' as const, outline: false };
+      let url: string;
+      try {
+        url = renderPhotoArt(loaded, opts).toDataURL('image/png');
+      } catch {
+        url = renderPhotoArt([], opts).toDataURL('image/png');
+      }
+      if (live) setSrc(url);
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return <img className="photo-word" src={src} alt={text} style={{ height }} data-photos={urls.length} />;
 }

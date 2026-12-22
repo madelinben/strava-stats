@@ -97,6 +97,11 @@ jobs:
         working-directory: owner
         run: pnpm run sync
 
+      - name: Copy photos onto the site
+        if: github.event_name != 'push'
+        working-directory: owner
+        run: node scripts/mirror-photos.mjs
+
       - name: Build owner dashboard
         working-directory: owner
         run: pnpm run build

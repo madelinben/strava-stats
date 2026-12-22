@@ -14,11 +14,11 @@ test.describe('photo recap and diagonal strips', () => {
     await page.getByRole('radio', { name: 'Recap' }).click();
     const recap = page.locator('.photo-recap');
     await expect(recap).toBeVisible();
-    const year = recap.locator('.photo-recap-head svg.photo-word');
-    await expect(year).toHaveAttribute('aria-label', '2026');
-    await expect(year.locator('image').first()).toBeAttached();
+    const year = recap.locator('.photo-recap-head img.photo-word');
+    await expect(year).toHaveAttribute('alt', '2026');
+    await expect(year).toHaveAttribute('src', /^data:image\/png/);
     await expect(recap.locator('.photo-recap-month').first()).toBeVisible();
-    await expect(recap.locator('.photo-recap-month svg.photo-word').first()).toBeVisible();
+    await expect(recap.locator('.photo-recap-month img.photo-word').first()).toBeVisible();
     await noSidewaysScroll(page);
   });
 
