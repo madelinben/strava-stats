@@ -1,4 +1,4 @@
-import { stripPolygons, tileUrls, type PhotoArtOptions } from '../photo-art';
+import { layoutCells, stripPolygons, type PhotoArtOptions } from '../photo-art';
 
 /** Draw `img` to fill the box like CSS object-fit: cover. */
 function drawCover(
@@ -20,46 +20,64 @@ function drawCover(
 }
 
 const FALLBACK = '#fc5200';
-const LETTER_W = 150;
-const LETTER_H = 220;
+const FONT_PX = 230;
+const LETTER_H = 260;
+const FONT = `900 ${FONT_PX}px system-ui, "Segoe UI", Arial, sans-serif`;
 
-/** Letters cut out of the photos: one photo per letter in list order, repeating if there are fewer photos than letters. */
+/**
+ * Letters cut out of the photos. The photos are shared out by `layoutCells`, so a photo's edge only falls between
+ * letters (or, with more photos than letters, inside a letter's own tree of cells).
+ */
 function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanvasElement {
-  const text = o.text.trim() || ' ';
+  const chars = [...o.text.replace(/\s+/g, '')];
+  const t = Math.max(0, o.weight);
   const pad = 14;
-  const w = text.length * LETTER_W;
+  const measure = document.createElement('canvas').getContext('2d')!;
+  measure.font = FONT;
+  // Each letter's box is its own width plus room for the thickening, so neighbouring boxes never overlap a letter.
+  const gap = t + 10;
+  const widths = chars.map((ch) => measure.measureText(ch).width + gap);
+  const w = Math.max(widths.reduce((a, b) => a + b, 0), 1);
   const c = document.createElement('canvas');
-  c.width = w + pad * 2;
+  c.width = Math.ceil(w) + pad * 2;
   c.height = LETTER_H + pad * 2;
   const ctx = c.getContext('2d')!;
+
   const fill = document.createElement('canvas');
-  fill.width = w;
+  fill.width = Math.ceil(w);
   fill.height = LETTER_H;
   const f = fill.getContext('2d')!;
   f.fillStyle = FALLBACK;
-  f.fillRect(0, 0, w, LETTER_H);
-  const order = tileUrls(images.map((_, i) => String(i)), text).map(Number);
-  order.forEach((idx, i) => drawCover(f, images[idx], i * LETTER_W, 0, LETTER_W, LETTER_H, 0.3));
+  f.fillRect(0, 0, fill.width, LETTER_H);
+  for (const cell of layoutCells(widths, LETTER_H, images.length)) {
+    f.save();
+    f.beginPath();
+    f.rect(cell.x, cell.y, cell.w, cell.h);
+    f.clip();
+    drawCover(f, images[cell.photo], cell.x, cell.y, cell.w, cell.h, 0.3);
+    f.restore();
+  }
+
+  const drawText = (g: CanvasRenderingContext2D, dx: number, stroke: number, fillToo: boolean) => {
+    g.font = FONT;
+    g.textBaseline = 'alphabetic';
+    g.lineJoin = 'round';
+    g.lineWidth = stroke;
+    let x = 0;
+    chars.forEach((ch, i) => {
+      if (fillToo) g.fillText(ch, dx + x + gap / 2, LETTER_H * 0.8);
+      if (stroke > 0) g.strokeText(ch, dx + x + gap / 2, LETTER_H * 0.8);
+      x += widths[i];
+    });
+  };
 
   const mask = document.createElement('canvas');
-  mask.width = w;
+  mask.width = fill.width;
   mask.height = LETTER_H;
   const m = mask.getContext('2d')!;
-  m.font = `900 ${LETTER_H * 0.95}px system-ui, "Segoe UI", Arial, sans-serif`;
-  m.textBaseline = 'alphabetic';
-  const measured = Math.max(m.measureText(text).width, 1);
-  const t = Math.max(0, o.weight);
-  // The stroke thickens every letter outwards; the text is squeezed in so the thick letters still fit the photo area.
-  const fit = Math.max(w - t, 1) / measured;
-  m.lineWidth = t;
-  m.lineJoin = 'round';
+  m.fillStyle = '#000';
   m.strokeStyle = '#000';
-  m.save();
-  m.translate(t / 2, 0);
-  m.scale(fit, 1);
-  m.fillText(text, 0, LETTER_H * 0.8);
-  if (t > 0) m.strokeText(text, 0, LETTER_H * 0.8);
-  m.restore();
+  drawText(m, 0, t, true);
   f.globalCompositeOperation = 'destination-in';
   f.drawImage(mask, 0, 0);
 
@@ -68,15 +86,9 @@ function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanv
     edge.width = c.width;
     edge.height = c.height;
     const e = edge.getContext('2d')!;
-    e.font = m.font;
-    e.lineWidth = t + 16;
-    e.lineJoin = 'round';
     e.strokeStyle = '#ffffff';
-    e.save();
-    e.translate(pad + t / 2, pad);
-    e.scale(fit, 1);
-    e.strokeText(text, 0, LETTER_H * 0.8);
-    e.restore();
+    e.translate(pad, pad);
+    drawText(e, 0, t + 16, false);
     ctx.drawImage(edge, 0, 0);
   }
   ctx.drawImage(fill, pad, pad);

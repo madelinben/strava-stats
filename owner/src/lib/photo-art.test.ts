@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { GalleryPhoto } from './gallery.ts';
-import { pickEvenly, recapByYear, stripPanels, stripPolygons, tileUrls } from './photo-art.ts';
+import { layoutCells, pickEvenly, recapByYear, stripPanels, stripPolygons, tileUrls } from './photo-art.ts';
 
 const ph = (date: string, n = 0): GalleryPhoto => ({
   key: `${date}-${n}`, activityId: 1, activityName: 'Run', date, group: 'Other', url: `u-${date}-${n}`,
@@ -46,4 +46,31 @@ test('pixel polygons match the css panels: straight outer edges, slanted divider
   assert.equal(a[1].x, 100 + 15 - 2);
   assert.equal(a[2].x, 100 - 15 - 2);
   assert.ok(b[0].x - a[1].x === 4);
+});
+
+const edges = (cells: Array<{ x: number; w: number }>) => cells.map((c) => [c.x, c.x + c.w]);
+
+test('photos are shared out so an edge never falls inside a letter', () => {
+  const letters = [100, 80, 120, 100]; // uneven letter boxes: boundaries at 0, 100, 180, 300, 400
+  assert.deepEqual(edges(layoutCells(letters, 200, 1)), [[0, 400]]);
+  assert.deepEqual(edges(layoutCells(letters, 200, 2)), [[0, 180], [180, 400]]);
+  assert.deepEqual(edges(layoutCells(letters, 200, 3)), [[0, 100], [100, 300], [300, 400]]);
+  assert.deepEqual(edges(layoutCells(letters, 200, 4)), [[0, 100], [100, 180], [180, 300], [300, 400]]);
+});
+
+test('with more photos than letters each letter is split into a tree of equal cells', () => {
+  const letters = [100, 100, 100, 100];
+  const five = layoutCells(letters, 200, 5);
+  assert.equal(five.length, 5);
+  assert.deepEqual(five.map((c) => c.photo), [0, 1, 2, 3, 4]);
+  // every cell stays inside one letter, and the cells of a letter fill it exactly
+  for (const c of five) assert.equal(Math.floor(c.x / 100), Math.floor((c.x + c.w - 0.001) / 100));
+  const area = five.reduce((sum, c) => sum + c.w * c.h, 0);
+  assert.equal(Math.round(area), 4 * 100 * 200);
+  const eight = layoutCells(letters, 200, 8);
+  assert.ok(eight.every((c) => c.w === 100 && c.h === 100));
+  const twelve = layoutCells(letters, 200, 12);
+  assert.equal(twelve.length, 12);
+  assert.ok(twelve.every((c) => Math.round(c.w * c.h) === Math.round((100 * 200) / 3)));
+  assert.deepEqual(layoutCells(letters, 200, 0), []);
 });

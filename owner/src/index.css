@@ -3141,10 +3141,10 @@ body {
 /* Photo-filled labels and diagonal photo strips */
 .photo-word {
   display: block;
+  width: auto;
   max-width: 100%;
-}
-.photo-word-fill {
-  fill: var(--accent);
+  object-fit: contain;
+  object-position: left center;
 }
 .photo-strip {
   position: relative;
