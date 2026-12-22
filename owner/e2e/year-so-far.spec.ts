@@ -26,7 +26,7 @@ test.describe('year so far', () => {
     await chooseSport(page, 'all');
     await page.goto('#/stats');
     const months = page.locator('#year-so-far .yr-months .yr-month');
-    expect(await months.count()).toBeGreaterThan(0);
+    await expect(months.first()).toBeVisible();
     const kickers = await months.locator('.yr-kicker').allTextContents();
     const order = kickers.map((k) => new Date(`1 ${k}`).getTime());
     expect(order).toEqual([...order].sort((a, b) => b - a));
