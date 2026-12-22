@@ -17,7 +17,7 @@ Run against the production build with the seeded sample data, at desktop and 375
 | Year so far on Stats: totals, shape-of-my-year poster and download, monthly round-ups newest first, narrows by activity type, mobile fit | `year-so-far.spec.ts` |
 | Medal cabinet: scan a medal photo, cut it out, hang it in the honeycomb, survives a reload; mobile fit | `medal-cabinet.spec.ts` |
 | Summits tab only for Hiking; deep link; Yorkshire Three Peaks ticked from a Strava route; hikes tagged with distance, ascent and peaks; grouped by location; mobile fit | `summits.spec.ts` |
+| Photo recap + diagonal photo strips | `photo-art.spec.ts` | Gallery Recap view (photo-filled year and month labels, opens viewer), completed event card with three photos split by diagonal dividers |
 
 Not covered yet (needs data or a Strava login that tests cannot use): connecting Strava, the export-image dialogs,
 adding an event, the training plan, route heatmap rendering.
-| Photo recap + diagonal photo strips | `photo-art.spec.ts` | Gallery Recap view (photo-filled year and month labels, opens viewer), completed event card with three photos split by diagonal dividers |
