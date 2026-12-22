@@ -1,14 +1,11 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import type { ActivityLite, PhotosFile, TrackedEvent } from '../types';
+import type { ActivityLite, TrackedEvent } from '../types';
 import { GROUPS, groupOf } from '../lib/groups';
 import { groupPhotos, type GalleryMode, type GalleryPhoto } from '../lib/gallery';
+import { usePhotos } from '../lib/photos';
+import { PhotoRecap } from './PhotoRecap';
+import { PhotoArtExport, type PhotoArtStart } from './export/PhotoArtExport';
 import { PhotoViewer } from './PhotoViewer';
-
-async function fetchPhotos(): Promise<PhotosFile | null> {
-  const res = await fetch(`${import.meta.env.BASE_URL}data/photos.json`);
-  return res.ok ? ((await res.json()) as PhotosFile) : null;
-}
 
 type Filter = 'all' | 'events' | (typeof GROUPS)[number]['id'];
 
@@ -26,10 +23,11 @@ export function ActivityGallery({
   /** Events tab: only the photos from days of the given events, no group filter chips. */
   eventsOnly?: boolean;
 }) {
-  const { data, isPending } = useQuery({ queryKey: ['photos'], queryFn: fetchPhotos });
+  const { data, isPending } = usePhotos();
   const [filter, setFilter] = useState<Filter>(eventsOnly ? 'events' : 'all');
-  const [mode, setMode] = useState<GalleryMode>('all');
+  const [mode, setMode] = useState<GalleryMode | 'recap'>('all');
   const [open, setOpen] = useState<number | null>(null);
+  const [editing, setEditing] = useState<PhotoArtStart | null>(null);
 
   const groupLabel = (name: string, isEvent: boolean): string => {
     const g = groupOf(name);
@@ -66,7 +64,7 @@ export function ActivityGallery({
       ),
     [items, filter],
   );
-  const sections = useMemo(() => groupPhotos(shown, mode), [shown, mode]);
+  const sections = useMemo(() => (mode === 'recap' ? [] : groupPhotos(shown, mode)), [shown, mode]);
   const indexOf = useMemo(() => new Map(shown.map((p, i) => [p.key, i])), [shown]);
 
   return (
@@ -90,7 +88,7 @@ export function ActivityGallery({
       </div>
       )}
       <div className="gallery-modes" role="radiogroup" aria-label="Group photos by">
-        {([['all', 'Grid'], ['activity', 'Activity'], ['month', 'Month'], ['group', 'Group']] as [GalleryMode, string][]).map(
+        {([['all', 'Grid'], ['recap', 'Recap'], ['activity', 'Activity'], ['month', 'Month'], ['group', 'Group']] as [GalleryMode | 'recap', string][]).map(
           ([id, label]) => (
             <button
               key={id}
@@ -115,6 +113,9 @@ export function ActivityGallery({
         </p>
       ) : (
         <>
+          {mode === 'recap' ? (
+            <PhotoRecap photos={shown} onOpen={(key) => setOpen(indexOf.get(key) ?? 0)} onEdit={setEditing} />
+          ) : null}
           {sections.map((sec) => (
             <div key={sec.key} className="gallery-section">
               {sec.title ? <h3 className="gallery-section-title">{sec.title}</h3> : null}
@@ -137,6 +138,7 @@ export function ActivityGallery({
               </ul>
             </div>
           ))}
+          {editing ? <PhotoArtExport start={editing} pool={shown} onClose={() => setEditing(null)} /> : null}
           {open !== null ? <PhotoViewer photos={shown} start={open} onClose={() => setOpen(null)} /> : null}
         </>
       )}

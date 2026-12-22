@@ -100,3 +100,45 @@ export async function mockPreviousYear(page: Page) {
     await route.fulfill({ response: res, json: data });
   });
 }
+
+const PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+interface LogItem {
+  id: number;
+  date: string;
+  type: string;
+  name: string;
+}
+
+async function firstActivities(page: Page, url: string, count: number): Promise<LogItem[]> {
+  const res = await page.request.get(url.replace(/data\/[^/]+$/, 'data/dashboard.json'));
+  const data = (await res.json()) as { years: Record<string, { activityLog: LogItem[] }> };
+  return data.years['2026'].activityLog.slice(0, count);
+}
+
+/** Give the first few 2026 activities `perActivity` synced photos each (tiny inline images). */
+export async function mockPhotos(page: Page, activities = 4, perActivity = 1) {
+  await page.route('**/data/photos.json', async (route) => {
+    const log = await firstActivities(page, route.request().url(), activities);
+    const byActivity: Record<string, Array<{ url: string }>> = {};
+    for (const a of log) byActivity[String(a.id)] = Array.from({ length: perActivity }, () => ({ url: PIXEL }));
+    await route.fulfill({ json: { generatedAt: new Date().toISOString(), byActivity } });
+  });
+}
+
+/** One completed event on the day of the first 2026 activity, which has three synced photos. */
+export async function mockEventWithPhotos(page: Page) {
+  await page.route('**/data/events.json', async (route) => {
+    const [a] = await firstActivities(page, route.request().url(), 1);
+    await route.fulfill({
+      json: [{ id: 'e2e-event', title: 'E2E Test Event', distanceKm: 5, activityType: a.type, date: a.date, officialTime: '25:00' }],
+    });
+  });
+  await page.route('**/data/photos.json', async (route) => {
+    const [a] = await firstActivities(page, route.request().url(), 1);
+    await route.fulfill({
+      json: { generatedAt: new Date().toISOString(), byActivity: { [String(a.id)]: [{ url: PIXEL }, { url: PIXEL }, { url: PIXEL }, { url: PIXEL }] } },
+    });
+  });
+}
