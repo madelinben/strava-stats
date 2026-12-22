@@ -14,6 +14,7 @@ Run against the production build with the seeded sample data, at desktop and 375
 | Gallery, Target (this week vs plan, upcoming events) | `app-shell.spec.ts` |
 | Parkrun tab only for Run; deep link selects Run; sections; Events is completed events and photos | `activity-tabs.spec.ts` |
 | Parkrun special events: Christmas Day and New Year's Day cells, done/not done, mobile fit | `parkrun-special-events.spec.ts` |
+| Year so far on Stats: totals, shape-of-my-year poster and download, monthly round-ups newest first, narrows by activity type, mobile fit | `year-so-far.spec.ts` |
 | Medal cabinet: scan a medal photo, cut it out, hang it in the honeycomb, survives a reload; mobile fit | `medal-cabinet.spec.ts` |
 | Summits tab only for Hiking; deep link; Yorkshire Three Peaks ticked from a Strava route; hikes tagged with distance, ascent and peaks; grouped by location; mobile fit | `summits.spec.ts` |
 

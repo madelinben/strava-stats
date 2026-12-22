@@ -28,6 +28,7 @@ import { StravaConnectButton } from './components/StravaConnectButton';
 import { UpcomingEventsCarousel, PastEventsCarousel } from './components/EventsCarousel';
 import { SportPanel } from './components/SportPanel';
 import { MedalCabinet } from './components/MedalCabinet';
+import { YearSoFar } from './components/YearSoFar';
 import { SummitsPanel } from './components/SummitsPanel';
 import { MapAndHeatmapSection } from './components/MapAndHeatmapSection';
 import { YearNav } from './components/YearNav';
@@ -310,6 +311,14 @@ export default function App() {
           {view === 'stats' ? (
             <>
               {yearControls}
+              <YearSoFar
+                year={year}
+                activityLog={data.years[String(year)]?.activityLog ?? []}
+                previousLog={data.years[String(year - 1)]?.activityLog ?? null}
+                routesByBucket={data.years[String(year)]?.routesByBucket ?? {}}
+                sport={chosen}
+                sportLabel={tabs.find((t) => t.id === chosen)?.label ?? chosen}
+              />
               <section id="heatmap-section">
                 <h2>Activity heatmap</h2>
                 <div className="card">
