@@ -21,7 +21,6 @@ function drawCover(
 
 const FALLBACK = '#fc5200';
 const FONT_PX = 230;
-const LETTER_H = 260;
 const FONT = `900 ${FONT_PX}px system-ui, "Segoe UI", Arial, sans-serif`;
 
 /**
@@ -34,50 +33,58 @@ function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanv
   const pad = 14;
   const measure = document.createElement('canvas').getContext('2d')!;
   measure.font = FONT;
-  // Each letter's box is its own width plus room for the thickening, so neighbouring boxes never overlap a letter.
-  const gap = t + 10;
-  const widths = chars.map((ch) => measure.measureText(ch).width + gap);
+  measure.textBaseline = 'alphabetic';
+  const boxes = chars.map((ch) => measure.measureText(ch));
+  // The photo area is exactly the letters' own box: their real top, bottom, left and right, plus the thickening.
+  const asc = Math.max(1, ...boxes.map((m) => m.actualBoundingBoxAscent));
+  const desc = Math.max(0, ...boxes.map((m) => m.actualBoundingBoxDescent));
+  const boxH = Math.ceil(asc + desc + t);
+  const gap = 10;
+  const inks = boxes.map((m) => m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+  const widths = inks.map((w) => w + t + gap);
   const w = Math.max(widths.reduce((a, b) => a + b, 0), 1);
+  const baseline = t / 2 + asc;
   const c = document.createElement('canvas');
   c.width = Math.ceil(w) + pad * 2;
-  c.height = LETTER_H + pad * 2;
+  c.height = boxH + pad * 2;
   const ctx = c.getContext('2d')!;
 
   const fill = document.createElement('canvas');
   fill.width = Math.ceil(w);
-  fill.height = LETTER_H;
+  fill.height = boxH;
   const f = fill.getContext('2d')!;
   f.fillStyle = FALLBACK;
-  f.fillRect(0, 0, fill.width, LETTER_H);
-  for (const cell of layoutCells(widths, LETTER_H, images.length)) {
+  f.fillRect(0, 0, fill.width, boxH);
+  for (const cell of layoutCells(widths, boxH, images.length)) {
     f.save();
     f.beginPath();
     f.rect(cell.x, cell.y, cell.w, cell.h);
     f.clip();
-    drawCover(f, images[cell.photo], cell.x, cell.y, cell.w, cell.h, 0.3);
+    drawCover(f, images[cell.photo], cell.x, cell.y, cell.w, cell.h, 0.35);
     f.restore();
   }
 
-  const drawText = (g: CanvasRenderingContext2D, dx: number, stroke: number, fillToo: boolean) => {
+  const drawText = (g: CanvasRenderingContext2D, stroke: number, fillToo: boolean) => {
     g.font = FONT;
     g.textBaseline = 'alphabetic';
     g.lineJoin = 'round';
     g.lineWidth = stroke;
     let x = 0;
     chars.forEach((ch, i) => {
-      if (fillToo) g.fillText(ch, dx + x + gap / 2, LETTER_H * 0.8);
-      if (stroke > 0) g.strokeText(ch, dx + x + gap / 2, LETTER_H * 0.8);
+      const origin = x + (t + gap) / 2 + boxes[i].actualBoundingBoxLeft;
+      if (fillToo) g.fillText(ch, origin, baseline);
+      if (stroke > 0) g.strokeText(ch, origin, baseline);
       x += widths[i];
     });
   };
 
   const mask = document.createElement('canvas');
   mask.width = fill.width;
-  mask.height = LETTER_H;
+  mask.height = boxH;
   const m = mask.getContext('2d')!;
   m.fillStyle = '#000';
   m.strokeStyle = '#000';
-  drawText(m, 0, t, true);
+  drawText(m, t, true);
   f.globalCompositeOperation = 'destination-in';
   f.drawImage(mask, 0, 0);
 
@@ -88,7 +95,7 @@ function renderLetters(images: HTMLImageElement[], o: PhotoArtOptions): HTMLCanv
     const e = edge.getContext('2d')!;
     e.strokeStyle = '#ffffff';
     e.translate(pad, pad);
-    drawText(e, 0, t + 16, false);
+    drawText(e, t + 16, false);
     ctx.drawImage(edge, 0, 0);
   }
   ctx.drawImage(fill, pad, pad);
