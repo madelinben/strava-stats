@@ -1,11 +1,25 @@
 import { useMemo } from 'react';
 import type { GalleryPhoto } from '../lib/gallery';
 import { pickEvenly, recapByYear } from '../lib/photo-art';
+import type { PhotoArtStart } from './export/PhotoArtExport';
 import { PhotoStrip } from './PhotoStrip';
 import { PhotoWord } from './PhotoWord';
 
 /** A year headline and one card per month, each titled in letters made of that period's photos. */
-export function PhotoRecap({ photos, onOpen }: { photos: GalleryPhoto[]; onOpen: (key: string) => void }) {
+export function PhotoRecap({
+  photos,
+  onOpen,
+  onEdit,
+}: {
+  photos: GalleryPhoto[];
+  onOpen: (key: string) => void;
+  onEdit: (start: PhotoArtStart) => void;
+}) {
+  const art = (text: string, from: GalleryPhoto[], n: number, style: PhotoArtStart['style']): PhotoArtStart => ({
+    text,
+    style,
+    photos: pickEvenly(from, n).map((p) => ({ id: p.key, url: p.url, label: `${p.activityName} · ${p.date}` })),
+  });
   const years = useMemo(() => recapByYear(photos), [photos]);
   return (
     <div className="photo-recap">
@@ -17,6 +31,14 @@ export function PhotoRecap({ photos, onOpen }: { photos: GalleryPhoto[]; onOpen:
               {y.photos.length} photo{y.photos.length === 1 ? '' : 's'} · {y.months.length} month
               {y.months.length === 1 ? '' : 's'}
             </p>
+            <button
+              type="button"
+              className="photo-recap-edit"
+              onClick={() => onEdit(art(String(y.year), y.photos, 4, 'letters'))}
+              aria-label={`Edit and download ${y.year} photo label`}
+            >
+              Edit &amp; download
+            </button>
           </div>
           <ul className="photo-recap-months">
             {y.months.map((m) => (
@@ -32,6 +54,14 @@ export function PhotoRecap({ photos, onOpen }: { photos: GalleryPhoto[]; onOpen:
                   <span className="photo-recap-count">
                     {m.photos.length} photo{m.photos.length === 1 ? '' : 's'}
                   </span>
+                </button>
+                <button
+                  type="button"
+                  className="photo-recap-edit"
+                  onClick={() => onEdit(art(m.label, m.photos, 3, 'letters'))}
+                  aria-label={`Edit and download ${m.label} ${y.year} photo label`}
+                >
+                  Edit &amp; download
                 </button>
               </li>
             ))}

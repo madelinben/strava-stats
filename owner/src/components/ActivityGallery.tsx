@@ -4,6 +4,7 @@ import { GROUPS, groupOf } from '../lib/groups';
 import { groupPhotos, type GalleryMode, type GalleryPhoto } from '../lib/gallery';
 import { usePhotos } from '../lib/photos';
 import { PhotoRecap } from './PhotoRecap';
+import { PhotoArtExport, type PhotoArtStart } from './export/PhotoArtExport';
 import { PhotoViewer } from './PhotoViewer';
 
 type Filter = 'all' | 'events' | (typeof GROUPS)[number]['id'];
@@ -26,6 +27,7 @@ export function ActivityGallery({
   const [filter, setFilter] = useState<Filter>(eventsOnly ? 'events' : 'all');
   const [mode, setMode] = useState<GalleryMode | 'recap'>('all');
   const [open, setOpen] = useState<number | null>(null);
+  const [editing, setEditing] = useState<PhotoArtStart | null>(null);
 
   const groupLabel = (name: string, isEvent: boolean): string => {
     const g = groupOf(name);
@@ -112,7 +114,7 @@ export function ActivityGallery({
       ) : (
         <>
           {mode === 'recap' ? (
-            <PhotoRecap photos={shown} onOpen={(key) => setOpen(indexOf.get(key) ?? 0)} />
+            <PhotoRecap photos={shown} onOpen={(key) => setOpen(indexOf.get(key) ?? 0)} onEdit={setEditing} />
           ) : null}
           {sections.map((sec) => (
             <div key={sec.key} className="gallery-section">
@@ -136,6 +138,7 @@ export function ActivityGallery({
               </ul>
             </div>
           ))}
+          {editing ? <PhotoArtExport start={editing} pool={shown} onClose={() => setEditing(null)} /> : null}
           {open !== null ? <PhotoViewer photos={shown} start={open} onClose={() => setOpen(null)} /> : null}
         </>
       )}

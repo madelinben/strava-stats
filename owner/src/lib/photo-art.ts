@@ -78,3 +78,39 @@ export function tileUrls(urls: string[], text: string): string[] {
   if (urls.length === 0) return [];
   return Array.from({ length: text.length }, (_, i) => urls[i % urls.length]);
 }
+
+export interface Pt {
+  x: number;
+  y: number;
+}
+
+/** The same diagonal panels as `stripPanels`, as pixel polygons for a canvas of `w` x `h`. */
+export function stripPolygons(n: number, w: number, h: number, slant = 28, gap = 4): Pt[][] {
+  const g = gap / 2;
+  return Array.from({ length: n }, (_, i) => {
+    const first = i === 0;
+    const last = i === n - 1;
+    const b0 = (i * w) / n;
+    const b1 = ((i + 1) * w) / n;
+    const lt = first ? 0 : b0 + slant / 2 + g;
+    const lb = first ? 0 : b0 - slant / 2 + g;
+    const rt = last ? w : b1 + slant / 2 - g;
+    const rb = last ? w : b1 - slant / 2 - g;
+    return [
+      { x: lt, y: 0 },
+      { x: rt, y: 0 },
+      { x: rb, y: h },
+      { x: lb, y: h },
+    ];
+  });
+}
+
+export interface PhotoArtOptions {
+  style: 'letters' | 'strip';
+  text: string;
+  slant: number;
+  gap: number;
+  outline: boolean;
+}
+
+export const PHOTO_ART_DEFAULTS: PhotoArtOptions = { style: 'letters', text: '2026', slant: 56, gap: 8, outline: true };

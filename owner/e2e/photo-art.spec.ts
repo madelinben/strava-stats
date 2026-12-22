@@ -44,4 +44,28 @@ test.describe('photo recap and diagonal strips', () => {
     expect(clip).toContain('polygon');
     await noSidewaysScroll(page);
   });
+
+  test('a recap label opens an editor to change the text, reorder, remove and add photos, and download', async ({ page }) => {
+    await mockPhotos(page, 4, 1);
+    await chooseSport(page, 'all');
+    await page.goto('#/gallery');
+    await page.getByRole('radio', { name: 'Recap' }).click();
+    await page.getByRole('button', { name: 'Edit and download 2026 photo label' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit photo label' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('Text')).toHaveValue('2026');
+    const rows = dialog.locator('.photo-art-list li');
+    const before = await rows.count();
+    expect(before).toBeGreaterThan(1);
+    await dialog.getByRole('button', { name: /^Move .* later$/ }).first().click();
+    await dialog.getByRole('button', { name: /^Remove / }).first().click();
+    await expect(rows).toHaveCount(before - 1);
+    await dialog.getByRole('button', { name: /^Add photo from / }).first().click();
+    await expect(rows).toHaveCount(before);
+    await dialog.getByLabel('Text').fill('Best');
+    await dialog.getByRole('group', { name: 'Style' }).getByRole('button', { name: 'Diagonal strip' }).click();
+    await expect(dialog.getByLabel('Slant')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Download PNG' })).toBeVisible();
+    await expect(dialog.locator('canvas').first()).toBeVisible();
+  });
 });

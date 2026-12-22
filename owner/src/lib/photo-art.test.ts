@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { GalleryPhoto } from './gallery.ts';
-import { pickEvenly, recapByYear, stripPanels, tileUrls } from './photo-art.ts';
+import { pickEvenly, recapByYear, stripPanels, stripPolygons, tileUrls } from './photo-art.ts';
 
 const ph = (date: string, n = 0): GalleryPhoto => ({
   key: `${date}-${n}`, activityId: 1, activityName: 'Run', date, group: 'Other', url: `u-${date}-${n}`,
@@ -35,4 +35,15 @@ test('photos group by year then month, newest first', () => {
 test('letters take photos in turn, cycling when there are fewer photos than letters', () => {
   assert.deepEqual(tileUrls(['a', 'b'], '2026'), ['a', 'b', 'a', 'b']);
   assert.deepEqual(tileUrls([], 'Feb'), []);
+});
+
+test('pixel polygons match the css panels: straight outer edges, slanted dividers, a gap between', () => {
+  const [a, b, c] = stripPolygons(3, 300, 100, 30, 4);
+  assert.deepEqual([a[0].x, a[3].x], [0, 0]);
+  assert.deepEqual([c[1].x, c[2].x], [300, 300]);
+  assert.equal(b[0].x, 100 + 15 + 2);
+  assert.equal(b[3].x, 100 - 15 + 2);
+  assert.equal(a[1].x, 100 + 15 - 2);
+  assert.equal(a[2].x, 100 - 15 - 2);
+  assert.ok(b[0].x - a[1].x === 4);
 });
