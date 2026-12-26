@@ -1,40 +1,47 @@
 {
-  "generatedAt": "2026-12-19T11:09:20.118Z",
+  "generatedAt": "2026-12-26T13:22:16.994Z",
   "athlete": {
     "name": "Ben Madelin",
     "location": "Chester, United Kingdom",
     "initials": "BM"
   },
   "compliance": {
-    "weekNumber": 4,
-    "weekStart": "2026-12-14",
-    "weekEnd": "2026-12-20",
-    "phaseName": "Phase 1 — Base",
+    "weekNumber": 5,
+    "weekStart": "2026-12-21",
+    "weekEnd": "2026-12-27",
+    "phaseName": "Phase 2 — Build",
     "rules": [
       {
         "id": "easy",
         "label": "Easy runs",
-        "expected": "2–3 easy runs",
-        "actual": "1 easy · 3 total runs",
+        "expected": "2–2 easy runs",
+        "actual": "0 easy · 2 total runs",
+        "status": "met"
+      },
+      {
+        "id": "speed",
+        "label": "Speed / tempo",
+        "expected": "1 speed or tempo session",
+        "actual": "2 session(s): Boxing Day Parkrun 35 (H), Merry Christmas! Bushy Parkrun 34",
         "status": "met"
       },
       {
         "id": "long",
         "label": "Long run",
         "expected": "≥ 23.7 km",
-        "actual": "7.5 km",
+        "actual": "5.8 km",
         "status": "pending"
       },
       {
         "id": "rest",
         "label": "Rest days",
-        "expected": "≥ 2 rest / cross-train days",
-        "actual": "4 rest day(s)",
+        "expected": "≥ 1 rest / cross-train days",
+        "actual": "5 rest day(s)",
         "status": "met"
       }
     ]
   },
-  "analysis": "How your data shaped this plan: your quickest 5k is 22:54 (4:35 /km) and your quickest 10k is 56:24 (5:38 /km) — pointing to an easy-pace baseline around 6:38–7:08/km. Your longest logged run is 23.7 km, so the plan below builds from that rather than assuming endurance you haven't logged yet.",
+  "analysis": "How your data shaped this plan: your quickest 5k is 22:23 (4:29 /km) and your quickest 10k is 56:24 (5:38 /km) — pointing to an easy-pace baseline around 6:38–7:08/km. Your longest logged run is 23.7 km, so the plan below builds from that rather than assuming endurance you haven't logged yet.",
   "years": {
     "2024": {
       "summary": {
@@ -1061,14 +1068,22 @@
     },
     "2026": {
       "summary": {
-        "activities": 123,
-        "runDistanceKm": 627.2,
-        "runs": 89,
+        "activities": 125,
+        "runDistanceKm": 637.9,
+        "runs": 91,
         "rides": 5,
         "hikes": 4,
-        "dateRange": "17 Jan 2026 – 19 Dec 2026"
+        "dateRange": "17 Jan 2026 – 26 Dec 2026"
       },
       "heatmap": [
+        {
+          "date": "2026-12-26",
+          "sport": "Run"
+        },
+        {
+          "date": "2026-12-25",
+          "sport": "Run"
+        },
         {
           "date": "2026-12-19",
           "sport": "Run"
@@ -1564,6 +1579,28 @@
       ],
       "activityLog": [
         {
+          "id": 21470415534,
+          "name": "Boxing Day Parkrun 35 (H)",
+          "type": "Run",
+          "date": "2026-12-26",
+          "distanceKm": 4.96,
+          "movingTime": "23m",
+          "movingTimeSec": 1383,
+          "pace": "4:39",
+          "elevationM": 81
+        },
+        {
+          "id": 21461345027,
+          "name": "Merry Christmas! Bushy Parkrun 34",
+          "type": "Run",
+          "date": "2026-12-25",
+          "distanceKm": 5.79,
+          "movingTime": "27m",
+          "movingTimeSec": 1653,
+          "pace": "4:45",
+          "elevationM": 2
+        },
+        {
           "id": 21396641543,
           "name": "Parkrun 33 (M)",
           "type": "Run",
@@ -1571,7 +1608,8 @@
           "distanceKm": 4.95,
           "movingTime": "24m",
           "movingTimeSec": 1478,
-          "pace": "4:59"
+          "pace": "4:59",
+          "elevationM": 93
         },
         {
           "id": 21381442720,
@@ -1581,7 +1619,8 @@
           "distanceKm": 5.02,
           "movingTime": "56m",
           "movingTimeSec": 3366,
-          "pace": "11:11"
+          "pace": "11:11",
+          "elevationM": 0
         },
         {
           "id": 21375008650,
@@ -1591,7 +1630,8 @@
           "distanceKm": 7.16,
           "movingTime": "36m",
           "movingTimeSec": 2217,
-          "pace": "5:10"
+          "pace": "5:10",
+          "elevationM": 33
         },
         {
           "id": 21345924127,
@@ -1601,7 +1641,8 @@
           "distanceKm": 7.49,
           "movingTime": "44m",
           "movingTimeSec": 2691,
-          "pace": "5:59"
+          "pace": "5:59",
+          "elevationM": 30
         },
         {
           "id": 21316784840,
@@ -1611,7 +1652,8 @@
           "distanceKm": 5.07,
           "movingTime": "28m",
           "movingTimeSec": 1698,
-          "pace": "5:35"
+          "pace": "5:35",
+          "elevationM": 36
         },
         {
           "id": 21264414084,
@@ -1621,7 +1663,8 @@
           "distanceKm": 5.79,
           "movingTime": "34m",
           "movingTimeSec": 2073,
-          "pace": "5:58"
+          "pace": "5:58",
+          "elevationM": 52
         },
         {
           "id": 21247418816,
@@ -1631,7 +1674,8 @@
           "distanceKm": 3.49,
           "movingTime": "22m",
           "movingTimeSec": 1345,
-          "pace": "6:26"
+          "pace": "6:26",
+          "elevationM": 43
         },
         {
           "id": 21246268479,
@@ -1641,7 +1685,8 @@
           "distanceKm": 2.82,
           "movingTime": "19m",
           "movingTimeSec": 1142,
-          "pace": "6:45"
+          "pace": "6:45",
+          "elevationM": 23
         },
         {
           "id": 21234906060,
@@ -1651,7 +1696,8 @@
           "distanceKm": 5.01,
           "movingTime": "23m",
           "movingTimeSec": 1395,
-          "pace": "4:39"
+          "pace": "4:39",
+          "elevationM": 93
         },
         {
           "id": 21218970324,
@@ -1661,7 +1707,8 @@
           "distanceKm": 4.51,
           "movingTime": "53m",
           "movingTimeSec": 3213,
-          "pace": "11:52"
+          "pace": "11:52",
+          "elevationM": 0
         },
         {
           "id": 21180403898,
@@ -1671,7 +1718,8 @@
           "distanceKm": 4.83,
           "movingTime": "30m",
           "movingTimeSec": 1816,
-          "pace": "6:16"
+          "pace": "6:16",
+          "elevationM": 53
         },
         {
           "id": 21163801585,
@@ -1681,7 +1729,8 @@
           "distanceKm": 5.63,
           "movingTime": "34m",
           "movingTimeSec": 2059,
-          "pace": "6:06"
+          "pace": "6:06",
+          "elevationM": 19
         },
         {
           "id": 21152325791,
@@ -1691,7 +1740,8 @@
           "distanceKm": 1.99,
           "movingTime": "27m",
           "movingTimeSec": 1653,
-          "pace": "13:52"
+          "pace": "13:52",
+          "elevationM": 64
         },
         {
           "id": 21098719892,
@@ -1701,7 +1751,8 @@
           "distanceKm": 4.87,
           "movingTime": "27m",
           "movingTimeSec": 1632,
-          "pace": "5:35"
+          "pace": "5:35",
+          "elevationM": 38
         },
         {
           "id": 21067869756,
@@ -1711,7 +1762,8 @@
           "distanceKm": 5.04,
           "movingTime": "23m",
           "movingTimeSec": 1387,
-          "pace": "4:35"
+          "pace": "4:35",
+          "elevationM": 38
         },
         {
           "id": 21012753037,
@@ -1721,7 +1773,8 @@
           "distanceKm": 6.56,
           "movingTime": "39m",
           "movingTimeSec": 2348,
-          "pace": "5:58"
+          "pace": "5:58",
+          "elevationM": 46
         },
         {
           "id": 20981285960,
@@ -1731,7 +1784,8 @@
           "distanceKm": 5.1,
           "movingTime": "24m",
           "movingTimeSec": 1467,
-          "pace": "4:48"
+          "pace": "4:48",
+          "elevationM": 44
         },
         {
           "id": 20964649206,
@@ -1741,7 +1795,8 @@
           "distanceKm": 4.33,
           "movingTime": "55m",
           "movingTimeSec": 3338,
-          "pace": "12:51"
+          "pace": "12:51",
+          "elevationM": 0
         },
         {
           "id": 20834330065,
@@ -1751,7 +1806,8 @@
           "distanceKm": 6.71,
           "movingTime": "43m",
           "movingTimeSec": 2636,
-          "pace": "6:33"
+          "pace": "6:33",
+          "elevationM": 64
         },
         {
           "id": 20800410012,
@@ -1761,7 +1817,8 @@
           "distanceKm": 4.97,
           "movingTime": "22m",
           "movingTimeSec": 1370,
-          "pace": "4:36"
+          "pace": "4:36",
+          "elevationM": 9
         },
         {
           "id": 20795452173,
@@ -1771,7 +1828,8 @@
           "distanceKm": 0.89,
           "movingTime": "23m",
           "movingTimeSec": 1421,
-          "pace": "26:37"
+          "pace": "26:37",
+          "elevationM": 0
         },
         {
           "id": 20794681025,
@@ -1781,7 +1839,8 @@
           "distanceKm": 0.61,
           "movingTime": "18m",
           "movingTimeSec": 1096,
-          "pace": "29:55"
+          "pace": "29:55",
+          "elevationM": 0
         },
         {
           "id": 20783658177,
@@ -1791,7 +1850,8 @@
           "distanceKm": 4.26,
           "movingTime": "54m",
           "movingTimeSec": 3285,
-          "pace": "12:51"
+          "pace": "12:51",
+          "elevationM": 0
         },
         {
           "id": 20741592482,
@@ -1801,7 +1861,8 @@
           "distanceKm": 5.05,
           "movingTime": "28m",
           "movingTimeSec": 1699,
-          "pace": "5:36"
+          "pace": "5:36",
+          "elevationM": 54
         },
         {
           "id": 20726945343,
@@ -1811,7 +1872,8 @@
           "distanceKm": 0.72,
           "movingTime": "20m",
           "movingTimeSec": 1215,
-          "pace": "28:15"
+          "pace": "28:15",
+          "elevationM": 0
         },
         {
           "id": 20709106804,
@@ -1821,7 +1883,8 @@
           "distanceKm": 5.09,
           "movingTime": "24m",
           "movingTimeSec": 1483,
-          "pace": "4:51"
+          "pace": "4:51",
+          "elevationM": 14
         },
         {
           "id": 20692736893,
@@ -1831,7 +1894,8 @@
           "distanceKm": 3.15,
           "movingTime": "51m",
           "movingTimeSec": 3116,
-          "pace": "16:28"
+          "pace": "16:28",
+          "elevationM": 0
         },
         {
           "id": 20680158872,
@@ -1841,7 +1905,8 @@
           "distanceKm": 17.54,
           "movingTime": "1h 51m",
           "movingTimeSec": 6665,
-          "pace": "6:20"
+          "pace": "6:20",
+          "elevationM": 23
         },
         {
           "id": 20651556535,
@@ -1851,7 +1916,8 @@
           "distanceKm": 5.69,
           "movingTime": "38m",
           "movingTimeSec": 2310,
-          "pace": "6:46"
+          "pace": "6:46",
+          "elevationM": 55
         },
         {
           "id": 20632212922,
@@ -1861,7 +1927,8 @@
           "distanceKm": 5.21,
           "movingTime": "33m",
           "movingTimeSec": 2005,
-          "pace": "6:24"
+          "pace": "6:24",
+          "elevationM": 16
         },
         {
           "id": 20617673819,
@@ -1871,7 +1938,8 @@
           "distanceKm": 4.87,
           "movingTime": "25m",
           "movingTimeSec": 1525,
-          "pace": "5:13"
+          "pace": "5:13",
+          "elevationM": 134
         },
         {
           "id": 20611158169,
@@ -1881,7 +1949,8 @@
           "distanceKm": 5.13,
           "movingTime": "55m",
           "movingTimeSec": 3341,
-          "pace": "10:51"
+          "pace": "10:51",
+          "elevationM": 0
         },
         {
           "id": 20558102361,
@@ -1891,7 +1960,8 @@
           "distanceKm": 5.01,
           "movingTime": "29m",
           "movingTimeSec": 1755,
-          "pace": "5:51"
+          "pace": "5:51",
+          "elevationM": 17
         },
         {
           "id": 20526388775,
@@ -1901,7 +1971,8 @@
           "distanceKm": 4.98,
           "movingTime": "23m",
           "movingTimeSec": 1398,
-          "pace": "4:41"
+          "pace": "4:41",
+          "elevationM": 18
         },
         {
           "id": 20518400572,
@@ -1911,7 +1982,8 @@
           "distanceKm": 0.91,
           "movingTime": "27m",
           "movingTimeSec": 1644,
-          "pace": "30:02"
+          "pace": "30:02",
+          "elevationM": 0
         },
         {
           "id": 20507240273,
@@ -1921,7 +1993,8 @@
           "distanceKm": 4.38,
           "movingTime": "56m",
           "movingTimeSec": 3393,
-          "pace": "12:54"
+          "pace": "12:54",
+          "elevationM": 0
         },
         {
           "id": 20494180368,
@@ -1931,7 +2004,8 @@
           "distanceKm": 23.7,
           "movingTime": "2h 28m",
           "movingTimeSec": 8889,
-          "pace": "6:15"
+          "pace": "6:15",
+          "elevationM": 92
         },
         {
           "id": 20464314409,
@@ -1941,7 +2015,8 @@
           "distanceKm": 5.25,
           "movingTime": "37m",
           "movingTimeSec": 2254,
-          "pace": "7:09"
+          "pace": "7:09",
+          "elevationM": 12
         },
         {
           "id": 20412658147,
@@ -1951,7 +2026,8 @@
           "distanceKm": 4.75,
           "movingTime": "56m",
           "movingTimeSec": 3372,
-          "pace": "11:49"
+          "pace": "11:49",
+          "elevationM": 0
         },
         {
           "id": 20397732855,
@@ -1961,7 +2037,8 @@
           "distanceKm": 12.03,
           "movingTime": "1h 23m",
           "movingTimeSec": 4992,
-          "pace": "6:55"
+          "pace": "6:55",
+          "elevationM": 46
         },
         {
           "id": 20368444200,
@@ -1971,7 +2048,8 @@
           "distanceKm": 5.43,
           "movingTime": "39m",
           "movingTimeSec": 2344,
-          "pace": "7:11"
+          "pace": "7:11",
+          "elevationM": 25
         },
         {
           "id": 20357290699,
@@ -1981,7 +2059,8 @@
           "distanceKm": 23.69,
           "movingTime": "2h 37m",
           "movingTimeSec": 9434,
-          "pace": "6:38"
+          "pace": "6:38",
+          "elevationM": 56
         },
         {
           "id": 20315334072,
@@ -1991,7 +2070,8 @@
           "distanceKm": 4.85,
           "movingTime": "1h 01m",
           "movingTimeSec": 3668,
-          "pace": "12:36"
+          "pace": "12:36",
+          "elevationM": 0
         },
         {
           "id": 20271698883,
@@ -2001,7 +2081,8 @@
           "distanceKm": 5.26,
           "movingTime": "31m",
           "movingTimeSec": 1873,
-          "pace": "5:56"
+          "pace": "5:56",
+          "elevationM": 24
         },
         {
           "id": 20250747712,
@@ -2011,7 +2092,8 @@
           "distanceKm": 9.98,
           "movingTime": "49m",
           "movingTimeSec": 2967,
-          "pace": "4:57"
+          "pace": "4:57",
+          "elevationM": 49
         },
         {
           "id": 20236592166,
@@ -2021,7 +2103,8 @@
           "distanceKm": 5.05,
           "movingTime": "24m",
           "movingTimeSec": 1470,
-          "pace": "4:51"
+          "pace": "4:51",
+          "elevationM": 38
         },
         {
           "id": 20205490753,
@@ -2031,7 +2114,8 @@
           "distanceKm": 14.38,
           "movingTime": "1h 19m",
           "movingTimeSec": 4752,
-          "pace": "5:30"
+          "pace": "5:30",
+          "elevationM": 43
         },
         {
           "id": 20174662894,
@@ -2041,7 +2125,8 @@
           "distanceKm": 5.59,
           "movingTime": "32m",
           "movingTimeSec": 1923,
-          "pace": "5:44"
+          "pace": "5:44",
+          "elevationM": 27
         },
         {
           "id": 20140400521,
@@ -2051,7 +2136,8 @@
           "distanceKm": 4.97,
           "movingTime": "23m",
           "movingTimeSec": 1415,
-          "pace": "4:45"
+          "pace": "4:45",
+          "elevationM": 15
         },
         {
           "id": 20107355068,
@@ -2061,7 +2147,8 @@
           "distanceKm": 3.85,
           "movingTime": "46m",
           "movingTimeSec": 2773,
-          "pace": "11:60"
+          "pace": "11:60",
+          "elevationM": 0
         },
         {
           "id": 20093897462,
@@ -2071,7 +2158,8 @@
           "distanceKm": 1.36,
           "movingTime": "26m",
           "movingTimeSec": 1611,
-          "pace": "19:41"
+          "pace": "19:41",
+          "elevationM": 0
         },
         {
           "id": 20078164167,
@@ -2081,7 +2169,8 @@
           "distanceKm": 5.19,
           "movingTime": "30m",
           "movingTimeSec": 1806,
-          "pace": "5:48"
+          "pace": "5:48",
+          "elevationM": 40
         },
         {
           "id": 20045009962,
@@ -2091,7 +2180,8 @@
           "distanceKm": 15.01,
           "movingTime": "1h 35m",
           "movingTimeSec": 5715,
-          "pace": "6:21"
+          "pace": "6:21",
+          "elevationM": 23
         },
         {
           "id": 20009887191,
@@ -2101,7 +2191,8 @@
           "distanceKm": 4.27,
           "movingTime": "55m",
           "movingTimeSec": 3327,
-          "pace": "12:59"
+          "pace": "12:59",
+          "elevationM": 0
         },
         {
           "id": 19996266773,
@@ -2111,7 +2202,8 @@
           "distanceKm": 1.67,
           "movingTime": "19m",
           "movingTimeSec": 1176,
-          "pace": "11:44"
+          "pace": "11:44",
+          "elevationM": 0
         },
         {
           "id": 19979889514,
@@ -2121,7 +2213,8 @@
           "distanceKm": 6,
           "movingTime": "36m",
           "movingTimeSec": 2167,
-          "pace": "6:01"
+          "pace": "6:01",
+          "elevationM": 18
         },
         {
           "id": 19964574870,
@@ -2131,7 +2224,8 @@
           "distanceKm": 21.14,
           "movingTime": "2h 16m",
           "movingTimeSec": 8217,
-          "pace": "6:29"
+          "pace": "6:29",
+          "elevationM": 72
         },
         {
           "id": 19945816436,
@@ -2141,7 +2235,8 @@
           "distanceKm": 5.03,
           "movingTime": "23m",
           "movingTimeSec": 1408,
-          "pace": "4:40"
+          "pace": "4:40",
+          "elevationM": 16
         },
         {
           "id": 19927778233,
@@ -2151,7 +2246,8 @@
           "distanceKm": 15.06,
           "movingTime": "1h 56m",
           "movingTimeSec": 6988,
-          "pace": "7:44"
+          "pace": "7:44",
+          "elevationM": 79
         },
         {
           "id": 19913343209,
@@ -2161,7 +2257,8 @@
           "distanceKm": 2.46,
           "movingTime": "38m",
           "movingTimeSec": 2287,
-          "pace": "15:28"
+          "pace": "15:28",
+          "elevationM": 0
         },
         {
           "id": 19882227444,
@@ -2171,7 +2268,8 @@
           "distanceKm": 5.56,
           "movingTime": "33m",
           "movingTimeSec": 2038,
-          "pace": "6:06"
+          "pace": "6:06",
+          "elevationM": 26
         },
         {
           "id": 19846536171,
@@ -2181,7 +2279,8 @@
           "distanceKm": 5.08,
           "movingTime": "27m",
           "movingTimeSec": 1629,
-          "pace": "5:20"
+          "pace": "5:20",
+          "elevationM": 40
         },
         {
           "id": 19840968361,
@@ -2191,7 +2290,8 @@
           "distanceKm": 0.61,
           "movingTime": "12m",
           "movingTimeSec": 769,
-          "pace": "21:09"
+          "pace": "21:09",
+          "elevationM": 0
         },
         {
           "id": 19815024919,
@@ -2201,7 +2301,8 @@
           "distanceKm": 15.05,
           "movingTime": "2h 00m",
           "movingTimeSec": 7233,
-          "pace": "8:01"
+          "pace": "8:01",
+          "elevationM": 46
         },
         {
           "id": 19783589086,
@@ -2211,7 +2312,8 @@
           "distanceKm": 6.23,
           "movingTime": "35m",
           "movingTimeSec": 2129,
-          "pace": "5:42"
+          "pace": "5:42",
+          "elevationM": 29
         },
         {
           "id": 19749524513,
@@ -2221,7 +2323,8 @@
           "distanceKm": 5.12,
           "movingTime": "28m",
           "movingTimeSec": 1684,
-          "pace": "5:29"
+          "pace": "5:29",
+          "elevationM": 41
         },
         {
           "id": 19701611243,
@@ -2231,7 +2334,8 @@
           "distanceKm": 15.17,
           "movingTime": "1h 34m",
           "movingTimeSec": 5647,
-          "pace": "6:12"
+          "pace": "6:12",
+          "elevationM": 57
         },
         {
           "id": 19686557354,
@@ -2241,7 +2345,8 @@
           "distanceKm": 5.31,
           "movingTime": "31m",
           "movingTimeSec": 1892,
-          "pace": "5:56"
+          "pace": "5:56",
+          "elevationM": 47
         },
         {
           "id": 19650434277,
@@ -2251,7 +2356,8 @@
           "distanceKm": 5.08,
           "movingTime": "27m",
           "movingTimeSec": 1630,
-          "pace": "5:21"
+          "pace": "5:21",
+          "elevationM": 40
         },
         {
           "id": 19630938480,
@@ -2261,7 +2367,8 @@
           "distanceKm": 5.28,
           "movingTime": "30m",
           "movingTimeSec": 1818,
-          "pace": "5:44"
+          "pace": "5:44",
+          "elevationM": 24
         },
         {
           "id": 19587936519,
@@ -2271,7 +2378,8 @@
           "distanceKm": 5.58,
           "movingTime": "34m",
           "movingTimeSec": 2048,
-          "pace": "6:07"
+          "pace": "6:07",
+          "elevationM": 30
         },
         {
           "id": 19551954915,
@@ -2281,7 +2389,8 @@
           "distanceKm": 5.07,
           "movingTime": "25m",
           "movingTimeSec": 1505,
-          "pace": "4:57"
+          "pace": "4:57",
+          "elevationM": 35
         },
         {
           "id": 19533442925,
@@ -2291,7 +2400,8 @@
           "distanceKm": 11.26,
           "movingTime": "1h 12m",
           "movingTimeSec": 4344,
-          "pace": "6:26"
+          "pace": "6:26",
+          "elevationM": 41
         },
         {
           "id": 19489444557,
@@ -2301,7 +2411,8 @@
           "distanceKm": 5.98,
           "movingTime": "36m",
           "movingTimeSec": 2190,
-          "pace": "6:06"
+          "pace": "6:06",
+          "elevationM": 14
         },
         {
           "id": 19455052321,
@@ -2311,7 +2422,8 @@
           "distanceKm": 5.05,
           "movingTime": "25m",
           "movingTimeSec": 1558,
-          "pace": "5:09"
+          "pace": "5:09",
+          "elevationM": 42
         },
         {
           "id": 19435990296,
@@ -2321,7 +2433,8 @@
           "distanceKm": 6.62,
           "movingTime": "38m",
           "movingTimeSec": 2329,
-          "pace": "5:52"
+          "pace": "5:52",
+          "elevationM": 32
         },
         {
           "id": 19393255883,
@@ -2331,7 +2444,8 @@
           "distanceKm": 4.88,
           "movingTime": "31m",
           "movingTimeSec": 1861,
-          "pace": "6:21"
+          "pace": "6:21",
+          "elevationM": 24
         },
         {
           "id": 19298496718,
@@ -2341,7 +2455,8 @@
           "distanceKm": 7.22,
           "movingTime": "43m",
           "movingTimeSec": 2606,
-          "pace": "6:01"
+          "pace": "6:01",
+          "elevationM": 43
         },
         {
           "id": 19205899017,
@@ -2351,7 +2466,8 @@
           "distanceKm": 4.3,
           "movingTime": "12m",
           "movingTimeSec": 720,
-          "pace": "2:47"
+          "pace": "2:47",
+          "elevationM": 20
         },
         {
           "id": 19204899307,
@@ -2361,7 +2477,8 @@
           "distanceKm": 6.34,
           "movingTime": "40m",
           "movingTimeSec": 2437,
-          "pace": "6:25"
+          "pace": "6:25",
+          "elevationM": 33
         },
         {
           "id": 19114057111,
@@ -2371,7 +2488,8 @@
           "distanceKm": 5.25,
           "movingTime": "32m",
           "movingTimeSec": 1944,
-          "pace": "6:10"
+          "pace": "6:10",
+          "elevationM": 34
         },
         {
           "id": 19095753021,
@@ -2381,7 +2499,8 @@
           "distanceKm": 10.07,
           "movingTime": "57m",
           "movingTimeSec": 3426,
-          "pace": "5:40"
+          "pace": "5:40",
+          "elevationM": 71
         },
         {
           "id": 19082821253,
@@ -2391,7 +2510,8 @@
           "distanceKm": 5.11,
           "movingTime": "27m",
           "movingTimeSec": 1661,
-          "pace": "5:25"
+          "pace": "5:25",
+          "elevationM": 41
         },
         {
           "id": 19025538060,
@@ -2401,7 +2521,8 @@
           "distanceKm": 5.59,
           "movingTime": "33m",
           "movingTimeSec": 2026,
-          "pace": "6:02"
+          "pace": "6:02",
+          "elevationM": 31
         },
         {
           "id": 19008472217,
@@ -2411,7 +2532,8 @@
           "distanceKm": 35.13,
           "movingTime": "2h 06m",
           "movingTimeSec": 7564,
-          "pace": "3:35"
+          "pace": "3:35",
+          "elevationM": 99
         },
         {
           "id": 18995952437,
@@ -2421,7 +2543,8 @@
           "distanceKm": 2.9,
           "movingTime": "33m",
           "movingTimeSec": 2018,
-          "pace": "11:35"
+          "pace": "11:35",
+          "elevationM": 13
         },
         {
           "id": 18994216972,
@@ -2431,7 +2554,8 @@
           "distanceKm": 5.06,
           "movingTime": "36m",
           "movingTimeSec": 2171,
-          "pace": "7:09"
+          "pace": "7:09",
+          "elevationM": 17
         },
         {
           "id": 18932948911,
@@ -2441,7 +2565,8 @@
           "distanceKm": 5.04,
           "movingTime": "32m",
           "movingTimeSec": 1943,
-          "pace": "6:25"
+          "pace": "6:25",
+          "elevationM": 47
         },
         {
           "id": 18914396445,
@@ -2451,7 +2576,8 @@
           "distanceKm": 10.01,
           "movingTime": "1h 03m",
           "movingTimeSec": 3835,
-          "pace": "6:23"
+          "pace": "6:23",
+          "elevationM": 59
         },
         {
           "id": 18884756580,
@@ -2461,7 +2587,8 @@
           "distanceKm": 6.45,
           "movingTime": "38m",
           "movingTimeSec": 2312,
-          "pace": "5:58"
+          "pace": "5:58",
+          "elevationM": 25
         },
         {
           "id": 18842618033,
@@ -2471,7 +2598,8 @@
           "distanceKm": 5.44,
           "movingTime": "32m",
           "movingTimeSec": 1922,
-          "pace": "5:53"
+          "pace": "5:53",
+          "elevationM": 33
         },
         {
           "id": 18806280772,
@@ -2481,7 +2609,8 @@
           "distanceKm": 5.06,
           "movingTime": "26m",
           "movingTimeSec": 1578,
-          "pace": "5:12"
+          "pace": "5:12",
+          "elevationM": 47
         },
         {
           "id": 18799572789,
@@ -2491,7 +2620,8 @@
           "distanceKm": 3.67,
           "movingTime": "40m",
           "movingTimeSec": 2449,
-          "pace": "11:07"
+          "pace": "11:07",
+          "elevationM": 24
         },
         {
           "id": 18793466813,
@@ -2501,7 +2631,8 @@
           "distanceKm": 3.3,
           "movingTime": "34m",
           "movingTimeSec": 2094,
-          "pace": "10:35"
+          "pace": "10:35",
+          "elevationM": 7
         },
         {
           "id": 18788055870,
@@ -2511,7 +2642,8 @@
           "distanceKm": 6.36,
           "movingTime": "38m",
           "movingTimeSec": 2281,
-          "pace": "5:59"
+          "pace": "5:59",
+          "elevationM": 33
         },
         {
           "id": 18745514947,
@@ -2521,7 +2653,8 @@
           "distanceKm": 5.45,
           "movingTime": "35m",
           "movingTimeSec": 2153,
-          "pace": "6:35"
+          "pace": "6:35",
+          "elevationM": 70
         },
         {
           "id": 18711712284,
@@ -2531,7 +2664,8 @@
           "distanceKm": 5.11,
           "movingTime": "27m",
           "movingTimeSec": 1650,
-          "pace": "5:23"
+          "pace": "5:23",
+          "elevationM": 36
         },
         {
           "id": 18651660140,
@@ -2541,7 +2675,8 @@
           "distanceKm": 5.47,
           "movingTime": "36m",
           "movingTimeSec": 2201,
-          "pace": "6:43"
+          "pace": "6:43",
+          "elevationM": 36
         },
         {
           "id": 18618231514,
@@ -2551,7 +2686,8 @@
           "distanceKm": 5.08,
           "movingTime": "29m",
           "movingTimeSec": 1768,
-          "pace": "5:48"
+          "pace": "5:48",
+          "elevationM": 0
         },
         {
           "id": 18558405365,
@@ -2561,7 +2697,8 @@
           "distanceKm": 5.66,
           "movingTime": "37m",
           "movingTimeSec": 2258,
-          "pace": "6:39"
+          "pace": "6:39",
+          "elevationM": 27
         },
         {
           "id": 18541051901,
@@ -2571,7 +2708,8 @@
           "distanceKm": 3.04,
           "movingTime": "46m",
           "movingTimeSec": 2796,
-          "pace": "15:18"
+          "pace": "15:18",
+          "elevationM": 0
         },
         {
           "id": 18525671720,
@@ -2581,7 +2719,8 @@
           "distanceKm": 5.06,
           "movingTime": "27m",
           "movingTimeSec": 1635,
-          "pace": "5:23"
+          "pace": "5:23",
+          "elevationM": 44
         },
         {
           "id": 18435205783,
@@ -2591,7 +2730,8 @@
           "distanceKm": 5.03,
           "movingTime": "25m",
           "movingTimeSec": 1551,
-          "pace": "5:08"
+          "pace": "5:08",
+          "elevationM": 0
         },
         {
           "id": 18342477890,
@@ -2601,7 +2741,8 @@
           "distanceKm": 5.09,
           "movingTime": "28m",
           "movingTimeSec": 1710,
-          "pace": "5:36"
+          "pace": "5:36",
+          "elevationM": 43
         },
         {
           "id": 18253133076,
@@ -2611,7 +2752,8 @@
           "distanceKm": 51.57,
           "movingTime": "2h 52m",
           "movingTimeSec": 10351,
-          "pace": "3:21"
+          "pace": "3:21",
+          "elevationM": 552
         },
         {
           "id": 18249158742,
@@ -2621,7 +2763,8 @@
           "distanceKm": 10.85,
           "movingTime": "2h 15m",
           "movingTimeSec": 8131,
-          "pace": "12:29"
+          "pace": "12:29",
+          "elevationM": 246
         },
         {
           "id": 18247373153,
@@ -2631,7 +2774,8 @@
           "distanceKm": 2.49,
           "movingTime": "32m",
           "movingTimeSec": 1926,
-          "pace": "12:53"
+          "pace": "12:53",
+          "elevationM": 0
         },
         {
           "id": 18247108799,
@@ -2641,7 +2785,8 @@
           "distanceKm": 5.91,
           "movingTime": "1h 08m",
           "movingTimeSec": 4110,
-          "pace": "11:35"
+          "pace": "11:35",
+          "elevationM": 105
         },
         {
           "id": 18123905880,
@@ -2651,7 +2796,8 @@
           "distanceKm": 5.94,
           "movingTime": "36m",
           "movingTimeSec": 2207,
-          "pace": "6:11"
+          "pace": "6:11",
+          "elevationM": 36
         },
         {
           "id": 18006066843,
@@ -2661,7 +2807,8 @@
           "distanceKm": 0,
           "movingTime": "1h 00m",
           "movingTimeSec": 3600,
-          "pace": "—"
+          "pace": "—",
+          "elevationM": 0
         },
         {
           "id": 17970973288,
@@ -2671,7 +2818,8 @@
           "distanceKm": 5.1,
           "movingTime": "29m",
           "movingTimeSec": 1750,
-          "pace": "5:43"
+          "pace": "5:43",
+          "elevationM": 36
         },
         {
           "id": 17941774372,
@@ -2681,7 +2829,8 @@
           "distanceKm": 10.35,
           "movingTime": "1h 12m",
           "movingTimeSec": 4348,
-          "pace": "7:00"
+          "pace": "7:00",
+          "elevationM": 51
         },
         {
           "id": 17886919650,
@@ -2691,7 +2840,8 @@
           "distanceKm": 38.1,
           "movingTime": "2h 05m",
           "movingTimeSec": 7513,
-          "pace": "3:17"
+          "pace": "3:17",
+          "elevationM": 79
         },
         {
           "id": 17799704043,
@@ -2701,7 +2851,8 @@
           "distanceKm": 5.13,
           "movingTime": "31m",
           "movingTimeSec": 1872,
-          "pace": "6:05"
+          "pace": "6:05",
+          "elevationM": 168
         },
         {
           "id": 17649133839,
@@ -2711,7 +2862,8 @@
           "distanceKm": 36.62,
           "movingTime": "2h 31m",
           "movingTimeSec": 9063,
-          "pace": "4:08"
+          "pace": "4:08",
+          "elevationM": 208
         },
         {
           "id": 17549541162,
@@ -2721,7 +2873,8 @@
           "distanceKm": 5.13,
           "movingTime": "30m",
           "movingTimeSec": 1804,
-          "pace": "5:51"
+          "pace": "5:51",
+          "elevationM": 36
         },
         {
           "id": 17487614032,
@@ -2731,7 +2884,8 @@
           "distanceKm": 11.12,
           "movingTime": "1h 13m",
           "movingTimeSec": 4399,
-          "pace": "6:36"
+          "pace": "6:36",
+          "elevationM": 86
         },
         {
           "id": 17408733674,
@@ -2741,7 +2895,8 @@
           "distanceKm": 12.91,
           "movingTime": "3h 23m",
           "movingTimeSec": 12205,
-          "pace": "15:45"
+          "pace": "15:45",
+          "elevationM": 574
         },
         {
           "id": 17391833290,
@@ -2751,7 +2906,8 @@
           "distanceKm": 5.14,
           "movingTime": "29m",
           "movingTimeSec": 1783,
-          "pace": "5:47"
+          "pace": "5:47",
+          "elevationM": 31
         },
         {
           "id": 17314093692,
@@ -2761,7 +2917,8 @@
           "distanceKm": 5.15,
           "movingTime": "30m",
           "movingTimeSec": 1835,
-          "pace": "5:56"
+          "pace": "5:56",
+          "elevationM": 35
         },
         {
           "id": 17235204850,
@@ -2771,7 +2928,8 @@
           "distanceKm": 4.85,
           "movingTime": "28m",
           "movingTimeSec": 1721,
-          "pace": "5:55"
+          "pace": "5:55",
+          "elevationM": 0
         },
         {
           "id": 17157651219,
@@ -2781,7 +2939,8 @@
           "distanceKm": 5.14,
           "movingTime": "28m",
           "movingTimeSec": 1716,
-          "pace": "5:34"
+          "pace": "5:34",
+          "elevationM": 36
         },
         {
           "id": 17077787675,
@@ -2791,7 +2950,8 @@
           "distanceKm": 5.16,
           "movingTime": "29m",
           "movingTimeSec": 1761,
-          "pace": "5:41"
+          "pace": "5:41",
+          "elevationM": 36
         }
       ],
       "running": {
@@ -2803,9 +2963,9 @@
           {
             "id": "5k",
             "label": "Quickest 5k",
-            "value": "22:54",
-            "pace": "4:35 /km",
-            "sub": "Parkrun 30 · 21 Nov 2026"
+            "value": "22:23",
+            "pace": "4:29 /km",
+            "sub": "Merry Christmas! Bushy Parkrun 34 · 25 Dec 2026"
           },
           {
             "id": "10k",
@@ -2837,13 +2997,13 @@
           }
         ],
         "totalTime": {
-          "value": "63h 20m",
-          "sub": "Across 89 runs · 627.2 km total"
+          "value": "64h 10m",
+          "sub": "Across 91 runs · 637.9 km total"
         },
         "shoeWear": {
-          "loggedKm": 627.2,
+          "loggedKm": 637.9,
           "lifeKm": 800,
-          "percent": 78
+          "percent": 80
         }
       },
       "groups": [
@@ -2851,13 +3011,13 @@
           "id": "parkrun",
           "name": "Parkrun",
           "schedule": "Saturdays",
-          "runs": 33,
-          "totalDistanceKm": 166.93,
-          "avgDistanceKm": 5.06,
-          "avgPacePerKm": "5:20",
+          "runs": 35,
+          "totalDistanceKm": 177.67,
+          "avgDistanceKm": 5.08,
+          "avgPacePerKm": "5:18",
           "fastestPacePerKm": "4:35",
-          "totalElevationM": 1352,
-          "lastRun": "19 Dec 2026"
+          "totalElevationM": 1435,
+          "lastRun": "26 Dec 2026"
         },
         {
           "id": "chstr",
@@ -2886,6 +3046,20 @@
       ],
       "pointsByBucket": {
         "run": [
+          {
+            "id": 21470415534,
+            "lat": 51.366607,
+            "lng": -0.538609,
+            "name": "Boxing Day Parkrun 35 (H)",
+            "date": "2026-12-26"
+          },
+          {
+            "id": 21461345027,
+            "lat": 51.407712,
+            "lng": -0.345591,
+            "name": "Merry Christmas! Bushy Parkrun 34",
+            "date": "2026-12-25"
+          },
           {
             "id": 21396641543,
             "lat": 51.248323,
@@ -3613,6 +3787,16 @@
       "routesByBucket": {
         "run": [
           {
+            "id": 21470415534,
+            "date": "2026-12-26",
+            "polyline": "ctoxHrvhBw@jAQNu@b@i@p@OXIZIj@Ep@?b@DTXb@j@rB`AlEFJHBPA^Uh@Qv@m@v@u@b@UL?DBJLr@nAHHJCHMr@kBjAiDf@eAv@aCf@sAHc@AGGEoAIw@KSF[Zw@lAu@`BuAzDI\\Gp@CDI@IIEGAQDS^e@FSEUe@yACO@GXq@Fa@@i@CwDO_BOg@QSMEK@KJS^_A`Ci@~@QVcAp@g@d@Uf@Kn@IhABj@FNNPXt@\\vAz@`EDHFBXCXW^GTMh@c@h@i@n@a@JCD@HJ~@zAHBBAx@iBPw@nDiJZ{@D[?KCAgCSQDa@\\MPyAnCc@fA_@lAWn@IZGv@CBIAKIAIASL[\\_@BMCMm@_BCQBOVk@He@B{@AgCQsBI]MUQMM?KFWb@q@fBq@pA_@b@_Ar@i@l@Sl@Kv@Er@Df@Vd@Z|@p@tCLr@T`ADFJBPCJGPQ\\EPGd@]~@aAh@WJ?DBbA|AFFHAr@{AR}@dBmEX}@dA{BHYB[AMIG]GcBMKDe@^g@x@iA~Bc@bAq@rBMhAGDKEKKAI?UN[\\[@KCMc@eAKa@@QTi@DQHaA?yCMoBEU"
+          },
+          {
+            "id": 21461345027,
+            "date": "2026-12-25",
+            "polyline": "epwxHlebALmBFwANsABiARcCF}AFa@T_AJw@@_@IiA?i@Du@LcADy@He@PkBDmAFo@?q@Yo@UMUWIGmJuNGmBGuCGsAE}D]uEOiD[kDUqBYsEa@aDsAyNIwAY}CIeBEkBUeCUqEOkAK[QUSOMEU@gDj@w@FMCECK]EgA]qEKWIIMAeALmAFmATu@d@KLMVk@dDaBdIYhAEhKIbDG\\IJKDOCSOYW{EoIwAmCKGE?IFIN}@xC}EfRg@`D_@nA]|AYbBi@jB[dCg@hDe@nEU|CCnDWrCB\\HNPPRHXFxAP|Dn@zCb@j@DvBZx@JJAHGFWLuCNsAj@}D|AyLR}D\\mELgCPgDJoDDg@F[FQJIJ@PRzAbDNn@RtBfAjCfAtAJBb@QJAP@RL\\d@jAfCXx@XxA\\bALb@NbAHrA"
+          },
+          {
             "id": 21396641543,
             "date": "2026-12-19",
             "polyline": "qnxwHlc_Al@KLAHFDNAfCE|A?pACZIXQLuEdAQHMPE\\KxAe@lFIdBY`D]bGAr@B`CDzAn@pHJtCH|AHx@BDJ@^ObBmBh@_@vAi@nAi@bL{F~CcBnDeB\\MJ@DNDv@`@lD^`EpAjHR~AbAdL^~CrBdSFhANpEFLHBLAXMHIF[NsDRiIA{@oBuQ]}B]yDY_CqBuUMg@KKQK_Cm@sKoD{@UmBq@eASgBs@[Ce@HcBD_BPc@CW?yDXGEAMJoA"
@@ -4230,6 +4414,27 @@
           },
           {
             "id": "region-1",
+            "label": "Runnymede",
+            "center": {
+              "lat": 51.356237,
+              "lng": -0.504567
+            },
+            "bounds": {
+              "south": 51.345867,
+              "west": -0.538609,
+              "north": 51.366607,
+              "east": -0.470525
+            },
+            "activityIds": [
+              21470415534,
+              18618231514,
+              18435205783,
+              17235204850
+            ],
+            "count": 4
+          },
+          {
+            "id": "region-2",
             "label": "Cheshire West and Chester",
             "center": {
               "lat": 53.228467,
@@ -4248,26 +4453,6 @@
               17391833290
             ],
             "count": 4
-          },
-          {
-            "id": "region-2",
-            "label": "Elmbridge",
-            "center": {
-              "lat": 51.345949000000005,
-              "lng": -0.47102750000000004
-            },
-            "bounds": {
-              "south": 51.345867,
-              "west": -0.47153,
-              "north": 51.346031,
-              "east": -0.470525
-            },
-            "activityIds": [
-              18618231514,
-              18435205783,
-              17235204850
-            ],
-            "count": 3
           },
           {
             "id": "region-3",
@@ -4290,6 +4475,24 @@
           },
           {
             "id": "region-4",
+            "label": "Greater London",
+            "center": {
+              "lat": 51.407712,
+              "lng": -0.345591
+            },
+            "bounds": {
+              "south": 51.407712,
+              "west": -0.345591,
+              "north": 51.407712,
+              "east": -0.345591
+            },
+            "activityIds": [
+              21461345027
+            ],
+            "count": 1
+          },
+          {
+            "id": "region-5",
             "label": "Mole Valley",
             "center": {
               "lat": 51.248323,
@@ -4307,7 +4510,7 @@
             "count": 1
           },
           {
-            "id": "region-5",
+            "id": "region-6",
             "label": "Cheshire West and Chester",
             "center": {
               "lat": 53.265486,
@@ -4325,7 +4528,7 @@
             "count": 1
           },
           {
-            "id": "region-6",
+            "id": "region-7",
             "label": "Cheshire East",
             "center": {
               "lat": 53.327703,
@@ -4595,14 +4798,22 @@
     },
     "all": {
       "summary": {
-        "activities": 153,
-        "runDistanceKm": 631.6,
-        "runs": 92,
+        "activities": 155,
+        "runDistanceKm": 642.4,
+        "runs": 94,
         "rides": 32,
         "hikes": 4,
-        "dateRange": "10 Jun 2024 – 19 Dec 2026"
+        "dateRange": "10 Jun 2024 – 26 Dec 2026"
       },
       "heatmap": [
+        {
+          "date": "2026-12-26",
+          "sport": "Run"
+        },
+        {
+          "date": "2026-12-25",
+          "sport": "Run"
+        },
         {
           "date": "2026-12-19",
           "sport": "Run"
@@ -5218,6 +5429,28 @@
       ],
       "activityLog": [
         {
+          "id": 21470415534,
+          "name": "Boxing Day Parkrun 35 (H)",
+          "type": "Run",
+          "date": "2026-12-26",
+          "distanceKm": 4.96,
+          "movingTime": "23m",
+          "movingTimeSec": 1383,
+          "pace": "4:39",
+          "elevationM": 81
+        },
+        {
+          "id": 21461345027,
+          "name": "Merry Christmas! Bushy Parkrun 34",
+          "type": "Run",
+          "date": "2026-12-25",
+          "distanceKm": 5.79,
+          "movingTime": "27m",
+          "movingTimeSec": 1653,
+          "pace": "4:45",
+          "elevationM": 2
+        },
+        {
           "id": 21396641543,
           "name": "Parkrun 33 (M)",
           "type": "Run",
@@ -5225,7 +5458,8 @@
           "distanceKm": 4.95,
           "movingTime": "24m",
           "movingTimeSec": 1478,
-          "pace": "4:59"
+          "pace": "4:59",
+          "elevationM": 93
         },
         {
           "id": 21381442720,
@@ -5235,7 +5469,8 @@
           "distanceKm": 5.02,
           "movingTime": "56m",
           "movingTimeSec": 3366,
-          "pace": "11:11"
+          "pace": "11:11",
+          "elevationM": 0
         },
         {
           "id": 21375008650,
@@ -5245,7 +5480,8 @@
           "distanceKm": 7.16,
           "movingTime": "36m",
           "movingTimeSec": 2217,
-          "pace": "5:10"
+          "pace": "5:10",
+          "elevationM": 33
         },
         {
           "id": 21345924127,
@@ -5255,7 +5491,8 @@
           "distanceKm": 7.49,
           "movingTime": "44m",
           "movingTimeSec": 2691,
-          "pace": "5:59"
+          "pace": "5:59",
+          "elevationM": 30
         },
         {
           "id": 21316784840,
@@ -5265,7 +5502,8 @@
           "distanceKm": 5.07,
           "movingTime": "28m",
           "movingTimeSec": 1698,
-          "pace": "5:35"
+          "pace": "5:35",
+          "elevationM": 36
         },
         {
           "id": 21264414084,
@@ -5275,7 +5513,8 @@
           "distanceKm": 5.79,
           "movingTime": "34m",
           "movingTimeSec": 2073,
-          "pace": "5:58"
+          "pace": "5:58",
+          "elevationM": 52
         },
         {
           "id": 21247418816,
@@ -5285,7 +5524,8 @@
           "distanceKm": 3.49,
           "movingTime": "22m",
           "movingTimeSec": 1345,
-          "pace": "6:26"
+          "pace": "6:26",
+          "elevationM": 43
         },
         {
           "id": 21246268479,
@@ -5295,7 +5535,8 @@
           "distanceKm": 2.82,
           "movingTime": "19m",
           "movingTimeSec": 1142,
-          "pace": "6:45"
+          "pace": "6:45",
+          "elevationM": 23
         },
         {
           "id": 21234906060,
@@ -5305,7 +5546,8 @@
           "distanceKm": 5.01,
           "movingTime": "23m",
           "movingTimeSec": 1395,
-          "pace": "4:39"
+          "pace": "4:39",
+          "elevationM": 93
         },
         {
           "id": 21218970324,
@@ -5315,7 +5557,8 @@
           "distanceKm": 4.51,
           "movingTime": "53m",
           "movingTimeSec": 3213,
-          "pace": "11:52"
+          "pace": "11:52",
+          "elevationM": 0
         },
         {
           "id": 21180403898,
@@ -5325,7 +5568,8 @@
           "distanceKm": 4.83,
           "movingTime": "30m",
           "movingTimeSec": 1816,
-          "pace": "6:16"
+          "pace": "6:16",
+          "elevationM": 53
         },
         {
           "id": 21163801585,
@@ -5335,7 +5579,8 @@
           "distanceKm": 5.63,
           "movingTime": "34m",
           "movingTimeSec": 2059,
-          "pace": "6:06"
+          "pace": "6:06",
+          "elevationM": 19
         },
         {
           "id": 21152325791,
@@ -5345,7 +5590,8 @@
           "distanceKm": 1.99,
           "movingTime": "27m",
           "movingTimeSec": 1653,
-          "pace": "13:52"
+          "pace": "13:52",
+          "elevationM": 64
         },
         {
           "id": 21098719892,
@@ -5355,7 +5601,8 @@
           "distanceKm": 4.87,
           "movingTime": "27m",
           "movingTimeSec": 1632,
-          "pace": "5:35"
+          "pace": "5:35",
+          "elevationM": 38
         },
         {
           "id": 21067869756,
@@ -5365,7 +5612,8 @@
           "distanceKm": 5.04,
           "movingTime": "23m",
           "movingTimeSec": 1387,
-          "pace": "4:35"
+          "pace": "4:35",
+          "elevationM": 38
         },
         {
           "id": 21012753037,
@@ -5375,7 +5623,8 @@
           "distanceKm": 6.56,
           "movingTime": "39m",
           "movingTimeSec": 2348,
-          "pace": "5:58"
+          "pace": "5:58",
+          "elevationM": 46
         },
         {
           "id": 20981285960,
@@ -5385,7 +5634,8 @@
           "distanceKm": 5.1,
           "movingTime": "24m",
           "movingTimeSec": 1467,
-          "pace": "4:48"
+          "pace": "4:48",
+          "elevationM": 44
         },
         {
           "id": 20964649206,
@@ -5395,7 +5645,8 @@
           "distanceKm": 4.33,
           "movingTime": "55m",
           "movingTimeSec": 3338,
-          "pace": "12:51"
+          "pace": "12:51",
+          "elevationM": 0
         },
         {
           "id": 20834330065,
@@ -5405,7 +5656,8 @@
           "distanceKm": 6.71,
           "movingTime": "43m",
           "movingTimeSec": 2636,
-          "pace": "6:33"
+          "pace": "6:33",
+          "elevationM": 64
         },
         {
           "id": 20800410012,
@@ -5415,7 +5667,8 @@
           "distanceKm": 4.97,
           "movingTime": "22m",
           "movingTimeSec": 1370,
-          "pace": "4:36"
+          "pace": "4:36",
+          "elevationM": 9
         },
         {
           "id": 20795452173,
@@ -5425,7 +5678,8 @@
           "distanceKm": 0.89,
           "movingTime": "23m",
           "movingTimeSec": 1421,
-          "pace": "26:37"
+          "pace": "26:37",
+          "elevationM": 0
         },
         {
           "id": 20794681025,
@@ -5435,7 +5689,8 @@
           "distanceKm": 0.61,
           "movingTime": "18m",
           "movingTimeSec": 1096,
-          "pace": "29:55"
+          "pace": "29:55",
+          "elevationM": 0
         },
         {
           "id": 20783658177,
@@ -5445,7 +5700,8 @@
           "distanceKm": 4.26,
           "movingTime": "54m",
           "movingTimeSec": 3285,
-          "pace": "12:51"
+          "pace": "12:51",
+          "elevationM": 0
         },
         {
           "id": 20741592482,
@@ -5455,7 +5711,8 @@
           "distanceKm": 5.05,
           "movingTime": "28m",
           "movingTimeSec": 1699,
-          "pace": "5:36"
+          "pace": "5:36",
+          "elevationM": 54
         },
         {
           "id": 20726945343,
@@ -5465,7 +5722,8 @@
           "distanceKm": 0.72,
           "movingTime": "20m",
           "movingTimeSec": 1215,
-          "pace": "28:15"
+          "pace": "28:15",
+          "elevationM": 0
         },
         {
           "id": 20709106804,
@@ -5475,7 +5733,8 @@
           "distanceKm": 5.09,
           "movingTime": "24m",
           "movingTimeSec": 1483,
-          "pace": "4:51"
+          "pace": "4:51",
+          "elevationM": 14
         },
         {
           "id": 20692736893,
@@ -5485,7 +5744,8 @@
           "distanceKm": 3.15,
           "movingTime": "51m",
           "movingTimeSec": 3116,
-          "pace": "16:28"
+          "pace": "16:28",
+          "elevationM": 0
         },
         {
           "id": 20680158872,
@@ -5495,7 +5755,8 @@
           "distanceKm": 17.54,
           "movingTime": "1h 51m",
           "movingTimeSec": 6665,
-          "pace": "6:20"
+          "pace": "6:20",
+          "elevationM": 23
         },
         {
           "id": 20651556535,
@@ -5505,7 +5766,8 @@
           "distanceKm": 5.69,
           "movingTime": "38m",
           "movingTimeSec": 2310,
-          "pace": "6:46"
+          "pace": "6:46",
+          "elevationM": 55
         },
         {
           "id": 20632212922,
@@ -5515,7 +5777,8 @@
           "distanceKm": 5.21,
           "movingTime": "33m",
           "movingTimeSec": 2005,
-          "pace": "6:24"
+          "pace": "6:24",
+          "elevationM": 16
         },
         {
           "id": 20617673819,
@@ -5525,7 +5788,8 @@
           "distanceKm": 4.87,
           "movingTime": "25m",
           "movingTimeSec": 1525,
-          "pace": "5:13"
+          "pace": "5:13",
+          "elevationM": 134
         },
         {
           "id": 20611158169,
@@ -5535,7 +5799,8 @@
           "distanceKm": 5.13,
           "movingTime": "55m",
           "movingTimeSec": 3341,
-          "pace": "10:51"
+          "pace": "10:51",
+          "elevationM": 0
         },
         {
           "id": 20558102361,
@@ -5545,7 +5810,8 @@
           "distanceKm": 5.01,
           "movingTime": "29m",
           "movingTimeSec": 1755,
-          "pace": "5:51"
+          "pace": "5:51",
+          "elevationM": 17
         },
         {
           "id": 20526388775,
@@ -5555,7 +5821,8 @@
           "distanceKm": 4.98,
           "movingTime": "23m",
           "movingTimeSec": 1398,
-          "pace": "4:41"
+          "pace": "4:41",
+          "elevationM": 18
         },
         {
           "id": 20518400572,
@@ -5565,7 +5832,8 @@
           "distanceKm": 0.91,
           "movingTime": "27m",
           "movingTimeSec": 1644,
-          "pace": "30:02"
+          "pace": "30:02",
+          "elevationM": 0
         },
         {
           "id": 20507240273,
@@ -5575,7 +5843,8 @@
           "distanceKm": 4.38,
           "movingTime": "56m",
           "movingTimeSec": 3393,
-          "pace": "12:54"
+          "pace": "12:54",
+          "elevationM": 0
         },
         {
           "id": 20494180368,
@@ -5585,7 +5854,8 @@
           "distanceKm": 23.7,
           "movingTime": "2h 28m",
           "movingTimeSec": 8889,
-          "pace": "6:15"
+          "pace": "6:15",
+          "elevationM": 92
         },
         {
           "id": 20464314409,
@@ -5595,7 +5865,8 @@
           "distanceKm": 5.25,
           "movingTime": "37m",
           "movingTimeSec": 2254,
-          "pace": "7:09"
+          "pace": "7:09",
+          "elevationM": 12
         },
         {
           "id": 20412658147,
@@ -5605,7 +5876,8 @@
           "distanceKm": 4.75,
           "movingTime": "56m",
           "movingTimeSec": 3372,
-          "pace": "11:49"
+          "pace": "11:49",
+          "elevationM": 0
         },
         {
           "id": 20397732855,
@@ -5615,7 +5887,8 @@
           "distanceKm": 12.03,
           "movingTime": "1h 23m",
           "movingTimeSec": 4992,
-          "pace": "6:55"
+          "pace": "6:55",
+          "elevationM": 46
         },
         {
           "id": 20368444200,
@@ -5625,7 +5898,8 @@
           "distanceKm": 5.43,
           "movingTime": "39m",
           "movingTimeSec": 2344,
-          "pace": "7:11"
+          "pace": "7:11",
+          "elevationM": 25
         },
         {
           "id": 20357290699,
@@ -5635,7 +5909,8 @@
           "distanceKm": 23.69,
           "movingTime": "2h 37m",
           "movingTimeSec": 9434,
-          "pace": "6:38"
+          "pace": "6:38",
+          "elevationM": 56
         },
         {
           "id": 20315334072,
@@ -5645,7 +5920,8 @@
           "distanceKm": 4.85,
           "movingTime": "1h 01m",
           "movingTimeSec": 3668,
-          "pace": "12:36"
+          "pace": "12:36",
+          "elevationM": 0
         },
         {
           "id": 20271698883,
@@ -5655,7 +5931,8 @@
           "distanceKm": 5.26,
           "movingTime": "31m",
           "movingTimeSec": 1873,
-          "pace": "5:56"
+          "pace": "5:56",
+          "elevationM": 24
         },
         {
           "id": 20250747712,
@@ -5665,7 +5942,8 @@
           "distanceKm": 9.98,
           "movingTime": "49m",
           "movingTimeSec": 2967,
-          "pace": "4:57"
+          "pace": "4:57",
+          "elevationM": 49
         },
         {
           "id": 20236592166,
@@ -5675,7 +5953,8 @@
           "distanceKm": 5.05,
           "movingTime": "24m",
           "movingTimeSec": 1470,
-          "pace": "4:51"
+          "pace": "4:51",
+          "elevationM": 38
         },
         {
           "id": 20205490753,
@@ -5685,7 +5964,8 @@
           "distanceKm": 14.38,
           "movingTime": "1h 19m",
           "movingTimeSec": 4752,
-          "pace": "5:30"
+          "pace": "5:30",
+          "elevationM": 43
         },
         {
           "id": 20174662894,
@@ -5695,7 +5975,8 @@
           "distanceKm": 5.59,
           "movingTime": "32m",
           "movingTimeSec": 1923,
-          "pace": "5:44"
+          "pace": "5:44",
+          "elevationM": 27
         },
         {
           "id": 20140400521,
@@ -5705,7 +5986,8 @@
           "distanceKm": 4.97,
           "movingTime": "23m",
           "movingTimeSec": 1415,
-          "pace": "4:45"
+          "pace": "4:45",
+          "elevationM": 15
         },
         {
           "id": 20107355068,
@@ -5715,7 +5997,8 @@
           "distanceKm": 3.85,
           "movingTime": "46m",
           "movingTimeSec": 2773,
-          "pace": "11:60"
+          "pace": "11:60",
+          "elevationM": 0
         },
         {
           "id": 20093897462,
@@ -5725,7 +6008,8 @@
           "distanceKm": 1.36,
           "movingTime": "26m",
           "movingTimeSec": 1611,
-          "pace": "19:41"
+          "pace": "19:41",
+          "elevationM": 0
         },
         {
           "id": 20078164167,
@@ -5735,7 +6019,8 @@
           "distanceKm": 5.19,
           "movingTime": "30m",
           "movingTimeSec": 1806,
-          "pace": "5:48"
+          "pace": "5:48",
+          "elevationM": 40
         },
         {
           "id": 20045009962,
@@ -5745,7 +6030,8 @@
           "distanceKm": 15.01,
           "movingTime": "1h 35m",
           "movingTimeSec": 5715,
-          "pace": "6:21"
+          "pace": "6:21",
+          "elevationM": 23
         },
         {
           "id": 20009887191,
@@ -5755,7 +6041,8 @@
           "distanceKm": 4.27,
           "movingTime": "55m",
           "movingTimeSec": 3327,
-          "pace": "12:59"
+          "pace": "12:59",
+          "elevationM": 0
         },
         {
           "id": 19996266773,
@@ -5765,7 +6052,8 @@
           "distanceKm": 1.67,
           "movingTime": "19m",
           "movingTimeSec": 1176,
-          "pace": "11:44"
+          "pace": "11:44",
+          "elevationM": 0
         },
         {
           "id": 19979889514,
@@ -5775,7 +6063,8 @@
           "distanceKm": 6,
           "movingTime": "36m",
           "movingTimeSec": 2167,
-          "pace": "6:01"
+          "pace": "6:01",
+          "elevationM": 18
         },
         {
           "id": 19964574870,
@@ -5785,7 +6074,8 @@
           "distanceKm": 21.14,
           "movingTime": "2h 16m",
           "movingTimeSec": 8217,
-          "pace": "6:29"
+          "pace": "6:29",
+          "elevationM": 72
         },
         {
           "id": 19945816436,
@@ -5795,7 +6085,8 @@
           "distanceKm": 5.03,
           "movingTime": "23m",
           "movingTimeSec": 1408,
-          "pace": "4:40"
+          "pace": "4:40",
+          "elevationM": 16
         },
         {
           "id": 19927778233,
@@ -5805,7 +6096,8 @@
           "distanceKm": 15.06,
           "movingTime": "1h 56m",
           "movingTimeSec": 6988,
-          "pace": "7:44"
+          "pace": "7:44",
+          "elevationM": 79
         },
         {
           "id": 19913343209,
@@ -5815,7 +6107,8 @@
           "distanceKm": 2.46,
           "movingTime": "38m",
           "movingTimeSec": 2287,
-          "pace": "15:28"
+          "pace": "15:28",
+          "elevationM": 0
         },
         {
           "id": 19882227444,
@@ -5825,7 +6118,8 @@
           "distanceKm": 5.56,
           "movingTime": "33m",
           "movingTimeSec": 2038,
-          "pace": "6:06"
+          "pace": "6:06",
+          "elevationM": 26
         },
         {
           "id": 19846536171,
@@ -5835,7 +6129,8 @@
           "distanceKm": 5.08,
           "movingTime": "27m",
           "movingTimeSec": 1629,
-          "pace": "5:20"
+          "pace": "5:20",
+          "elevationM": 40
         },
         {
           "id": 19840968361,
@@ -5845,7 +6140,8 @@
           "distanceKm": 0.61,
           "movingTime": "12m",
           "movingTimeSec": 769,
-          "pace": "21:09"
+          "pace": "21:09",
+          "elevationM": 0
         },
         {
           "id": 19815024919,
@@ -5855,7 +6151,8 @@
           "distanceKm": 15.05,
           "movingTime": "2h 00m",
           "movingTimeSec": 7233,
-          "pace": "8:01"
+          "pace": "8:01",
+          "elevationM": 46
         },
         {
           "id": 19783589086,
@@ -5865,7 +6162,8 @@
           "distanceKm": 6.23,
           "movingTime": "35m",
           "movingTimeSec": 2129,
-          "pace": "5:42"
+          "pace": "5:42",
+          "elevationM": 29
         },
         {
           "id": 19749524513,
@@ -5875,7 +6173,8 @@
           "distanceKm": 5.12,
           "movingTime": "28m",
           "movingTimeSec": 1684,
-          "pace": "5:29"
+          "pace": "5:29",
+          "elevationM": 41
         },
         {
           "id": 19701611243,
@@ -5885,7 +6184,8 @@
           "distanceKm": 15.17,
           "movingTime": "1h 34m",
           "movingTimeSec": 5647,
-          "pace": "6:12"
+          "pace": "6:12",
+          "elevationM": 57
         },
         {
           "id": 19686557354,
@@ -5895,7 +6195,8 @@
           "distanceKm": 5.31,
           "movingTime": "31m",
           "movingTimeSec": 1892,
-          "pace": "5:56"
+          "pace": "5:56",
+          "elevationM": 47
         },
         {
           "id": 19650434277,
@@ -5905,7 +6206,8 @@
           "distanceKm": 5.08,
           "movingTime": "27m",
           "movingTimeSec": 1630,
-          "pace": "5:21"
+          "pace": "5:21",
+          "elevationM": 40
         },
         {
           "id": 19630938480,
@@ -5915,7 +6217,8 @@
           "distanceKm": 5.28,
           "movingTime": "30m",
           "movingTimeSec": 1818,
-          "pace": "5:44"
+          "pace": "5:44",
+          "elevationM": 24
         },
         {
           "id": 19587936519,
@@ -5925,7 +6228,8 @@
           "distanceKm": 5.58,
           "movingTime": "34m",
           "movingTimeSec": 2048,
-          "pace": "6:07"
+          "pace": "6:07",
+          "elevationM": 30
         },
         {
           "id": 19551954915,
@@ -5935,7 +6239,8 @@
           "distanceKm": 5.07,
           "movingTime": "25m",
           "movingTimeSec": 1505,
-          "pace": "4:57"
+          "pace": "4:57",
+          "elevationM": 35
         },
         {
           "id": 19533442925,
@@ -5945,7 +6250,8 @@
           "distanceKm": 11.26,
           "movingTime": "1h 12m",
           "movingTimeSec": 4344,
-          "pace": "6:26"
+          "pace": "6:26",
+          "elevationM": 41
         },
         {
           "id": 19489444557,
@@ -5955,7 +6261,8 @@
           "distanceKm": 5.98,
           "movingTime": "36m",
           "movingTimeSec": 2190,
-          "pace": "6:06"
+          "pace": "6:06",
+          "elevationM": 14
         },
         {
           "id": 19455052321,
@@ -5965,7 +6272,8 @@
           "distanceKm": 5.05,
           "movingTime": "25m",
           "movingTimeSec": 1558,
-          "pace": "5:09"
+          "pace": "5:09",
+          "elevationM": 42
         },
         {
           "id": 19435990296,
@@ -5975,7 +6283,8 @@
           "distanceKm": 6.62,
           "movingTime": "38m",
           "movingTimeSec": 2329,
-          "pace": "5:52"
+          "pace": "5:52",
+          "elevationM": 32
         },
         {
           "id": 19393255883,
@@ -5985,7 +6294,8 @@
           "distanceKm": 4.88,
           "movingTime": "31m",
           "movingTimeSec": 1861,
-          "pace": "6:21"
+          "pace": "6:21",
+          "elevationM": 24
         },
         {
           "id": 19298496718,
@@ -5995,7 +6305,8 @@
           "distanceKm": 7.22,
           "movingTime": "43m",
           "movingTimeSec": 2606,
-          "pace": "6:01"
+          "pace": "6:01",
+          "elevationM": 43
         },
         {
           "id": 19205899017,
@@ -6005,7 +6316,8 @@
           "distanceKm": 4.3,
           "movingTime": "12m",
           "movingTimeSec": 720,
-          "pace": "2:47"
+          "pace": "2:47",
+          "elevationM": 20
         },
         {
           "id": 19204899307,
@@ -6015,7 +6327,8 @@
           "distanceKm": 6.34,
           "movingTime": "40m",
           "movingTimeSec": 2437,
-          "pace": "6:25"
+          "pace": "6:25",
+          "elevationM": 33
         },
         {
           "id": 19114057111,
@@ -6025,7 +6338,8 @@
           "distanceKm": 5.25,
           "movingTime": "32m",
           "movingTimeSec": 1944,
-          "pace": "6:10"
+          "pace": "6:10",
+          "elevationM": 34
         },
         {
           "id": 19095753021,
@@ -6035,7 +6349,8 @@
           "distanceKm": 10.07,
           "movingTime": "57m",
           "movingTimeSec": 3426,
-          "pace": "5:40"
+          "pace": "5:40",
+          "elevationM": 71
         },
         {
           "id": 19082821253,
@@ -6045,7 +6360,8 @@
           "distanceKm": 5.11,
           "movingTime": "27m",
           "movingTimeSec": 1661,
-          "pace": "5:25"
+          "pace": "5:25",
+          "elevationM": 41
         },
         {
           "id": 19025538060,
@@ -6055,7 +6371,8 @@
           "distanceKm": 5.59,
           "movingTime": "33m",
           "movingTimeSec": 2026,
-          "pace": "6:02"
+          "pace": "6:02",
+          "elevationM": 31
         },
         {
           "id": 19008472217,
@@ -6065,7 +6382,8 @@
           "distanceKm": 35.13,
           "movingTime": "2h 06m",
           "movingTimeSec": 7564,
-          "pace": "3:35"
+          "pace": "3:35",
+          "elevationM": 99
         },
         {
           "id": 18995952437,
@@ -6075,7 +6393,8 @@
           "distanceKm": 2.9,
           "movingTime": "33m",
           "movingTimeSec": 2018,
-          "pace": "11:35"
+          "pace": "11:35",
+          "elevationM": 13
         },
         {
           "id": 18994216972,
@@ -6085,7 +6404,8 @@
           "distanceKm": 5.06,
           "movingTime": "36m",
           "movingTimeSec": 2171,
-          "pace": "7:09"
+          "pace": "7:09",
+          "elevationM": 17
         },
         {
           "id": 18932948911,
@@ -6095,7 +6415,8 @@
           "distanceKm": 5.04,
           "movingTime": "32m",
           "movingTimeSec": 1943,
-          "pace": "6:25"
+          "pace": "6:25",
+          "elevationM": 47
         },
         {
           "id": 18914396445,
@@ -6105,7 +6426,8 @@
           "distanceKm": 10.01,
           "movingTime": "1h 03m",
           "movingTimeSec": 3835,
-          "pace": "6:23"
+          "pace": "6:23",
+          "elevationM": 59
         },
         {
           "id": 18884756580,
@@ -6115,7 +6437,8 @@
           "distanceKm": 6.45,
           "movingTime": "38m",
           "movingTimeSec": 2312,
-          "pace": "5:58"
+          "pace": "5:58",
+          "elevationM": 25
         },
         {
           "id": 18842618033,
@@ -6125,7 +6448,8 @@
           "distanceKm": 5.44,
           "movingTime": "32m",
           "movingTimeSec": 1922,
-          "pace": "5:53"
+          "pace": "5:53",
+          "elevationM": 33
         },
         {
           "id": 18806280772,
@@ -6135,7 +6459,8 @@
           "distanceKm": 5.06,
           "movingTime": "26m",
           "movingTimeSec": 1578,
-          "pace": "5:12"
+          "pace": "5:12",
+          "elevationM": 47
         },
         {
           "id": 18799572789,
@@ -6145,7 +6470,8 @@
           "distanceKm": 3.67,
           "movingTime": "40m",
           "movingTimeSec": 2449,
-          "pace": "11:07"
+          "pace": "11:07",
+          "elevationM": 24
         },
         {
           "id": 18793466813,
@@ -6155,7 +6481,8 @@
           "distanceKm": 3.3,
           "movingTime": "34m",
           "movingTimeSec": 2094,
-          "pace": "10:35"
+          "pace": "10:35",
+          "elevationM": 7
         },
         {
           "id": 18788055870,
@@ -6165,7 +6492,8 @@
           "distanceKm": 6.36,
           "movingTime": "38m",
           "movingTimeSec": 2281,
-          "pace": "5:59"
+          "pace": "5:59",
+          "elevationM": 33
         },
         {
           "id": 18745514947,
@@ -6175,7 +6503,8 @@
           "distanceKm": 5.45,
           "movingTime": "35m",
           "movingTimeSec": 2153,
-          "pace": "6:35"
+          "pace": "6:35",
+          "elevationM": 70
         },
         {
           "id": 18711712284,
@@ -6185,7 +6514,8 @@
           "distanceKm": 5.11,
           "movingTime": "27m",
           "movingTimeSec": 1650,
-          "pace": "5:23"
+          "pace": "5:23",
+          "elevationM": 36
         },
         {
           "id": 18651660140,
@@ -6195,7 +6525,8 @@
           "distanceKm": 5.47,
           "movingTime": "36m",
           "movingTimeSec": 2201,
-          "pace": "6:43"
+          "pace": "6:43",
+          "elevationM": 36
         },
         {
           "id": 18618231514,
@@ -6205,7 +6536,8 @@
           "distanceKm": 5.08,
           "movingTime": "29m",
           "movingTimeSec": 1768,
-          "pace": "5:48"
+          "pace": "5:48",
+          "elevationM": 0
         },
         {
           "id": 18558405365,
@@ -6215,7 +6547,8 @@
           "distanceKm": 5.66,
           "movingTime": "37m",
           "movingTimeSec": 2258,
-          "pace": "6:39"
+          "pace": "6:39",
+          "elevationM": 27
         },
         {
           "id": 18541051901,
@@ -6225,7 +6558,8 @@
           "distanceKm": 3.04,
           "movingTime": "46m",
           "movingTimeSec": 2796,
-          "pace": "15:18"
+          "pace": "15:18",
+          "elevationM": 0
         },
         {
           "id": 18525671720,
@@ -6235,7 +6569,8 @@
           "distanceKm": 5.06,
           "movingTime": "27m",
           "movingTimeSec": 1635,
-          "pace": "5:23"
+          "pace": "5:23",
+          "elevationM": 44
         },
         {
           "id": 18435205783,
@@ -6245,7 +6580,8 @@
           "distanceKm": 5.03,
           "movingTime": "25m",
           "movingTimeSec": 1551,
-          "pace": "5:08"
+          "pace": "5:08",
+          "elevationM": 0
         },
         {
           "id": 18342477890,
@@ -6255,7 +6591,8 @@
           "distanceKm": 5.09,
           "movingTime": "28m",
           "movingTimeSec": 1710,
-          "pace": "5:36"
+          "pace": "5:36",
+          "elevationM": 43
         },
         {
           "id": 18253133076,
@@ -6265,7 +6602,8 @@
           "distanceKm": 51.57,
           "movingTime": "2h 52m",
           "movingTimeSec": 10351,
-          "pace": "3:21"
+          "pace": "3:21",
+          "elevationM": 552
         },
         {
           "id": 18249158742,
@@ -6275,7 +6613,8 @@
           "distanceKm": 10.85,
           "movingTime": "2h 15m",
           "movingTimeSec": 8131,
-          "pace": "12:29"
+          "pace": "12:29",
+          "elevationM": 246
         },
         {
           "id": 18247373153,
@@ -6285,7 +6624,8 @@
           "distanceKm": 2.49,
           "movingTime": "32m",
           "movingTimeSec": 1926,
-          "pace": "12:53"
+          "pace": "12:53",
+          "elevationM": 0
         },
         {
           "id": 18247108799,
@@ -6295,7 +6635,8 @@
           "distanceKm": 5.91,
           "movingTime": "1h 08m",
           "movingTimeSec": 4110,
-          "pace": "11:35"
+          "pace": "11:35",
+          "elevationM": 105
         },
         {
           "id": 18123905880,
@@ -6305,7 +6646,8 @@
           "distanceKm": 5.94,
           "movingTime": "36m",
           "movingTimeSec": 2207,
-          "pace": "6:11"
+          "pace": "6:11",
+          "elevationM": 36
         },
         {
           "id": 18006066843,
@@ -6315,7 +6657,8 @@
           "distanceKm": 0,
           "movingTime": "1h 00m",
           "movingTimeSec": 3600,
-          "pace": "—"
+          "pace": "—",
+          "elevationM": 0
         },
         {
           "id": 17970973288,
@@ -6325,7 +6668,8 @@
           "distanceKm": 5.1,
           "movingTime": "29m",
           "movingTimeSec": 1750,
-          "pace": "5:43"
+          "pace": "5:43",
+          "elevationM": 36
         },
         {
           "id": 17941774372,
@@ -6335,7 +6679,8 @@
           "distanceKm": 10.35,
           "movingTime": "1h 12m",
           "movingTimeSec": 4348,
-          "pace": "7:00"
+          "pace": "7:00",
+          "elevationM": 51
         },
         {
           "id": 17886919650,
@@ -6345,7 +6690,8 @@
           "distanceKm": 38.1,
           "movingTime": "2h 05m",
           "movingTimeSec": 7513,
-          "pace": "3:17"
+          "pace": "3:17",
+          "elevationM": 79
         },
         {
           "id": 17799704043,
@@ -6355,7 +6701,8 @@
           "distanceKm": 5.13,
           "movingTime": "31m",
           "movingTimeSec": 1872,
-          "pace": "6:05"
+          "pace": "6:05",
+          "elevationM": 168
         },
         {
           "id": 17649133839,
@@ -6365,7 +6712,8 @@
           "distanceKm": 36.62,
           "movingTime": "2h 31m",
           "movingTimeSec": 9063,
-          "pace": "4:08"
+          "pace": "4:08",
+          "elevationM": 208
         },
         {
           "id": 17549541162,
@@ -6375,7 +6723,8 @@
           "distanceKm": 5.13,
           "movingTime": "30m",
           "movingTimeSec": 1804,
-          "pace": "5:51"
+          "pace": "5:51",
+          "elevationM": 36
         },
         {
           "id": 17487614032,
@@ -6385,7 +6734,8 @@
           "distanceKm": 11.12,
           "movingTime": "1h 13m",
           "movingTimeSec": 4399,
-          "pace": "6:36"
+          "pace": "6:36",
+          "elevationM": 86
         },
         {
           "id": 17408733674,
@@ -6395,7 +6745,8 @@
           "distanceKm": 12.91,
           "movingTime": "3h 23m",
           "movingTimeSec": 12205,
-          "pace": "15:45"
+          "pace": "15:45",
+          "elevationM": 574
         },
         {
           "id": 17391833290,
@@ -6405,7 +6756,8 @@
           "distanceKm": 5.14,
           "movingTime": "29m",
           "movingTimeSec": 1783,
-          "pace": "5:47"
+          "pace": "5:47",
+          "elevationM": 31
         },
         {
           "id": 17314093692,
@@ -6415,7 +6767,8 @@
           "distanceKm": 5.15,
           "movingTime": "30m",
           "movingTimeSec": 1835,
-          "pace": "5:56"
+          "pace": "5:56",
+          "elevationM": 35
         },
         {
           "id": 17235204850,
@@ -6425,7 +6778,8 @@
           "distanceKm": 4.85,
           "movingTime": "28m",
           "movingTimeSec": 1721,
-          "pace": "5:55"
+          "pace": "5:55",
+          "elevationM": 0
         },
         {
           "id": 17157651219,
@@ -6435,7 +6789,8 @@
           "distanceKm": 5.14,
           "movingTime": "28m",
           "movingTimeSec": 1716,
-          "pace": "5:34"
+          "pace": "5:34",
+          "elevationM": 36
         },
         {
           "id": 17077787675,
@@ -6445,7 +6800,8 @@
           "distanceKm": 5.16,
           "movingTime": "29m",
           "movingTimeSec": 1761,
-          "pace": "5:41"
+          "pace": "5:41",
+          "elevationM": 36
         },
         {
           "id": 11738236945,
@@ -6455,7 +6811,8 @@
           "distanceKm": 10.71,
           "movingTime": "30m",
           "movingTimeSec": 1846,
-          "pace": "2:52"
+          "pace": "2:52",
+          "elevationM": 88
         },
         {
           "id": 11733595493,
@@ -6465,7 +6822,8 @@
           "distanceKm": 9.28,
           "movingTime": "27m",
           "movingTimeSec": 1648,
-          "pace": "2:58"
+          "pace": "2:58",
+          "elevationM": 38
         },
         {
           "id": 11730070513,
@@ -6475,7 +6833,8 @@
           "distanceKm": 10.14,
           "movingTime": "31m",
           "movingTimeSec": 1895,
-          "pace": "3:07"
+          "pace": "3:07",
+          "elevationM": 87
         },
         {
           "id": 11725507841,
@@ -6485,7 +6844,8 @@
           "distanceKm": 9.14,
           "movingTime": "30m",
           "movingTimeSec": 1815,
-          "pace": "3:18"
+          "pace": "3:18",
+          "elevationM": 36
         },
         {
           "id": 11706555830,
@@ -6495,7 +6855,8 @@
           "distanceKm": 8.73,
           "movingTime": "26m",
           "movingTimeSec": 1569,
-          "pace": "2:60"
+          "pace": "2:60",
+          "elevationM": 72
         },
         {
           "id": 11702793100,
@@ -6505,7 +6866,8 @@
           "distanceKm": 12.94,
           "movingTime": "28m",
           "movingTimeSec": 1712,
-          "pace": "2:12"
+          "pace": "2:12",
+          "elevationM": 56
         },
         {
           "id": 11699344974,
@@ -6515,7 +6877,8 @@
           "distanceKm": 7.51,
           "movingTime": "23m",
           "movingTimeSec": 1399,
-          "pace": "3:06"
+          "pace": "3:06",
+          "elevationM": 62
         },
         {
           "id": 11695245003,
@@ -6525,7 +6888,8 @@
           "distanceKm": 9.41,
           "movingTime": "28m",
           "movingTimeSec": 1736,
-          "pace": "3:05"
+          "pace": "3:05",
+          "elevationM": 37
         },
         {
           "id": 11691350661,
@@ -6535,7 +6899,8 @@
           "distanceKm": 8.02,
           "movingTime": "23m",
           "movingTimeSec": 1400,
-          "pace": "2:55"
+          "pace": "2:55",
+          "elevationM": 62
         },
         {
           "id": 11687106250,
@@ -6545,7 +6910,8 @@
           "distanceKm": 8.81,
           "movingTime": "28m",
           "movingTimeSec": 1689,
-          "pace": "3:12"
+          "pace": "3:12",
+          "elevationM": 37
         },
         {
           "id": 11683109572,
@@ -6555,7 +6921,8 @@
           "distanceKm": 8.66,
           "movingTime": "28m",
           "movingTimeSec": 1681,
-          "pace": "3:14"
+          "pace": "3:14",
+          "elevationM": 80
         },
         {
           "id": 11678926774,
@@ -6565,7 +6932,8 @@
           "distanceKm": 9.72,
           "movingTime": "27m",
           "movingTimeSec": 1660,
-          "pace": "2:51"
+          "pace": "2:51",
+          "elevationM": 39
         },
         {
           "id": 11675024051,
@@ -6575,7 +6943,8 @@
           "distanceKm": 8.46,
           "movingTime": "27m",
           "movingTimeSec": 1623,
-          "pace": "3:12"
+          "pace": "3:12",
+          "elevationM": 72
         },
         {
           "id": 11671057777,
@@ -6585,7 +6954,8 @@
           "distanceKm": 8.86,
           "movingTime": "28m",
           "movingTimeSec": 1694,
-          "pace": "3:11"
+          "pace": "3:11",
+          "elevationM": 39
         },
         {
           "id": 11657683354,
@@ -6595,7 +6965,8 @@
           "distanceKm": 10.93,
           "movingTime": "35m",
           "movingTimeSec": 2119,
-          "pace": "3:14"
+          "pace": "3:14",
+          "elevationM": 53
         },
         {
           "id": 11657105803,
@@ -6605,7 +6976,8 @@
           "distanceKm": 1.12,
           "movingTime": "7m",
           "movingTimeSec": 472,
-          "pace": "6:60"
+          "pace": "6:60",
+          "elevationM": 8
         },
         {
           "id": 11656725491,
@@ -6615,7 +6987,8 @@
           "distanceKm": 12.73,
           "movingTime": "42m",
           "movingTimeSec": 2576,
-          "pace": "3:22"
+          "pace": "3:22",
+          "elevationM": 73
         },
         {
           "id": 11656353759,
@@ -6625,7 +6998,8 @@
           "distanceKm": 1.12,
           "movingTime": "7m",
           "movingTimeSec": 442,
-          "pace": "6:36"
+          "pace": "6:36",
+          "elevationM": 8
         },
         {
           "id": 11656105789,
@@ -6635,7 +7009,8 @@
           "distanceKm": 2.2,
           "movingTime": "13m",
           "movingTimeSec": 788,
-          "pace": "5:59"
+          "pace": "5:59",
+          "elevationM": 16
         },
         {
           "id": 11655924585,
@@ -6645,7 +7020,8 @@
           "distanceKm": 7.44,
           "movingTime": "23m",
           "movingTimeSec": 1418,
-          "pace": "3:11"
+          "pace": "3:11",
+          "elevationM": 50
         },
         {
           "id": 11652257258,
@@ -6655,7 +7031,8 @@
           "distanceKm": 8.4,
           "movingTime": "26m",
           "movingTimeSec": 1583,
-          "pace": "3:09"
+          "pace": "3:09",
+          "elevationM": 73
         },
         {
           "id": 11648639535,
@@ -6665,7 +7042,8 @@
           "distanceKm": 9.3,
           "movingTime": "27m",
           "movingTimeSec": 1674,
-          "pace": "2:60"
+          "pace": "2:60",
+          "elevationM": 37
         },
         {
           "id": 11644897561,
@@ -6675,7 +7053,8 @@
           "distanceKm": 8.41,
           "movingTime": "26m",
           "movingTimeSec": 1606,
-          "pace": "3:11"
+          "pace": "3:11",
+          "elevationM": 73
         },
         {
           "id": 11641029788,
@@ -6685,7 +7064,8 @@
           "distanceKm": 9.11,
           "movingTime": "26m",
           "movingTimeSec": 1571,
-          "pace": "2:52"
+          "pace": "2:52",
+          "elevationM": 37
         },
         {
           "id": 11637162134,
@@ -6695,7 +7075,8 @@
           "distanceKm": 8.26,
           "movingTime": "25m",
           "movingTimeSec": 1538,
-          "pace": "3:06"
+          "pace": "3:06",
+          "elevationM": 71
         },
         {
           "id": 11633007274,
@@ -6705,7 +7086,8 @@
           "distanceKm": 9.14,
           "movingTime": "29m",
           "movingTimeSec": 1764,
-          "pace": "3:13"
+          "pace": "3:13",
+          "elevationM": 37
         },
         {
           "id": 11628889198,
@@ -6715,7 +7097,8 @@
           "distanceKm": 8.48,
           "movingTime": "28m",
           "movingTimeSec": 1736,
-          "pace": "3:25"
+          "pace": "3:25",
+          "elevationM": 74
         },
         {
           "id": 11624725958,
@@ -6725,7 +7108,8 @@
           "distanceKm": 9.44,
           "movingTime": "30m",
           "movingTimeSec": 1821,
-          "pace": "3:13"
+          "pace": "3:13",
+          "elevationM": 38
         },
         {
           "id": 11620863405,
@@ -6735,7 +7119,8 @@
           "distanceKm": 8.32,
           "movingTime": "24m",
           "movingTimeSec": 1479,
-          "pace": "2:58"
+          "pace": "2:58",
+          "elevationM": 73
         },
         {
           "id": 11617180040,
@@ -6745,7 +7130,8 @@
           "distanceKm": 9.39,
           "movingTime": "29m",
           "movingTimeSec": 1794,
-          "pace": "3:11"
+          "pace": "3:11",
+          "elevationM": 39
         }
       ],
       "running": {
@@ -6757,9 +7143,9 @@
           {
             "id": "5k",
             "label": "Quickest 5k",
-            "value": "22:54",
-            "pace": "4:35 /km",
-            "sub": "Parkrun 30 · 21 Nov 2026"
+            "value": "22:23",
+            "pace": "4:29 /km",
+            "sub": "Merry Christmas! Bushy Parkrun 34 · 25 Dec 2026"
           },
           {
             "id": "10k",
@@ -6791,13 +7177,13 @@
           }
         ],
         "totalTime": {
-          "value": "63h 48m",
-          "sub": "Across 92 runs · 631.6 km total"
+          "value": "64h 39m",
+          "sub": "Across 94 runs · 642.4 km total"
         },
         "shoeWear": {
-          "loggedKm": 631.6,
+          "loggedKm": 642.4,
           "lifeKm": 800,
-          "percent": 79
+          "percent": 80
         }
       },
       "groups": [
@@ -6805,13 +7191,13 @@
           "id": "parkrun",
           "name": "Parkrun",
           "schedule": "Saturdays",
-          "runs": 33,
-          "totalDistanceKm": 166.93,
-          "avgDistanceKm": 5.06,
-          "avgPacePerKm": "5:20",
+          "runs": 35,
+          "totalDistanceKm": 177.67,
+          "avgDistanceKm": 5.08,
+          "avgPacePerKm": "5:18",
           "fastestPacePerKm": "4:35",
-          "totalElevationM": 1352,
-          "lastRun": "19 Dec 2026"
+          "totalElevationM": 1435,
+          "lastRun": "26 Dec 2026"
         },
         {
           "id": "chstr",
@@ -6840,6 +7226,20 @@
       ],
       "pointsByBucket": {
         "run": [
+          {
+            "id": 21470415534,
+            "lat": 51.366607,
+            "lng": -0.538609,
+            "name": "Boxing Day Parkrun 35 (H)",
+            "date": "2026-12-26"
+          },
+          {
+            "id": 21461345027,
+            "lat": 51.407712,
+            "lng": -0.345591,
+            "name": "Merry Christmas! Bushy Parkrun 34",
+            "date": "2026-12-25"
+          },
           {
             "id": 21396641543,
             "lat": 51.248323,
@@ -7777,6 +8177,16 @@
       "routesByBucket": {
         "run": [
           {
+            "id": 21470415534,
+            "date": "2026-12-26",
+            "polyline": "ctoxHrvhBw@jAQNu@b@i@p@OXIZIj@Ep@?b@DTXb@j@rB`AlEFJHBPA^Uh@Qv@m@v@u@b@UL?DBJLr@nAHHJCHMr@kBjAiDf@eAv@aCf@sAHc@AGGEoAIw@KSF[Zw@lAu@`BuAzDI\\Gp@CDI@IIEGAQDS^e@FSEUe@yACO@GXq@Fa@@i@CwDO_BOg@QSMEK@KJS^_A`Ci@~@QVcAp@g@d@Uf@Kn@IhABj@FNNPXt@\\vAz@`EDHFBXCXW^GTMh@c@h@i@n@a@JCD@HJ~@zAHBBAx@iBPw@nDiJZ{@D[?KCAgCSQDa@\\MPyAnCc@fA_@lAWn@IZGv@CBIAKIAIASL[\\_@BMCMm@_BCQBOVk@He@B{@AgCQsBI]MUQMM?KFWb@q@fBq@pA_@b@_Ar@i@l@Sl@Kv@Er@Df@Vd@Z|@p@tCLr@T`ADFJBPCJGPQ\\EPGd@]~@aAh@WJ?DBbA|AFFHAr@{AR}@dBmEX}@dA{BHYB[AMIG]GcBMKDe@^g@x@iA~Bc@bAq@rBMhAGDKEKKAI?UN[\\[@KCMc@eAKa@@QTi@DQHaA?yCMoBEU"
+          },
+          {
+            "id": 21461345027,
+            "date": "2026-12-25",
+            "polyline": "epwxHlebALmBFwANsABiARcCF}AFa@T_AJw@@_@IiA?i@Du@LcADy@He@PkBDmAFo@?q@Yo@UMUWIGmJuNGmBGuCGsAE}D]uEOiD[kDUqBYsEa@aDsAyNIwAY}CIeBEkBUeCUqEOkAK[QUSOMEU@gDj@w@FMCECK]EgA]qEKWIIMAeALmAFmATu@d@KLMVk@dDaBdIYhAEhKIbDG\\IJKDOCSOYW{EoIwAmCKGE?IFIN}@xC}EfRg@`D_@nA]|AYbBi@jB[dCg@hDe@nEU|CCnDWrCB\\HNPPRHXFxAP|Dn@zCb@j@DvBZx@JJAHGFWLuCNsAj@}D|AyLR}D\\mELgCPgDJoDDg@F[FQJIJ@PRzAbDNn@RtBfAjCfAtAJBb@QJAP@RL\\d@jAfCXx@XxA\\bALb@NbAHrA"
+          },
+          {
             "id": 21396641543,
             "date": "2026-12-19",
             "polyline": "qnxwHlc_Al@KLAHFDNAfCE|A?pACZIXQLuEdAQHMPE\\KxAe@lFIdBY`D]bGAr@B`CDzAn@pHJtCH|AHx@BDJ@^ObBmBh@_@vAi@nAi@bL{F~CcBnDeB\\MJ@DNDv@`@lD^`EpAjHR~AbAdL^~CrBdSFhANpEFLHBLAXMHIF[NsDRiIA{@oBuQ]}B]yDY_CqBuUMg@KKQK_Cm@sKoD{@UmBq@eASgBs@[Ce@HcBD_BPc@CW?yDXGEAMJoA"
@@ -8566,6 +8976,27 @@
           },
           {
             "id": "region-2",
+            "label": "Runnymede",
+            "center": {
+              "lat": 51.356237,
+              "lng": -0.504567
+            },
+            "bounds": {
+              "south": 51.345867,
+              "west": -0.538609,
+              "north": 51.366607,
+              "east": -0.470525
+            },
+            "activityIds": [
+              21470415534,
+              18618231514,
+              18435205783,
+              17235204850
+            ],
+            "count": 4
+          },
+          {
+            "id": "region-3",
             "label": "Cheshire West and Chester",
             "center": {
               "lat": 53.228467,
@@ -8586,27 +9017,25 @@
             "count": 4
           },
           {
-            "id": "region-3",
-            "label": "Elmbridge",
+            "id": "region-4",
+            "label": "Greater London",
             "center": {
-              "lat": 51.345949000000005,
-              "lng": -0.47102750000000004
+              "lat": 51.407712,
+              "lng": -0.345591
             },
             "bounds": {
-              "south": 51.345867,
-              "west": -0.47153,
-              "north": 51.346031,
-              "east": -0.470525
+              "south": 51.407712,
+              "west": -0.345591,
+              "north": 51.407712,
+              "east": -0.345591
             },
             "activityIds": [
-              18618231514,
-              18435205783,
-              17235204850
+              21461345027
             ],
-            "count": 3
+            "count": 1
           },
           {
-            "id": "region-4",
+            "id": "region-5",
             "label": "Mole Valley",
             "center": {
               "lat": 51.248323,
@@ -8624,7 +9053,7 @@
             "count": 1
           },
           {
-            "id": "region-5",
+            "id": "region-6",
             "label": "Cheshire West and Chester",
             "center": {
               "lat": 53.265486,
@@ -8642,7 +9071,7 @@
             "count": 1
           },
           {
-            "id": "region-6",
+            "id": "region-7",
             "label": "Cheshire East",
             "center": {
               "lat": 53.327703,
