@@ -28,6 +28,7 @@ import type {
   HeatDay,
   MapPoint,
   MapRegion,
+  RunEffort,
   Sport,
   SportRoute,
   StatHighlight,
@@ -168,7 +169,7 @@ function formatRaceTime(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-const DISTANCE_PB_TARGETS: Array<{
+export const DISTANCE_PB_TARGETS: Array<{
   id: string;
   label: string;
   /** Exact race distance in metres (for pace). */
@@ -563,4 +564,23 @@ export function buildDashboard(
     availableYears,
     currentYear,
   };
+}
+
+
+/** Each run's best effort times at the standard distances, for the route video's personal-best flags. */
+export function runEffortRecords(sources: ActivityEffortSource[]): RunEffort[] {
+  const out: RunEffort[] = [];
+  for (const src of sources) {
+    const efforts: Record<string, number> = {};
+    for (const t of DISTANCE_PB_TARGETS) {
+      const wanted = new Set(t.effortNames.map(normalizeEffortName));
+      for (const e of src.best_efforts ?? []) {
+        if (!wanted.has(normalizeEffortName(e.name))) continue;
+        const sec = effortSeconds(e);
+        if (sec > 0 && (efforts[t.id] === undefined || sec < efforts[t.id])) efforts[t.id] = sec;
+      }
+    }
+    if (Object.keys(efforts).length) out.push({ id: src.id, date: src.start_date_local.slice(0, 10), name: src.name, efforts });
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 }

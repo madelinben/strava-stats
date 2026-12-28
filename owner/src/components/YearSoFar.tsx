@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { ActivityLite, SportRoute } from '../types';
 import { SPORT_BUCKETS, bucketForSport } from '../lib/sports';
 import { ComparisonCard } from './ComparisonCard';
+import { RoutePlayer } from './RoutePlayer';
 import {
   MONTHS,
   compareMonths,
@@ -68,6 +69,7 @@ function MixBar({ sports, total }: { sports: SportShare[]; total: number }) {
 /** "Year so far": a Strava/Spotify-wrapped style round-up for the year and each month. */
 export function YearSoFar({ year, activityLog, previousLog, routesByBucket, sport, sportLabel }: Props) {
   const [downloading, setDownloading] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const log = useMemo(
     () => activityLog.filter((a) => sport === 'all' || bucketForSport(a.type).id === sport),
     [activityLog, sport],
@@ -162,7 +164,13 @@ export function YearSoFar({ year, activityLog, previousLog, routesByBucket, spor
         <button type="button" className="export-trigger" disabled={downloading || !layout.glyphs.length} onClick={() => void download()}>
           {downloading ? 'Making image…' : 'Download poster'}
         </button>
+        <button type="button" className="export-trigger yr-play" disabled={!layout.glyphs.length} onClick={() => setPlaying(true)}>
+          ▶ Play route video
+        </button>
       </div>
+      {playing ? (
+        <RoutePlayer year={year} label={sportLabel} routes={routes} log={log} previousLog={lastLog} onClose={() => setPlaying(false)} />
+      ) : null}
 
       <h3 className="yr-sub">Month by month</h3>
       <div className="yr-months" aria-label="Monthly round-ups">

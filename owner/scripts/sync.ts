@@ -13,7 +13,7 @@ import { MAX_PHOTO_REQUESTS, SYNC_PHOTOS, TRIM_METRES, TRIM_ROUTES } from '../sr
 import { groupOf } from '../src/lib/groups';
 import { trimRange } from '../src/lib/geo';
 import { encodePolyline } from '../src/lib/polyline';
-import { buildDashboard, buildYearBundle } from '../src/lib/stats';
+import { buildDashboard, buildYearBundle, runEffortRecords } from '../src/lib/stats';
 import { buildTrainingPlan, pickMilestone } from '../src/lib/trainingPlan';
 import type {
   ActivityEffortSource,
@@ -473,6 +473,10 @@ async function main(): Promise<void> {
     tokens.access_token,
     activities,
   );
+
+  // Every run's best effort times, so the route video can flag new personal bests through the years.
+  mkdirSync(dirname(PBS_PATH), { recursive: true });
+  writeFileSync(join(dirname(PBS_PATH), 'run-efforts.json'), JSON.stringify(runEffortRecords(effortSources)) + '\n', 'utf8');
 
   await fetchRouteStreams(tokens.access_token, activities);
   await fetchActivityPhotos(
