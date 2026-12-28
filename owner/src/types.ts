@@ -257,6 +257,16 @@ export interface StravaBestEffort {
   elapsed_time: number;
 }
 
+/** Best effort times (seconds, by distance id such as "5k") from one run, written by the sync to run-efforts.json. */
+export interface RunEffort {
+  id: number;
+  date: string;
+  name: string;
+  efforts: Record<string, number>;
+  /** True when worked out from whole-run pace instead of a Strava best effort. */
+  estimated?: boolean;
+}
+
 /** Activity + its Strava best_efforts (from GET /activities/{id}). */
 export interface ActivityEffortSource {
   id: number;

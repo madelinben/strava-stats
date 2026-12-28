@@ -3309,3 +3309,104 @@ body {
   height: 100%;
   object-fit: cover;
 }
+
+/* Route video player */
+.yr-play {
+  margin-left: 8px;
+}
+.route-player {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--bg, #0b0f14);
+  color: var(--text);
+}
+.route-player-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.route-player-bar h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.route-player-bar p {
+  margin: 2px 0 0;
+  font-size: 13px;
+}
+.route-player-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-size: 24px;
+  cursor: pointer;
+}
+.route-player-stage {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+}
+.route-player-stage canvas {
+  width: auto;
+  max-width: 100%;
+  height: min(100%, calc(100vw * 16 / 9));
+  max-height: 68vh;
+  aspect-ratio: 9 / 16;
+  border-radius: 14px;
+  background: #000;
+}
+.route-player-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.route-player-controls input[type='range'] {
+  flex: 1;
+  min-width: 120px;
+  min-height: 40px;
+  accent-color: var(--accent);
+}
+.route-player-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--muted, #9ca3af);
+}
+.route-player-secondary,
+.route-player-seg button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.route-player-seg {
+  display: flex;
+  gap: 6px;
+}
+.route-player-seg button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text-dark, #000);
+}
+.route-player button:disabled {
+  opacity: 0.5;
+}
+.route-player-empty,
+.route-player-note {
+  margin: 4px 0;
+}
