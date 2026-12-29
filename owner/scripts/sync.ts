@@ -5,7 +5,7 @@
  * Usage: npm run sync
  */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from 'dotenv';
@@ -13,6 +13,7 @@ import { MAX_PHOTO_REQUESTS, SYNC_PHOTOS, TRIM_METRES, TRIM_ROUTES } from '../sr
 import { groupOf } from '../src/lib/groups';
 import { eventActivityIds } from '../src/lib/event-activities';
 import { trimRange } from '../src/lib/geo';
+import { dailyLimitReached, msUntilLimitReset, needsEfforts } from '../src/lib/sync-limits';
 import { encodePolyline } from '../src/lib/polyline';
 import { buildDashboard, buildYearBundle, runEffortRecords } from '../src/lib/stats';
 import { buildTrainingPlan, pickMilestone } from '../src/lib/trainingPlan';
@@ -31,6 +32,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_PATH = join(ROOT, 'public', 'data', 'dashboard.json');
 const VERSION_PATH = join(ROOT, 'public', 'data', 'version.json');
 const PBS_PATH = join(ROOT, 'public', 'data', 'running-pbs.json');
+const EFFORTS_PATH = join(ROOT, 'public', 'data', 'effort-sources.json');
 const YEARS_DIR = join(ROOT, 'public', 'data', 'years');
 const EVENTS_PATH = join(ROOT, 'public', 'data', 'events.json');
 const STREAMS_DIR = join(ROOT, 'public', 'data', 'streams');
@@ -52,8 +54,8 @@ let refreshToken = process.env.STRAVA_REFRESH_TOKEN;
 
 const MAX_PAGES = 40;
 const PER_PAGE = 100;
-// Strava allows 100 requests per 15 minutes: when limited, wait out the window (Retry-After, up to 15 min) and carry on.
-const MAX_429_RETRIES = 6;
+// Strava limits requests per 15 minutes: when limited, wait for the window to reset and carry on.
+const MAX_429_RETRIES = 3;
 /** Min run distance to bother fetching detail for best efforts (5k). */
 const MIN_EFFORT_DISTANCE_M = 5000;
 /** Stream fetches per sync — Strava allows 100 req/15 min (1000/day), and best
@@ -82,12 +84,20 @@ async function stravaFetch(url: string, accessToken: string, attempt = 0): Promi
     headers: { Authorization: `Bearer ${accessToken}` },
   });
   if (res.status === 429) {
+    const h = (name: string) => res.headers.get(name);
+    if (
+      dailyLimitReached(h('X-RateLimit-Usage'), h('X-RateLimit-Limit')) ||
+      dailyLimitReached(h('X-ReadRateLimit-Usage'), h('X-ReadRateLimit-Limit'))
+    ) {
+      throw new Error("Strava's daily request limit is used up; it resets at midnight UTC");
+    }
     if (attempt >= MAX_429_RETRIES) {
       throw new Error('Strava rate limit (429) — aborting to avoid retry storm');
     }
-    const retryAfter = Number(res.headers.get('Retry-After') ?? 60);
-    const waitMs = Math.min(Math.max(retryAfter, 15), 900) * 1000;
-    console.warn(`429 from Strava — waiting ${waitMs / 1000}s (attempt ${attempt + 1})`);
+    const waitMs = msUntilLimitReset(Date.now());
+    console.warn(
+      `429 from Strava (used ${h('X-ReadRateLimit-Usage') ?? h('X-RateLimit-Usage')} of ${h('X-ReadRateLimit-Limit') ?? h('X-RateLimit-Limit')}) — waiting ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1})`,
+    );
     await sleep(waitMs);
     return stravaFetch(url, accessToken, attempt + 1);
   }
@@ -192,21 +202,33 @@ function isRunActivity(a: StravaActivitySummary): boolean {
   return t === 'Run' || t === 'TrailRun' || t === 'VirtualRun';
 }
 
+/** Best efforts by activity id, as saved by earlier syncs. */
+function loadEffortCache(): Record<string, StravaBestEffort[]> {
+  try {
+    return JSON.parse(readFileSync(EFFORTS_PATH, 'utf8')) as Record<string, StravaBestEffort[]>;
+  } catch {
+    return {};
+  }
+}
+
 /**
  * Detailed activity fetch — only source of Strava best_efforts (exact distance times).
- * Limited to runs long enough to contain a 5k+ effort; paced to respect rate limits.
+ * Limited to runs long enough to contain a 5k+ effort. Each run is fetched once and kept in
+ * effort-sources.json (restored from the live site in CI); only new and recent runs are asked for again.
  */
 async function fetchRunBestEfforts(
   accessToken: string,
   activities: StravaActivitySummary[],
 ): Promise<ActivityEffortSource[]> {
-  const runs = activities.filter(
+  const all = activities.filter(
     (a) => isRunActivity(a) && a.distance >= MIN_EFFORT_DISTANCE_M,
   );
+  const cache = loadEffortCache();
+  const cachedIds = new Set(Object.keys(cache));
+  const runs = all.filter((a) => needsEfforts(a, cachedIds, Date.now()));
   console.log(
-    `Fetching best efforts for ${runs.length} runs (≥ ${MIN_EFFORT_DISTANCE_M} m)…`,
+    `Fetching best efforts for ${runs.length} of ${all.length} runs (≥ ${MIN_EFFORT_DISTANCE_M} m)…`,
   );
-  const sources: ActivityEffortSource[] = [];
 
   for (let i = 0; i < runs.length; i++) {
     const run = runs[i];
@@ -221,25 +243,29 @@ async function fetchRunBestEfforts(
       await sleep(200);
       continue;
     }
-    const detail = (await res.json()) as {
-      id: number;
-      name: string;
-      start_date_local: string;
-      best_efforts?: StravaBestEffort[];
-    };
-    sources.push({
-      id: detail.id,
-      name: detail.name,
-      start_date_local: detail.start_date_local,
-      best_efforts: detail.best_efforts ?? [],
-    });
+    const detail = (await res.json()) as { best_efforts?: StravaBestEffort[] };
+    cache[String(run.id)] = (detail.best_efforts ?? []).map(({ name, distance, moving_time, elapsed_time }) => ({
+      name,
+      distance,
+      moving_time,
+      elapsed_time,
+    }));
     if ((i + 1) % 10 === 0 || i === runs.length - 1) {
       console.log(`  best efforts ${i + 1}/${runs.length}`);
     }
     await sleep(200);
   }
 
-  return sources;
+  // Deleted activities drop out; names and dates always come from the fresh activity list.
+  const kept = all.filter((a) => cache[String(a.id)]);
+  mkdirSync(dirname(EFFORTS_PATH), { recursive: true });
+  writeFileSync(EFFORTS_PATH, JSON.stringify(Object.fromEntries(kept.map((a) => [a.id, cache[String(a.id)]]))) + '\n', 'utf8');
+  return kept.map((a) => ({
+    id: a.id,
+    name: a.name,
+    start_date_local: a.start_date_local,
+    best_efforts: cache[String(a.id)],
+  }));
 }
 
 /**
@@ -253,6 +279,9 @@ async function fetchRouteStreams(
   activities: StravaActivitySummary[],
 ): Promise<void> {
   mkdirSync(STREAMS_DIR, { recursive: true });
+  // An activity deleted or hidden on Strava must not leave its route behind on the site.
+  const known = new Set(activities.map((a) => `${a.id}.json`));
+  for (const f of readdirSync(STREAMS_DIR)) if (f.endsWith('.json') && !known.has(f)) rmSync(join(STREAMS_DIR, f));
   const todo = activities
     .filter((a) => a.map?.summary_polyline && !existsSync(join(STREAMS_DIR, `${a.id}.json`)))
     .sort((a, b) => b.start_date.localeCompare(a.start_date))
@@ -489,12 +518,12 @@ async function main(): Promise<void> {
   mkdirSync(dirname(PBS_PATH), { recursive: true });
   writeFileSync(join(dirname(PBS_PATH), 'run-efforts.json'), JSON.stringify(runEffortRecords(effortSources)) + '\n', 'utf8');
 
-  await fetchRouteStreams(tokens.access_token, activities);
   await fetchActivityPhotos(
     tokens.access_token,
     activities,
     loadTrackedEvents(),
   );
+  await fetchRouteStreams(tokens.access_token, activities);
 
   const now = new Date();
   const currentYear = now.getFullYear();

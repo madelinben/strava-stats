@@ -87,6 +87,12 @@ jobs:
         if: github.event_name == 'push'
         uses: ./.github/actions/reuse-live-data
 
+      # Keeps the sync small: only new activities are asked for, the rest comes back from the live site.
+      - name: Restore earlier synced data
+        if: github.event_name != 'push'
+        working-directory: owner
+        run: node scripts/restore-synced.mjs
+
       - name: Sync dashboard from Strava
         if: github.event_name != 'push'
         env:
