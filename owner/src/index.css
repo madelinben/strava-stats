@@ -3410,3 +3410,56 @@ body {
 .route-player-note {
   margin: 4px 0;
 }
+
+/* Parkrun nearby: list / map toggle, radius slider */
+.pk-nearby-controls {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+}
+.pk-nearby-controls .export-seg button,
+.pk-scope button {
+  min-height: 40px;
+}
+.pk-scope {
+  display: flex;
+  margin: 4px 0 8px;
+}
+.pk-scope button {
+  flex: 1;
+}
+.pk-nearby-controls input[type='range'] {
+  width: 100%;
+  min-height: 40px;
+  accent-color: var(--accent);
+}
+.pk-nearby-count {
+  margin: 4px 0 8px;
+}
+.pk-nearby-map {
+  margin: 8px 0 12px;
+  border-radius: 12px;
+}
+.pk-pin {
+  background: none;
+  border: none;
+}
+.pk-pin span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--accent, #fc5200);
+  color: #fff;
+  font: 700 14px/1 system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.pk-pin.is-nearest span {
+  background: #16a34a;
+}
+.pk-nearby-list {
+  max-height: 420px;
+  overflow-y: auto;
+}

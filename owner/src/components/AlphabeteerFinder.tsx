@@ -1,14 +1,14 @@
 import { useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { MapPoint } from '../types';
+import { ParkrunNearby } from './ParkrunNearby';
 import { useParkrunLocations } from '../hooks/useParkrunData';
 import { useSearchLocation } from '../hooks/useSearchLocation';
 import {
   LETTERS,
-  formatDistance,
+  withDistance,
   letterStatuses,
   matchParkrunVisits,
-  nearestForLetter,
   nearestNewLetter,
   visitsForLetter,
   type LetterStatus,
@@ -51,10 +51,12 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
     [statuses],
   );
 
-  const nearest = useMemo(() => {
+  const [scope, setScope] = useState<'letter' | 'new'>('letter');
+  const candidates = useMemo(() => {
     if (!data) return [];
-    return nearestForLetter(data.locations, letter, origin, 3);
-  }, [data, letter, origin]);
+    const pool = scope === 'letter' ? data.locations.filter((l) => l.letter === letter) : data.locations.filter((l) => statuses[l.letter] === 'todo');
+    return withDistance(pool, origin);
+  }, [data, letter, origin, scope, statuses]);
 
   const completedHere = useMemo(
     () => visitsForLetter(visits, letter),
@@ -161,40 +163,30 @@ export function AlphabeteerFinder({ runPoints }: { runPoints: MapPoint[] }) {
           <p className="alphabeteer-warn">Could not load parkrun locations.</p>
         ) : null}
 
-        {!isPending && !isError && nearest.length === 0 ? (
+        <div className="export-seg pk-scope" role="group" aria-label="Which letters to search">
+          <button type="button" className={scope === 'letter' ? 'is-active' : ''} onClick={() => setScope('letter')}>
+            Letter {letter}
+          </button>
+          <button type="button" className={scope === 'new' ? 'is-active' : ''} onClick={() => setScope('new')}>
+            Every new letter
+          </button>
+        </div>
+
+        {!isPending && !isError && data && data.locations.every((l) => l.letter !== letter) && scope === 'letter' ? (
           <p className="muted">
             No parkrun events currently start with <strong>{letter}</strong>
-            {letter === 'X'
-              ? ' — X is the classic Alphabeteer gap worldwide right now.'
-              : '.'}
+            {letter === 'X' ? ' — X is the classic Alphabeteer gap worldwide right now.' : '.'}
           </p>
         ) : null}
 
-        {nearest.length > 0 ? (
-          <>
-            <p className="muted" style={{ marginBottom: 8 }}>
-              Nearest options from your location
-            </p>
-            <ul className="alphabeteer-list">
-              {nearest.map((loc, i) => (
-                <li key={loc.slug}>
-                  <div className="alphabeteer-rank">{i + 1}</div>
-                  <div className="alphabeteer-meta">
-                    <a href={loc.url} target="_blank" rel="noreferrer">
-                      {loc.name}
-                    </a>
-                    <div className="muted">
-                      {loc.location || loc.country}
-                      {loc.country === 'INT' ? ' · abroad' : ` · ${loc.country}`}
-                    </div>
-                  </div>
-                  <div className="alphabeteer-dist">
-                    {formatDistance(loc.distanceKm)}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </>
+        {data ? (
+          <ParkrunNearby
+            items={candidates}
+            origin={origin}
+            allowLetterSort={scope === 'new'}
+            note={(loc) => `${scope === 'new' ? `${loc.letter} · ` : ''}${loc.location || loc.country}${loc.country === 'INT' ? ' · abroad' : ` · ${loc.country}`}`}
+            emptyHint={scope === 'letter' ? `No ${letter} parkrun in range.` : 'No new letters in range.'}
+          />
         ) : null}
       </div>
     </div>

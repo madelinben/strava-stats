@@ -226,3 +226,48 @@ export function nearestForSpecialEvent(
     .sort((a, b) => a.distanceKm - b.distanceKm)
     .slice(0, limit);
 }
+
+export const KM_PER_MILE = 1.609344;
+export const DEFAULT_RADIUS_MI = 20;
+export const MAX_RADIUS_MI = 300;
+/** Most results shown (and pinned) at once, nearest first. */
+export const NEARBY_LIMIT = 40;
+
+export type NearbyItem = ParkrunLocation & { distanceKm: number; time?: string };
+
+export function withDistance<T extends ParkrunLocation>(locations: T[], origin: LatLng): Array<T & { distanceKm: number }> {
+  return locations.map((loc) => ({ ...loc, distanceKm: distanceKm(origin, loc) }));
+}
+
+export function formatMiles(km: number): string {
+  const mi = km / KM_PER_MILE;
+  return mi < 10 ? `${mi.toFixed(1)} mi` : `${Math.round(mi).toLocaleString('en-GB')} mi`;
+}
+
+export type NearbySort = 'distance' | 'letter';
+
+export interface RankedNearby extends NearbyItem {
+  /** 1 = nearest overall. */
+  rank: number;
+  /** 1 = nearest with the same first letter. */
+  letterRank: number;
+  /** What the map pin shows: the rank, or the letter when sorting by letter. */
+  pin: string;
+}
+
+/**
+ * Everything within `radiusMi`, nearest `limit` kept. Sorted by distance (pins numbered by rank) or by
+ * letter then distance (pins show the letter, so the nearest of each letter stands out).
+ */
+export function rankNearby(items: NearbyItem[], radiusMi: number, sort: NearbySort, limit = NEARBY_LIMIT): RankedNearby[] {
+  const byDistance = items
+    .filter((i) => i.distanceKm <= radiusMi * KM_PER_MILE)
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
+  const seen: Record<string, number> = {};
+  const ranked = byDistance.map((item, i) => {
+    seen[item.letter] = (seen[item.letter] ?? 0) + 1;
+    return { ...item, rank: i + 1, letterRank: seen[item.letter], pin: sort === 'letter' ? item.letter : String(i + 1) };
+  });
+  return sort === 'letter' ? ranked.sort((a, b) => a.letter.localeCompare(b.letter) || a.distanceKm - b.distanceKm) : ranked;
+}
