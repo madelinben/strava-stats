@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import type { ActivityLite, SportRoute } from '../types';
+import { useMemo } from 'react';
+import type { ActivityLite, SportRoute, TrackedEvent } from '../types';
 import { SPORT_BUCKETS, bucketForSport } from '../lib/sports';
 import { ComparisonCard } from './ComparisonCard';
-import { RoutePlayer } from './RoutePlayer';
+import { YearGraphics } from './YearGraphics';
 import {
   MONTHS,
   compareMonths,
@@ -20,6 +20,10 @@ import {
 
 interface Props {
   year: number;
+  /** The year is over: it is called by its name, not "so far". */
+  finished: boolean;
+  events: TrackedEvent[];
+  onYear: (year: number) => void;
   activityLog: ActivityLite[];
   /** The year before's activities, or null when the data has no such year. */
   previousLog: ActivityLite[] | null;
@@ -67,9 +71,8 @@ function MixBar({ sports, total }: { sports: SportShare[]; total: number }) {
 }
 
 /** "Year so far": a Strava/Spotify-wrapped style round-up for the year and each month. */
-export function YearSoFar({ year, activityLog, previousLog, routesByBucket, sport, sportLabel }: Props) {
-  const [downloading, setDownloading] = useState(false);
-  const [playing, setPlaying] = useState(false);
+export function YearSoFar({ year, finished, events, onYear, activityLog, previousLog, routesByBucket, sport, sportLabel }: Props) {
+  const heading = finished ? `Your year · ${year}` : `Year so far · ${year}`;
   const log = useMemo(
     () => activityLog.filter((a) => sport === 'all' || bucketForSport(a.type).id === sport),
     [activityLog, sport],
@@ -79,7 +82,8 @@ export function YearSoFar({ year, activityLog, previousLog, routesByBucket, spor
     [previousLog, sport],
   );
   const total = useMemo(() => summariseYear(log), [log]);
-  const months = useMemo(() => monthsSoFar(log, year).map((m) => summariseMonth(log, m)), [log, year]);
+  const monthNumbers = useMemo(() => monthsSoFar(log, year), [log, year]);
+  const months = useMemo(() => monthNumbers.map((m) => summariseMonth(log, m)), [log, monthNumbers]);
   const routes = useMemo(
     () =>
       Object.entries(routesByBucket)
@@ -100,8 +104,13 @@ export function YearSoFar({ year, activityLog, previousLog, routesByBucket, spor
   if (!log.length) {
     return (
       <section id="year-so-far">
-        <h2>Year so far · {year}</h2>
-        <p className="muted">No {sport === 'all' ? '' : `${sportLabel.toLowerCase()} `}activities logged in {year} yet.</p>
+        <h2>{heading}</h2>
+        <p className="muted">No {sport === 'all' ? '' : `${sportLabel.toLowerCase()} `}activities logged in {year}{finished ? '' : ' yet'}.</p>
+        {previousLog?.length ? (
+          <button type="button" className="export-trigger" onClick={() => onYear(year - 1)}>
+            See your {year - 1}
+          </button>
+        ) : null}
       </section>
     );
   }
@@ -114,41 +123,36 @@ export function YearSoFar({ year, activityLog, previousLog, routesByBucket, spor
   const best = total.busiestMonth?.month;
 
   const download = async () => {
-    setDownloading(true);
-    try {
-      const url = URL.createObjectURL(new Blob([poster], { type: 'image/svg+xml' }));
-      const img = new Image();
-      await new Promise<void>((res, rej) => {
-        img.onload = () => res();
-        img.onerror = () => rej(new Error('poster failed to render'));
-        img.src = url;
-      });
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
-      canvas.getContext('2d')!.drawImage(img, 0, 0, 1080, 1350);
-      URL.revokeObjectURL(url);
-      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-      if (!blob) return;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `shape-of-my-${year}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    } finally {
-      setDownloading(false);
-    }
+    const url = URL.createObjectURL(new Blob([poster], { type: 'image/svg+xml' }));
+    const img = new Image();
+    await new Promise<void>((res, rej) => {
+      img.onload = () => res();
+      img.onerror = () => rej(new Error('poster failed to render'));
+      img.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    canvas.getContext('2d')!.drawImage(img, 0, 0, 1080, 1350);
+    URL.revokeObjectURL(url);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+    if (!blob) return;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `shape-of-my-${year}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
   return (
     <section id="year-so-far">
       <h2>
-        Year so far · {year}
+        {heading}
         {sport === 'all' ? '' : ` · ${sportLabel}`}
       </h2>
 
       <div className="yr-card yr-hero">
-        <p className="yr-kicker">{year} so far</p>
+        <p className="yr-kicker">{finished ? year : `${year} so far`}</p>
         <div className="yr-big">{n0(total.km)}</div>
         <p className="yr-unit">kilometres</p>
         <div className="yr-stats">
@@ -159,18 +163,19 @@ export function YearSoFar({ year, activityLog, previousLog, routesByBucket, spor
         </div>
       </div>
 
-      <div className="yr-card yr-poster-card">
-        <div className="yr-poster" dangerouslySetInnerHTML={{ __html: poster }} />
-        <button type="button" className="export-trigger" disabled={downloading || !layout.glyphs.length} onClick={() => void download()}>
-          {downloading ? 'Making image…' : 'Download poster'}
-        </button>
-        <button type="button" className="export-trigger yr-play" disabled={!layout.glyphs.length} onClick={() => setPlaying(true)}>
-          ▶ Play route video
-        </button>
-      </div>
-      {playing ? (
-        <RoutePlayer year={year} label={sportLabel} routes={routes} log={log} previousLog={lastLog} onClose={() => setPlaying(false)} />
-      ) : null}
+      <YearGraphics
+        year={year}
+        log={log}
+        fullLog={activityLog}
+        previousLog={lastLog}
+        events={events}
+        routes={routes}
+        months={monthNumbers}
+        label={sport === 'all' ? 'All sports' : sportLabel}
+        routesPoster={<div className="yr-poster" dangerouslySetInnerHTML={{ __html: poster }} />}
+        onDownloadRoutes={download}
+        hasRoutes={layout.glyphs.length > 0}
+      />
 
       <h3 className="yr-sub">Month by month</h3>
       <div className="yr-months" aria-label="Monthly round-ups">

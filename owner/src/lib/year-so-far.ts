@@ -198,9 +198,11 @@ export function layoutPoster(routes: Array<SportRoute & { bucketId: string }>, m
   const gridW = POSTER.w - 2 * POSTER.margin;
   const gridH = POSTER.gridBottom - POSTER.gridTop;
   const n = Math.max(list.length, 1);
-  const cell = Math.min(150, Math.sqrt((gridW * gridH) / n));
-  const cols = Math.max(1, Math.floor(gridW / cell));
+  // The fewest columns (so the largest cells) whose rows all fit above the title.
+  let cols = Math.ceil(gridW / 150);
+  while (Math.ceil(n / cols) * (gridW / cols) > gridH) cols += 1;
   const cellW = gridW / cols;
+  const cell = cellW;
   const glyphs: Glyph[] = [];
   list.forEach((r, i) => {
     const col = i % cols;
