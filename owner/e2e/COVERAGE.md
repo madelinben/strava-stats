@@ -11,7 +11,7 @@ Run against the production build with the seeded sample data, at desktop and 375
 | Stats holds the heatmap, Maps does not; All sports cards select a sport | `app-shell.spec.ts` (stats and maps) |
 | Activity type sets the accent colour and is remembered; All time switch | `app-shell.spec.ts` (activity type and year) |
 | Light/dark theme applies and persists | `app-shell.spec.ts` (site preferences) |
-| Gallery, Target (this week vs plan, upcoming events) | `app-shell.spec.ts` |
+| Gallery, Events (upcoming above completed), Target (this week vs plan, upcoming events) | `app-shell.spec.ts` |
 | Parkrun tab only for Run; deep link selects Run; sections; Events is completed events and photos | `activity-tabs.spec.ts` |
 | Parkrun special events: Christmas Day and New Year's Day cells, done/not done, mobile fit | `parkrun-special-events.spec.ts` |
 | Parkrun nearby: 20 mile default radius and slider, list/map toggle with numbered pins, every-new-letter scope and letter pins | `parkrun-special-events.spec.ts` |

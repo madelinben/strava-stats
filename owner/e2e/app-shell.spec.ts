@@ -116,6 +116,16 @@ test.describe('events, gallery and target', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Photos' })).toBeVisible();
   });
 
+  test('Events shows the upcoming events above the completed ones', async ({ page }) => {
+    await chooseSport(page, 'all');
+    await page.goto('#/events');
+    const upcoming = page.getByRole('heading', { level: 2, name: /Upcoming events/ });
+    const completed = page.getByRole('heading', { level: 2, name: /Completed events/ });
+    await expect(upcoming).toBeVisible();
+    await expect(completed).toBeVisible();
+    expect((await upcoming.boundingBox())!.y).toBeLessThan((await completed.boundingBox())!.y);
+  });
+
   test('Target shows this week against the plan and the upcoming events', async ({ page }) => {
     await chooseSport(page, 'all');
     await page.goto('#/target');
