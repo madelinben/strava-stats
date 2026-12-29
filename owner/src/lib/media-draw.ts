@@ -1,6 +1,7 @@
 import { drawCover } from './export/photoArt';
 import { FONT, MONTH_ABBR, MONTH_CAPS, PALETTES, clamp01, drawFlag, ease, formatHm, out, roundRect, text, withAlpha, type Colours, type Palette } from './draw-kit';
-import { ZOOM_IN, ZOOM_OUT, beatAt, monthGrid, type MediaDay, type MediaTimeline, type MediaTotals } from './media-year';
+import { SPORT_BUCKETS } from './sports';
+import { MONTH_TAIL, ZOOM_IN, ZOOM_OUT, beatAt, monthGrid, type DayCell, type MediaDay, type MediaTimeline, type MediaTotals } from './media-year';
 
 export const MEDIA_POSTER = { w: 1080, h: 1350 };
 export const MEDIA_VIDEO = { w: 1080, h: 1920 };
@@ -12,11 +13,25 @@ export interface MediaScene {
   /** "ALL SPORTS", "RUNNING"… */
   label: string;
   days: MediaDay[];
-  /** Dates (yyyy-mm-dd) with any activity. */
-  active: Set<string>;
+  /** The main activity of every active date (yyyy-mm-dd). */
+  cells: Map<string, DayCell>;
   images: Images;
   palette: Palette;
 }
+
+/** Cell colours by activity type, deep enough for a white route on both styles. */
+const CELL_TONES: Record<string, string> = {
+  run: '#b8493f',
+  ride: '#2f6ea5',
+  hike: '#43794f',
+  walk: '#7d7a35',
+  padel: '#7b559f',
+  soccer: '#2c8078',
+  rowing: '#3a6f8f',
+  triathlon: '#a8662b',
+  other: '#6b7280',
+};
+const toneOf = (bucketId: string) => CELL_TONES[bucketId] ?? CELL_TONES.other;
 
 interface Box {
   x: number;
@@ -46,8 +61,68 @@ function fitText(ctx: CanvasRenderingContext2D, s: string, x: number, y: number,
 
 const imageOf = (scene: MediaScene, day: MediaDay, n = 0) => scene.images.get(day.photos[n] ?? '');
 
-/** A photo cropped to a rounded box, or a solid card with a flag when the day has no usable photo. */
-function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | undefined, b: Box, r: number, c: Colours, zoom = 1) {
+/** A route in white, centred in a box; `frac` draws only its first part. */
+function drawCellRoute(ctx: CanvasRenderingContext2D, pts: Array<[number, number]>, b: Box, frac = 1) {
+  const half = Math.min(b.w, b.h) / 2;
+  const cx = b.x + b.w / 2;
+  const cy = b.y + b.h / 2;
+  const upto = clamp01(frac) * (pts.length - 1);
+  if (upto <= 0) return;
+  const at = (i: number): [number, number] => [cx + pts[i][0] * half, cy + pts[i][1] * half];
+  ctx.beginPath();
+  ctx.moveTo(...at(0));
+  for (let i = 1; i <= Math.floor(upto); i++) ctx.lineTo(...at(i));
+  const n = Math.floor(upto);
+  if (n < pts.length - 1) {
+    const [a, z] = [at(n), at(n + 1)];
+    ctx.lineTo(a[0] + (z[0] - a[0]) * (upto - n), a[1] + (z[1] - a[1]) * (upto - n));
+  }
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(1.6, half * 0.085);
+  ctx.stroke();
+}
+
+/** A name broken into at most `max` lines that fit `width`; the last one ends in "…" when words are left over. */
+function wrapText(ctx: CanvasRenderingContext2D, s: string, size: number, width: number, max: number): string[] {
+  ctx.font = `800 ${size}px ${FONT}`;
+  const fits = (t: string) => ctx.measureText(t).width <= width;
+  const cut = (t: string) => {
+    if (fits(t)) return t;
+    let k = t.length;
+    while (k > 1 && !fits(`${t.slice(0, k)}…`)) k -= 1;
+    return `${t.slice(0, k)}…`;
+  };
+  const lines: string[] = [];
+  for (const word of s.split(/\s+/).filter(Boolean)) {
+    const last = lines.at(-1);
+    if (last !== undefined && fits(`${last} ${word}`)) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  if (lines.length > max) lines.splice(max - 1, lines.length, lines.slice(max - 1).join(' '));
+  return lines.map(cut);
+}
+
+/** The activity types used on a page, with their cell colours. Nothing when there is only one. */
+function drawToneKey(ctx: CanvasRenderingContext2D, used: string[], y: number, size: number, c: Colours) {
+  const ids = [...new Set(used)];
+  if (ids.length < 2) return;
+  const labels = ids.map((id) => SPORT_BUCKETS.find((b) => b.id === id)?.label ?? 'Other');
+  ctx.font = `700 ${size}px ${FONT}`;
+  const widths = labels.map((l) => size * 1.4 + ctx.measureText(l).width + size * 1.3);
+  let x = MEDIA_POSTER.w / 2 - (widths.reduce((a, b) => a + b, 0) - size * 1.3) / 2;
+  ids.forEach((id, i) => {
+    roundRect(ctx, x, y - size * 0.82, size, size, size * 0.28);
+    ctx.fillStyle = toneOf(id);
+    ctx.fill();
+    text(ctx, labels[i], x + size * 1.4, y, size, c.muted, 'left', 700);
+    x += widths[i];
+  });
+}
+
+/** A photo cropped to a rounded box, or a solid card with the day's route (else a flag) when it has no usable photo. */
+function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | undefined, b: Box, r: number, c: Colours, zoom = 1, cell?: DayCell) {
   ctx.save();
   roundRect(ctx, b.x, b.y, b.w, b.h, Math.min(r, b.w / 2, b.h / 2));
   ctx.clip();
@@ -57,7 +132,9 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement | undefi
     ctx.fillStyle = c.accent;
     ctx.fillRect(b.x, b.y, b.w, b.h);
     const f = Math.min(b.w, b.h) * 0.42;
-    drawFlag(ctx, b.x + b.w / 2 - f * 0.4, b.y + b.h / 2 - f / 2, f, c.cardInk);
+    const pad = Math.min(b.w, b.h) * 0.2;
+    if (cell?.pts) drawCellRoute(ctx, cell.pts, inset(b, pad));
+    else drawFlag(ctx, b.x + b.w / 2 - f * 0.4, b.y + b.h / 2 - f / 2, f, c.cardInk);
   }
   ctx.restore();
 }
@@ -84,17 +161,17 @@ function cellBox(year: number, month: number, day: number, x: number, y: number,
 const inset = (b: Box, by: number): Box => ({ x: b.x + by, y: b.y + by, w: b.w - 2 * by, h: b.h - 2 * by });
 
 /** A big month page: photos in their cells, a tint on every active day, faint numbers elsewhere. `upto` hides later days. */
-function drawMonthPage(ctx: CanvasRenderingContext2D, scene: MediaScene, month: number, x: number, y: number, cell: number, rowH: number, upto = 31, skip?: number) {
+function drawMonthPage(ctx: CanvasRenderingContext2D, scene: MediaScene, month: number, x: number, y: number, cell: number, rowH: number, upto = 99, skip?: number) {
   const c = PALETTES[scene.palette];
   const { days } = monthGrid(scene.year, month);
   ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach((d, i) => text(ctx, d, x + (i + 0.5) * cell, y - 20, 30, c.muted, 'center', 800));
   for (let d = 1; d <= days; d++) {
     const b = inset(cellBox(scene.year, month, d, x, y, cell, rowH), 5);
-    const age = clamp01((upto - d + 1) * 1);
+    const age = clamp01(upto - d + 1);
     const media = scene.days.find((m) => m.month === month && m.day === d);
-    const lit = age > 0 && scene.active.has(iso(scene.year, month, d));
+    const act = age > 0 ? scene.cells.get(iso(scene.year, month, d)) : undefined;
     if (media && age >= 1 && d !== skip) {
-      drawPhoto(ctx, imageOf(scene, media), b, 16, c);
+      drawPhoto(ctx, imageOf(scene, media), b, 16, c, 1, scene.cells.get(media.date));
       if (media.isEvent) ring(ctx, inset(b, 3), 13, 6, c.accent);
       const s = 38;
       ctx.fillStyle = media.isEvent ? c.accent : 'rgba(0,0,0,0.6)';
@@ -104,9 +181,29 @@ function drawMonthPage(ctx: CanvasRenderingContext2D, scene: MediaScene, month: 
       continue;
     }
     roundRect(ctx, b.x, b.y, b.w, b.h, 16);
-    ctx.fillStyle = lit ? withAlpha(c.accent, 0.2 * age) : withAlpha(c.ink, 0.045);
+    ctx.fillStyle = withAlpha(c.ink, 0.045);
     ctx.fill();
-    text(ctx, String(d), b.x + b.w / 2, b.y + b.h / 2 + 13, 38, lit ? c.ink : withAlpha(c.ink, 0.35), 'center', lit ? 900 : 600);
+    if (!act) {
+      text(ctx, String(d), b.x + b.w / 2, b.y + b.h / 2 + 13, 38, withAlpha(c.ink, 0.35), 'center', 600);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha *= age;
+    ctx.fillStyle = toneOf(act.bucketId);
+    ctx.fill();
+    text(ctx, String(d), b.x + 13, b.y + 31, 25, '#ffffff', 'left', 900);
+    if (act.more) text(ctx, `+${act.more}`, b.x + b.w - 11, b.y + 30, 20, 'rgba(255,255,255,0.85)', 'right', 800);
+    const foot = act.km ? `${act.km.toFixed(1)} km` : '';
+    if (foot) text(ctx, foot, b.x + b.w / 2, b.y + b.h - 11, 21, 'rgba(255,255,255,0.92)', 'center', 800);
+    if (act.pts) {
+      // The route draws itself over the next few days of the sweep.
+      drawCellRoute(ctx, act.pts, { x: b.x + 14, y: b.y + 38, w: b.w - 28, h: b.h - 38 - 36 }, (upto - d + 1) / 4);
+    } else {
+      const lines = wrapText(ctx, act.name, 20, b.w - 16, 3);
+      const top = b.y + (b.h + (foot ? 8 : 24)) / 2 - (lines.length - 1) * 11 + 6;
+      lines.forEach((l, i) => text(ctx, l, b.x + b.w / 2, top + i * 22, 20, '#ffffff', 'center', 800));
+    }
+    ctx.restore();
   }
 }
 
@@ -137,10 +234,11 @@ export function drawYearPoster(ctx: CanvasRenderingContext2D, scene: MediaScene,
     const { days } = monthGrid(scene.year, m);
     for (let d = 1; d <= days; d++) {
       const b = inset(cellBox(scene.year, m, d, x, y, cell, 37), 2.5);
-      const lit = scene.active.has(iso(scene.year, m, d));
+      const day = scene.cells.get(iso(scene.year, m, d));
       roundRect(ctx, b.x, b.y, b.w, b.h, 8);
-      ctx.fillStyle = lit ? withAlpha(c.accent, 0.42) : withAlpha(c.ink, 0.06);
+      ctx.fillStyle = day ? toneOf(day.bucketId) : withAlpha(c.ink, 0.06);
       ctx.fill();
+      if (day?.pts) drawCellRoute(ctx, day.pts, inset(b, 5));
     }
   }
   // Pins on top, ordinary photo days first so big events are never covered.
@@ -159,8 +257,9 @@ export function drawYearPoster(ctx: CanvasRenderingContext2D, scene: MediaScene,
     ctx.shadowBlur = 12;
     ring(ctx, box, 14 * pop, day.isEvent ? 6 : 4, day.isEvent ? c.accent : '#ffffff');
     ctx.restore();
-    drawPhoto(ctx, imageOf(scene, day), box, 14 * pop, c);
+    drawPhoto(ctx, imageOf(scene, day), box, 14 * pop, c, 1, scene.cells.get(day.date));
   });
+  drawToneKey(ctx, [...scene.cells.values()].map((d) => d.bucketId), 1280, 20, c);
   const parts = [`${Math.round(totals.km).toLocaleString('en-GB')} KM`, `${totals.activities} ACTIVITIES`, `${formatHm(totals.sec).toUpperCase()}`, `${totals.photos} PHOTOS`];
   text(ctx, parts.join('   ·   '), MEDIA_POSTER.w / 2, 1316, 28, c.ink, 'center', 800, 2);
 }
@@ -171,9 +270,11 @@ export function drawMonthPoster(ctx: CanvasRenderingContext2D, scene: MediaScene
   const { rows } = monthGrid(scene.year, month);
   const named = scene.days.filter((d) => d.month === month).sort((a, b) => Number(b.isEvent) - Number(a.isEvent)).slice(0, 3);
   const cell = 960 / 7;
-  const bottom = 1290 - named.length * 58;
+  const used = [...scene.cells].filter(([date]) => Number(date.slice(5, 7)) - 1 === month).map(([, d]) => d.bucketId);
+  const bottom = 1290 - named.length * 58 - (new Set(used).size > 1 ? 40 : 0);
   const rowH = Math.min(cell * 1.25, (bottom - 235) / rows);
   drawMonthPage(ctx, scene, month, 60, 225, cell, rowH);
+  drawToneKey(ctx, used, 225 + rows * rowH + 42, 24, c);
   named.sort((a, b) => a.day - b.day).forEach((d, i) => {
     const y = 1310 - (named.length - 1 - i) * 58;
     text(ctx, String(d.day), 60, y, 40, d.isEvent ? c.accent : c.muted, 'left', 900);
@@ -213,7 +314,7 @@ export function drawEventWall(ctx: CanvasRenderingContext2D, scene: MediaScene) 
     for (let k = 0; k < n; k++) {
       const d = queue[i++];
       const b = { x: 60 + k * (w + gap), y: top + r * (rowH + gap), w, h: rowH };
-      drawPhoto(ctx, imageOf(scene, d), b, 24, c);
+      drawPhoto(ctx, imageOf(scene, d), b, 24, c, 1, scene.cells.get(d.date));
       drawCaption(ctx, d, b, 24, Math.min(44, w / 13), 1);
     }
   });
@@ -270,6 +371,13 @@ function footer(ctx: CanvasRenderingContext2D, c: Colours, t: MediaTotals) {
   });
 }
 
+/** The day a sweep has reached. On the last one of a month it runs on past the end, so the last routes finish drawing. */
+function sweepDay(b: { from: number; to: number; dur: number }, elapsed: number, last: number): number {
+  const moving = b.to === last ? b.dur - MONTH_TAIL : b.dur;
+  if (elapsed < moving) return lerp(b.from, b.to, elapsed / moving);
+  return b.to + ((elapsed - moving) / MONTH_TAIL) * 8;
+}
+
 /** One frame of the photo calendar video at `t` seconds, in a 1080 x 1920 space. */
 export function drawMediaFrame(ctx: CanvasRenderingContext2D, v: MediaVideo, t: number) {
   const c = PALETTES[v.palette];
@@ -307,7 +415,7 @@ export function drawMediaFrame(ctx: CanvasRenderingContext2D, v: MediaVideo, t: 
   }
 
   const month = beat.month;
-  const dayNow = beat.kind === 'photo' ? beat.day.day : lerp(beat.from, beat.to, clamp01(beat.to === beat.from ? 1 : elapsed / Math.max(beat.dur - (beat.to > 27 ? 0.45 : 0), 0.01)));
+  const dayNow = beat.kind === 'photo' ? beat.day.day : sweepDay(beat, elapsed, monthGrid(v.year, month).days);
   const enter = beat.kind === 'sweep' && beat.from === 0 ? out(elapsed / 0.3) : 1;
   ctx.save();
   ctx.globalAlpha = enter;
@@ -318,6 +426,7 @@ export function drawMediaFrame(ctx: CanvasRenderingContext2D, v: MediaVideo, t: 
   ctx.restore();
 
   if (beat.kind === 'photo') {
+    const cellNow = v.cells.get(beat.day.date);
     const hold = beat.dur - ZOOM_IN - ZOOM_OUT;
     const grow = elapsed < ZOOM_IN ? ease(elapsed / ZOOM_IN) : elapsed > ZOOM_IN + hold ? 1 - ease((elapsed - ZOOM_IN - hold) / ZOOM_OUT) : 1;
     const cell = inset(cellBox(v.year, month, beat.day.day, GRID.x, GRID.y, GRID.cell), 5);
@@ -339,14 +448,14 @@ export function drawMediaFrame(ctx: CanvasRenderingContext2D, v: MediaVideo, t: 
     ctx.fill();
     ctx.restore();
     if (leaving) {
-      drawPhoto(ctx, imageOf(v, beat.day, beat.shots - 1), b, r, c);
+      drawPhoto(ctx, imageOf(v, beat.day, beat.shots - 1), b, r, c, 1, cellNow);
       ctx.globalAlpha = 1 - grow;
-      drawPhoto(ctx, imageOf(v, beat.day), b, r, c);
+      drawPhoto(ctx, imageOf(v, beat.day), b, r, c, 1, cellNow);
       ctx.globalAlpha = 1;
     } else {
-      if (n > 0) drawPhoto(ctx, imageOf(v, beat.day, n - 1), b, r, c, zoom(n - 1));
+      if (n > 0) drawPhoto(ctx, imageOf(v, beat.day, n - 1), b, r, c, zoom(n - 1), cellNow);
       ctx.globalAlpha = n > 0 ? clamp01(((q - n) * each) / 0.25) : 1;
-      drawPhoto(ctx, imageOf(v, beat.day, n), b, r, c, zoom(n));
+      drawPhoto(ctx, imageOf(v, beat.day, n), b, r, c, zoom(n), cellNow);
       ctx.globalAlpha = 1;
     }
     drawCaption(ctx, beat.day, b, r, 60, clamp01(grow * 3 - 2));
@@ -368,6 +477,6 @@ export function drawMediaFrame(ctx: CanvasRenderingContext2D, v: MediaVideo, t: 
       }
     }
   }
-  footer(ctx, c, v.totals(iso(v.year, month, Math.max(1, Math.floor(dayNow)))));
+  footer(ctx, c, v.totals(iso(v.year, month, Math.min(Math.max(1, Math.floor(dayNow)), monthGrid(v.year, month).days))));
   ctx.restore();
 }

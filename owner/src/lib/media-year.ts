@@ -1,5 +1,8 @@
-import type { ActivityLite, PhotosFile, TrackedEvent } from '../types';
+import type { ActivityLite, PhotosFile, SportRoute, TrackedEvent } from '../types';
 import { eventActivityIds } from './event-activities';
+import { decodePolyline } from './polyline';
+import { normalisePoints } from './route-video';
+import { bucketForSport } from './sports';
 import { summariseYear } from './year-so-far';
 
 /** One calendar day with something to show: a big event, or an activity with photos. */
@@ -15,6 +18,34 @@ export interface MediaDay {
   isEvent: boolean;
   /** Every photo of the day, the highlight first. */
   photos: string[];
+}
+
+/** What a day without a photo shows: its main activity, as a route when it has one. */
+export interface DayCell {
+  name: string;
+  km: number;
+  bucketId: string;
+  /** Route in a -1..1 box, or null (padel, football, treadmill…). */
+  pts: Array<[number, number]> | null;
+  /** Other activities logged that day. */
+  more: number;
+}
+
+/** The main activity of every active day: one with a route first, then the longest. */
+export function dayCells(log: ActivityLite[], routes: SportRoute[]): Map<string, DayCell> {
+  const lines = new Map(routes.map((r) => [r.id, r.polyline]));
+  const byDate = new Map<string, ActivityLite[]>();
+  for (const a of log) byDate.set(a.date, [...(byDate.get(a.date) ?? []), a]);
+  const cells = new Map<string, DayCell>();
+  for (const [date, acts] of byDate) {
+    const main = [...acts].sort(
+      (a, b) => Number(lines.has(b.id)) - Number(lines.has(a.id)) || b.distanceKm - a.distanceKm || b.movingTimeSec - a.movingTimeSec,
+    )[0];
+    const line = lines.get(main.id);
+    const pts = line ? normalisePoints(decodePolyline(line), 90) : [];
+    cells.set(date, { name: main.name, km: main.distanceKm, bucketId: bucketForSport(main.type).id, pts: pts.length > 1 ? pts : null, more: acts.length - 1 });
+  }
+  return cells;
 }
 
 export interface MonthGrid {
@@ -106,6 +137,8 @@ const INTRO = 2.2;
 const OUTRO = 5;
 /** Longest the photo pauses may add up to before they are shortened together. */
 const MAX_HOLDS = 60;
+/** Pause on a finished month page, while its last routes are drawn. */
+export const MONTH_TAIL = 0.7;
 export const ZOOM_IN = 0.45;
 export const ZOOM_OUT = 0.35;
 
@@ -139,14 +172,14 @@ export function buildMediaTimeline(year: number, months: number[], days: MediaDa
     const last = monthGrid(year, month).days;
     const mine = days.filter((d) => d.month === month);
     // Each page takes about the same time to fill, however many stops it has.
-    const perDay = (mine.length ? 1.5 : 1.0) / last;
+    const perDay = (mine.length ? 2 : 1.6) / last;
     let from = 0;
     for (const day of mine) {
       push({ kind: 'sweep', at: t, dur: Math.max((day.day - from) * perDay, 0.05), month, from, to: day.day });
       push({ kind: 'photo', at: t, dur: (holdOf(day) + ZOOM_IN + ZOOM_OUT) * squeeze, month, day, shots: shotsOf(day) });
       from = day.day;
     }
-    push({ kind: 'sweep', at: t, dur: Math.max((last - from) * perDay, 0) + 0.45, month, from, to: last });
+    push({ kind: 'sweep', at: t, dur: Math.max((last - from) * perDay, 0) + MONTH_TAIL, month, from, to: last });
   }
   push({ kind: 'outro', at: t, dur: OUTRO });
   return { beats, total: t };

@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react';
 import type { Palette } from '../lib/draw-kit';
 import { renderPhotoArt } from '../lib/export/photoArt';
 import { drawMediaFrame, type Images } from '../lib/media-draw';
-import { buildMediaTimeline, totalsTo, type MediaDay, type MediaTotals } from '../lib/media-year';
+import { buildMediaTimeline, totalsTo, type DayCell, type MediaDay, type MediaTotals } from '../lib/media-year';
 import { PHOTO_ART_DEFAULTS, pickEvenly } from '../lib/photo-art';
 import type { ActivityLite } from '../types';
 import { VideoPlayer } from './VideoPlayer';
@@ -11,6 +11,7 @@ interface Props {
   year: number;
   label: string;
   log: ActivityLite[];
+  cells: Map<string, DayCell>;
   days: MediaDay[];
   /** Months to turn through, 0-11. */
   months: number[];
@@ -19,9 +20,8 @@ interface Props {
 }
 
 /** The year as a calendar: days light up, and each big event or photo day grows out of its cell to fill the screen. */
-export function MediaPlayer({ year, label, log, days, months, images, onClose }: Props) {
+export function MediaPlayer({ year, label, log, cells, days, months, images, onClose }: Props) {
   const timeline = useMemo(() => buildMediaTimeline(year, months, days), [year, months, days]);
-  const active = useMemo(() => new Set(log.map((a) => a.date)), [log]);
   const title = useMemo(() => {
     const covers = days.map((d) => images.get(d.photos[0] ?? '')).filter((i): i is HTMLImageElement => !!i);
     if (!covers.length) return null;
@@ -40,8 +40,8 @@ export function MediaPlayer({ year, label, log, days, months, images, onClose }:
 
   const paint = useCallback(
     (ctx: CanvasRenderingContext2D, t: number, palette: Palette) =>
-      drawMediaFrame(ctx, { year, label: label.toUpperCase(), days, active, images, palette, timeline, totals, title }, t),
-    [year, label, days, active, images, timeline, totals, title],
+      drawMediaFrame(ctx, { year, label: label.toUpperCase(), days, cells, images, palette, timeline, totals, title }, t),
+    [year, label, days, cells, images, timeline, totals, title],
   );
   const eventCount = days.filter((d) => d.isEvent).length;
 
@@ -51,7 +51,7 @@ export function MediaPlayer({ year, label, log, days, months, images, onClose }:
       title={`Photo video · ${year}`}
       subtitle={`${eventCount} event${eventCount === 1 ? '' : 's'} · ${days.length} days with pictures`}
       total={timeline.total}
-      empty={days.length ? null : 'No photos or completed events for this selection yet.'}
+      empty={log.length ? null : 'No activities for this selection yet.'}
       filename={`year-in-photos-${year}`}
       paint={paint}
       onClose={onClose}
