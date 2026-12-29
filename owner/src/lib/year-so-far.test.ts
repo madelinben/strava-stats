@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { encodePolyline } from './polyline.ts';
-import { compareMonths, compareYears, cumulativeKm, deltaLabel, glyphPath, layoutPoster, longestStreak, monthsSoFar, summariseMonth, summariseYear, upTo } from './year-so-far.ts';
+import { POSTER, compareMonths, compareYears, cumulativeKm, deltaLabel, glyphPath, layoutPoster, longestStreak, monthsSoFar, summariseMonth, summariseYear, upTo } from './year-so-far.ts';
 import type { ActivityLite } from '../types.ts';
 
 const act = (id: number, date: string, type: string, km: number, extra: Partial<ActivityLite> = {}): ActivityLite => ({
@@ -113,4 +113,14 @@ test('change is shown as a percentage, new, or no change', () => {
   assert.deepEqual(deltaLabel(100, 100), { text: 'no change', dir: 'flat' });
   assert.equal(upTo(D2026, 5, 10).length, 2);
   assert.deepEqual(cumulativeKm([act(1, '2026-01-02', 'Run', 3), act(2, '2026-01-03', 'Run', 2)], (a) => Number(a.date.slice(8, 10)), 4), [0, 3, 5, 5]);
+});
+
+test('the routes poster keeps every row above the title, however many routes the year has', () => {
+  const polyline = encodePolyline([[53.1, -2.9], [53.2, -2.8], [53.15, -2.7]]);
+  for (const n of [1, 7, 60, 126, 155, 300, 420]) {
+    const routes = Array.from({ length: n }, (_, i) => ({ id: i + 1, date: '2027-01-01', polyline, bucketId: 'run' }));
+    const l = layoutPoster(routes);
+    assert.equal(l.glyphs.length, n);
+    assert.ok(POSTER.gridTop + l.rows * l.cell <= POSTER.gridBottom + 0.01, `${n} routes`);
+  }
 });

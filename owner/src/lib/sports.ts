@@ -100,8 +100,13 @@ export interface OrderedTab {
 /** Tabs for whichever sports have logged activity, busiest first — plus a tab
  * (with 0 count, sorted last) for any sport a tracked event points at even if
  * nothing's been logged for it yet, e.g. a "Triathlon" milestone tagged before
- * any matching Strava activity exists. */
-export function tabsFromActivityLog(log: ActivityLite[], events: TrackedEvent[] = []): OrderedTab[] {
+ * any matching Strava activity exists. `everLog` keeps every sport ever logged
+ * (also with 0 count), so a new year does not start with the tabs gone. */
+export function tabsFromActivityLog(
+  log: ActivityLite[],
+  events: TrackedEvent[] = [],
+  everLog: ActivityLite[] = [],
+): OrderedTab[] {
   const counts = new Map<string, OrderedTab>();
   for (const a of log) {
     const bucket = bucketForSport(a.type);
@@ -109,6 +114,8 @@ export function tabsFromActivityLog(log: ActivityLite[], events: TrackedEvent[] 
     if (existing) existing.count += 1;
     else counts.set(bucket.id, { id: bucket.id, label: bucket.label, color: bucket.color, count: 1 });
   }
+  const ever = everLog.length ? tabsFromActivityLog(everLog) : [];
+  for (const t of ever) if (!counts.has(t.id)) counts.set(t.id, { ...t, count: 0 });
   for (const e of events) {
     const bucket = bucketForSport(e.activityType);
     if (!counts.has(bucket.id)) {

@@ -1,7 +1,7 @@
 import { layoutCells, stripPolygons, type PhotoArtOptions } from '../photo-art';
 
 /** Draw `img` to fill the box like CSS object-fit: cover. */
-function drawCover(
+export function drawCover(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   x: number,

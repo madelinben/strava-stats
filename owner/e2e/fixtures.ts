@@ -142,3 +142,16 @@ export async function mockEventWithPhotos(page: Page) {
     });
   });
 }
+
+/** The first days of 2027: the sync has started a new year that has no activities yet, 2026 is complete. */
+export async function mockNewYear(page: Page) {
+  await page.clock.setFixedTime(new Date('2027-01-02T10:00:00Z'));
+  await page.route('**/data/dashboard.json', async (route) => {
+    const res = await route.fetch();
+    const data = (await res.json()) as { years: Record<string, Record<string, unknown>>; availableYears: number[]; currentYear: number };
+    data.years['2027'] = { ...data.years['2026'], activityLog: [], heatmap: [], pointsByBucket: {}, routesByBucket: {}, regionsByBucket: {} };
+    data.availableYears = [2026, 2027];
+    data.currentYear = 2027;
+    await route.fulfill({ response: res, json: data });
+  });
+}

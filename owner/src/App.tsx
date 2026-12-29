@@ -169,7 +169,7 @@ export default function App() {
   const allActivityLog = data.years.all?.activityLog ?? [];
   const allRunPoints = data.years.all?.pointsByBucket['run'] ?? [];
   const { upcoming, past } = sortEvents(events);
-  const tabs = tabsFromActivityLog(activityLog, events);
+  const tabs = tabsFromActivityLog(activityLog, events, allActivityLog);
   const chosen = tabs.some((t) => t.id === sport) ? sport : 'all';
   // The panel/map need one concrete sport: "All sports" falls back to the most-logged one.
   const activeTab = chosen === 'all' ? (tabs[0]?.id ?? 'run') : chosen;
@@ -314,6 +314,9 @@ export default function App() {
               {yearControls}
               <YearSoFar
                 year={year}
+                finished={year < data.currentYear}
+                events={events}
+                onYear={setSelectedYear}
                 activityLog={data.years[String(year)]?.activityLog ?? []}
                 previousLog={data.years[String(year - 1)]?.activityLog ?? null}
                 routesByBucket={data.years[String(year)]?.routesByBucket ?? {}}
@@ -447,7 +450,7 @@ export default function App() {
               </section>
               <section id="parkrun-finder" aria-labelledby="finder-title">
                 <h2 id="finder-title">Find your next parkrun letter</h2>
-                <AlphabeteerFinder runPoints={activeYear.pointsByBucket['run'] ?? []} />
+                <AlphabeteerFinder runPoints={allRunPoints} />
               </section>
               <section id="parkrun-special-events" aria-labelledby="special-events-title">
                 <h2 id="special-events-title">Parkrun special events</h2>

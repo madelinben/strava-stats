@@ -3311,9 +3311,6 @@ body {
 }
 
 /* Route video player */
-.yr-play {
-  margin-left: 8px;
-}
 .route-player {
   position: fixed;
   inset: 0;
@@ -3462,4 +3459,88 @@ body {
 .pk-nearby-list {
   max-height: 420px;
   overflow-y: auto;
+}
+
+/* Year posters and videos: design picker */
+.yr-pills {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.yr-pills button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #f8fafc;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yr-pills button[aria-pressed='true'] {
+  background: #f8fafc;
+  border-color: #f8fafc;
+  color: #0b0b0d;
+}
+.yr-poster canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 14px;
+  border-radius: 12px;
+}
+.yr-nothing {
+  padding: 48px 12px;
+  text-align: center;
+}
+.yr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.yr-picks {
+  margin-bottom: 14px;
+}
+.yr-picks summary {
+  min-height: 40px;
+  line-height: 40px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.yr-picks p {
+  margin: 8px 0 6px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.yr-thumbs {
+  display: flex;
+  gap: 8px;
+  padding: 3px;
+  overflow-x: auto;
+}
+.yr-thumbs button {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  opacity: 0.65;
+  cursor: pointer;
+}
+.yr-thumbs button[aria-pressed='true'] {
+  opacity: 1;
+  outline: 3px solid var(--accent);
+}
+.yr-thumbs img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
