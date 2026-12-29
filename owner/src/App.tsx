@@ -177,6 +177,7 @@ export default function App() {
   const views = viewsFor(chosen);
   const view: ViewId = views.some((v) => v.id === rawView) ? rawView : 'home';
   // Events tab: completed events (and their photos) for the selected activity type, all years.
+  const upcomingEvents = upcoming.filter((e) => chosen === 'all' || bucketForSport(e.activityType).id === chosen);
   const doneEvents = past.filter((e) => chosen === 'all' || bucketForSport(e.activityType).id === chosen);
 
   // Triathlon has no native Strava activity type — its tab is built from
@@ -461,6 +462,12 @@ export default function App() {
 
           {view === 'events' ? (
             <>
+              <UpcomingEventsCarousel
+                events={upcomingEvents}
+                activityLog={activityLog}
+                onRemove={removeEvent}
+                onToggleMilestone={toggleMilestone}
+              />
               <MedalCabinet events={doneEvents} />
               <PastEventsCarousel
                 events={doneEvents}
