@@ -46,8 +46,15 @@ function pinIcon(text: string, nearest: boolean) {
 function FitRadius({ origin, radiusKm }: { origin: LatLng; radiusKm: number }) {
   const map = useMap();
   useEffect(() => {
-    const bounds = L.circle([origin.lat, origin.lng], { radius: radiusKm * 1000 }).getBounds();
-    map.fitBounds(bounds, { padding: [12, 12], animate: false });
+    const dLat = radiusKm / 111.32;
+    const dLng = radiusKm / (111.32 * Math.max(0.2, Math.cos((origin.lat * Math.PI) / 180)));
+    map.fitBounds(
+      [
+        [origin.lat - dLat, origin.lng - dLng],
+        [origin.lat + dLat, origin.lng + dLng],
+      ],
+      { padding: [12, 12], animate: false },
+    );
   }, [map, origin, radiusKm]);
   return null;
 }
