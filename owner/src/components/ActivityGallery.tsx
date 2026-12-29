@@ -3,6 +3,7 @@ import type { ActivityLite, TrackedEvent } from '../types';
 import { GROUPS, groupOf } from '../lib/groups';
 import { groupPhotos, type GalleryMode, type GalleryPhoto } from '../lib/gallery';
 import { usePhotos } from '../lib/photos';
+import { eventActivityIds } from '../lib/event-activities';
 import { PhotoRecap } from './PhotoRecap';
 import { PhotoArtExport, type PhotoArtStart } from './export/PhotoArtExport';
 import { PhotoViewer } from './PhotoViewer';
@@ -37,7 +38,7 @@ export function ActivityGallery({
   // Every photo as one flat list, newest first (the viewer steps through this list).
   const items = useMemo(() => {
     if (!data) return [] as (GalleryPhoto & { group2: string | null; isEvent: boolean })[];
-    const eventDates = new Set(events.map((e) => e.date));
+    const eventIds = eventActivityIds(events, activityLog);
     return activityLog
       .filter((a) => data.byActivity[String(a.id)]?.length)
       .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id)
@@ -47,9 +48,9 @@ export function ActivityGallery({
           activityId: a.id,
           activityName: a.name,
           date: a.date,
-          group: groupLabel(a.name, eventDates.has(a.date)),
+          group: groupLabel(a.name, eventIds.has(a.id)),
           group2: groupOf(a.name),
-          isEvent: eventDates.has(a.date),
+          isEvent: eventIds.has(a.id),
           url: p.url,
           caption: p.caption,
         })),
