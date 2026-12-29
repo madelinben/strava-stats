@@ -103,6 +103,8 @@ test('lists the nearest events running each day, nearest first', async ({ page }
   await page.goto('#parkrun');
 
   const items = page.locator(`${SECTION} .alphabeteer-list li`);
+  // London to Chester is well outside the 20 mile default.
+  await page.locator(SECTION).getByRole('slider').fill('300');
   await expect(items).toHaveCount(3);
   await expect(items.nth(0)).toContainText('Bushy Park');
   await expect(items.nth(0)).toContainText('09:00 start');
@@ -120,6 +122,7 @@ test('the Your location section sets the search origin for both sections', async
   await page.goto('#parkrun');
 
   const special = page.locator(`${SECTION} .alphabeteer-list li`);
+  await page.locator(SECTION).getByRole('slider').fill('300');
   const letterC = page.locator('#parkrun-finder .alphabeteer-list li');
   await expect(page.getByText(/Fallback · London/)).toBeVisible();
   await expect(special.first()).toContainText('Bushy Park');
@@ -162,7 +165,64 @@ test('the committed special events data lists events for both days', async ({ pa
   ] as const) {
     await cell.click();
     await expect(page.locator(SECTION).getByRole('heading', { name: heading })).toBeVisible();
-    await expect(page.locator(`${SECTION} .alphabeteer-list li`)).toHaveCount(3);
+    await page.locator(SECTION).getByRole('slider').fill('300');
+    await expect(page.locator(`${SECTION} .alphabeteer-list li`).first()).toBeVisible();
     await expect(page.locator(SECTION).getByText(/list from/)).toBeVisible();
   }
+});
+
+test('results are limited to 20 miles by default and the slider widens them', async ({ page }) => {
+  await mockDashboard(page);
+  await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00', delamere: '10:00' });
+  await page.goto('#parkrun');
+
+  const section = page.locator(SECTION);
+  const items = section.locator('.alphabeteer-list li');
+  await expect(section.getByRole('slider')).toHaveValue('20');
+  await expect(section.getByText(/within 20 miles/)).toBeVisible();
+  await expect(items).toHaveCount(1); // only Bushy Park is near London
+  await expect(items.first()).toContainText('Bushy Park');
+  await expect(items.first()).toContainText(' mi');
+
+  await section.getByRole('slider').fill('300');
+  await expect(items).toHaveCount(3);
+});
+
+test('nothing in range says how far the nearest one is', async ({ page }) => {
+  await mockDashboard(page);
+  await mockSpecialEvents(page, { chester: '09:00' });
+  await page.goto('#parkrun');
+
+  await expect(page.locator(SECTION).getByText(/Nearest is Chester, \d+ mi away/)).toBeVisible();
+});
+
+test('the map view numbers a pin for each result, and the choice is remembered', async ({ page }) => {
+  await mockDashboard(page);
+  await mockSpecialEvents(page, { chester: '09:00', bushy: '09:00', delamere: '10:00' });
+  await page.goto('#parkrun');
+
+  const section = page.locator(SECTION);
+  await section.getByRole('slider').fill('300');
+  await section.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Map' }).click();
+  await expect(section.locator('.leaflet-container')).toBeVisible();
+  await expect(section.locator('.pk-pin')).toHaveCount(3);
+  await expect(section.locator('.pk-pin').first()).toHaveText('1');
+
+  await page.reload();
+  await expect(page.locator(SECTION).locator('.leaflet-container')).toBeVisible();
+});
+
+test('the Alphabeteer can search every new letter and number pins by letter', async ({ page }) => {
+  await mockDashboard(page);
+  await mockSpecialEvents(page, {});
+  await page.goto('#parkrun');
+
+  const finder = page.locator('#parkrun-finder');
+  await finder.getByRole('button', { name: 'Every new letter' }).click();
+  await finder.getByRole('slider').fill('300');
+  await finder.getByRole('group', { name: 'Show as' }).getByRole('button', { name: 'Map' }).click();
+  await finder.getByRole('group', { name: 'Number pins by' }).getByRole('button', { name: 'Letter' }).click();
+  const pins = finder.locator('.pk-pin');
+  await expect(pins.first()).toBeVisible();
+  await expect(pins.first()).toHaveText(/^[A-Z]$/);
 });
