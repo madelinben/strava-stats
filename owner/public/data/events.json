@@ -57,5 +57,42 @@
     "description": "BTR Liverpool half marathon along the Mersey waterfront, Pier Head start/finish. Second milestone goal.",
     "isMilestone": true,
     "targetTime": "2:15:00"
+  },
+  {
+    "id": "windsor-trail-half-2027",
+    "title": "Windsor Trail Half Marathon",
+    "distanceKm": 21.1,
+    "activityType": "Run",
+    "date": "2027-01-31",
+    "link": "https://www.runthrough.co.uk/event/windsor-trail-run-january-2027",
+    "description": "RunThrough trail half marathon starting from Brocas Park, Windsor. 9:20 start (the 10k goes at 9:00)."
+  },
+  {
+    "id": "oulton-park-10k-2027",
+    "title": "Running GP Oulton Park 10k",
+    "distanceKm": 10,
+    "activityType": "Run",
+    "date": "2027-02-14",
+    "link": "https://www.runthrough.co.uk/event/oulton-park-gp-5k-10k-half-marathon-marathon-20-mile-metric-marathon-february-2027",
+    "description": "RunThrough 10k on the Oulton Park motor racing circuit, Little Budworth, Cheshire. 11:30 start."
+  },
+  {
+    "id": "wrexham-half-2027",
+    "title": "Wrexham Half Marathon",
+    "distanceKm": 21.1,
+    "activityType": "Run",
+    "date": "2027-02-28",
+    "link": "https://www.runthrough.co.uk/event/wrexham-half-marathon-february-2027",
+    "description": "RunThrough half marathon starting at Queensway Stadium, Wrexham. 9:00 start."
+  },
+  {
+    "id": "edinburgh-marathon-2027",
+    "title": "Edinburgh Marathon",
+    "distanceKm": 42.2,
+    "activityType": "Run",
+    "date": "2027-05-30",
+    "link": "https://www.edinburghmarathon.com/marathon",
+    "description": "Goal marathon for 2027, 10:00 start. Not booked yet.",
+    "isMilestone": true
   }
 ]
