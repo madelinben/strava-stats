@@ -1,42 +1,42 @@
 {
-  "generatedAt": "2026-12-26T13:22:16.994Z",
+  "generatedAt": "2026-12-29T10:43:59.874Z",
   "athlete": {
     "name": "Ben Madelin",
     "location": "Chester, United Kingdom",
     "initials": "BM"
   },
   "compliance": {
-    "weekNumber": 5,
-    "weekStart": "2026-12-21",
-    "weekEnd": "2026-12-27",
+    "weekNumber": 6,
+    "weekStart": "2026-12-28",
+    "weekEnd": "2027-01-03",
     "phaseName": "Phase 2 — Build",
     "rules": [
       {
         "id": "easy",
         "label": "Easy runs",
         "expected": "2–2 easy runs",
-        "actual": "0 easy · 2 total runs",
-        "status": "met"
+        "actual": "0 easy · 0 total runs",
+        "status": "pending"
       },
       {
         "id": "speed",
         "label": "Speed / tempo",
         "expected": "1 speed or tempo session",
-        "actual": "2 session(s): Boxing Day Parkrun 35 (H), Merry Christmas! Bushy Parkrun 34",
-        "status": "met"
+        "actual": "None detected",
+        "status": "pending"
       },
       {
         "id": "long",
         "label": "Long run",
         "expected": "≥ 23.7 km",
-        "actual": "5.8 km",
+        "actual": "No run",
         "status": "pending"
       },
       {
         "id": "rest",
         "label": "Rest days",
         "expected": "≥ 1 rest / cross-train days",
-        "actual": "5 rest day(s)",
+        "actual": "7 rest day(s)",
         "status": "met"
       }
     ]
