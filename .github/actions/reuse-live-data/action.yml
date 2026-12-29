@@ -10,7 +10,7 @@ runs:
       run: |
         mkdir -p public/data/streams
         base=https://madelinben.github.io/strava-stats/data
-        for f in dashboard.json version.json photos.json run-efforts.json; do
+        for f in dashboard.json version.json photos.json run-efforts.json effort-sources.json; do
           curl -fsS "$base/$f" -o "public/data/$f" || { [ "$f" = dashboard.json ] && { echo "::error::No live dashboard.json to reuse; run the workflow manually once"; exit 1; }; }
         done
         python3 - <<'PY'
