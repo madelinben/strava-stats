@@ -110,7 +110,8 @@ export const ZOOM_IN = 0.45;
 export const ZOOM_OUT = 0.35;
 
 export type Beat =
-  | { kind: 'intro' | 'outro'; at: number; dur: number }
+  | { kind: 'intro'; at: number; dur: number }
+  | { kind: 'outro'; at: number; dur: number }
   /** A month page: days light up from `from` to `to` (exclusive start, inclusive end). */
   | { kind: 'sweep'; at: number; dur: number; month: number; from: number; to: number }
   /** The day's photo grows out of its cell, stays, and goes back. */
