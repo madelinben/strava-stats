@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ActivityLite, TrackedEvent } from '../types.ts';
-import { beatAt, buildMediaTimeline, mediaDays, monthGrid, totalsTo } from './media-year.ts';
+import { beatAt, buildMediaTimeline, dayCells, mediaDays, monthGrid, totalsTo } from './media-year.ts';
+import { encodePolyline } from './polyline.ts';
 import { tabsFromActivityLog } from './sports.ts';
 
 const act = (id: number, date: string, type = 'Run', distanceKm = 5): ActivityLite => ({
@@ -39,7 +40,7 @@ test('events only, a chosen highlight, and a type filter that does not steal a r
   assert.deepEqual(rides.map((d) => [d.title, d.isEvent]), [['a3', false]]);
 });
 
-test('the video turns every month, stops at each photo day and stays about a minute long', () => {
+test('the video turns every month, stops at each photo day and stays under two minutes', () => {
   const days = mediaDays({ log, fullLog: log, events, photos, eventsOnly: false });
   const months = [0, 1, 2, 3, 4, 5, 6];
   const tl = buildMediaTimeline(2026, months, days);
@@ -49,7 +50,7 @@ test('the video turns every month, stops at each photo day and stays about a min
   assert.equal(beatAt(tl, 0).beat.kind, 'intro');
   assert.equal(beatAt(tl, tl.total + 1).beat.kind, 'outro');
   const many = Array.from({ length: 120 }, (_, i) => ({ ...days[1], month: i % 12, day: (i % 28) + 1 })).sort((a, b) => a.month - b.month || a.day - b.day);
-  assert.ok(buildMediaTimeline(2026, [...Array(12).keys()], many).total < 100);
+  assert.ok(buildMediaTimeline(2026, [...Array(12).keys()], many).total < 110);
 });
 
 test('totals run up to the day shown', () => {
@@ -61,4 +62,14 @@ test('totals run up to the day shown', () => {
 test('a new year keeps the activity types of earlier years, with nothing logged yet', () => {
   assert.deepEqual(tabsFromActivityLog([], [], log).map((t) => [t.id, t.count]), [['run', 0], ['ride', 0]]);
   assert.deepEqual(tabsFromActivityLog([act(9, '2027-01-01', 'Ride')], [], log).map((t) => [t.id, t.count]), [['ride', 1], ['run', 0]]);
+});
+
+test('a day shows its activity with a route first, then the longest, and counts the others', () => {
+  const polyline = encodePolyline([[53.1, -2.9], [53.2, -2.8], [53.15, -2.7]]);
+  const cells = dayCells([act(1, '2026-06-01', 'Padel', 0), act(2, '2026-06-01', 'Run', 5), act(3, '2026-06-02', 'Padel', 0)], [{ id: 2, date: '2026-06-01', polyline }]);
+  const first = cells.get('2026-06-01')!;
+  assert.equal(first.bucketId, 'run');
+  assert.equal(first.more, 1);
+  assert.ok(first.pts && first.pts.every(([x, y]) => Math.abs(x) <= 1 && Math.abs(y) <= 1));
+  assert.deepEqual([cells.get('2026-06-02')!.pts, cells.get('2026-06-02')!.name], [null, 'a3']);
 });

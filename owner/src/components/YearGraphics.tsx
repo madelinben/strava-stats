@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useArtImages } from '../hooks/useArtImages';
 import { MONTH_ABBR, type Palette } from '../lib/draw-kit';
 import { MEDIA_POSTER, drawEventWall, drawMonthPoster, drawYearPoster, type MediaScene } from '../lib/media-draw';
-import { mediaDays, totalsTo } from '../lib/media-year';
+import { dayCells, mediaDays, totalsTo } from '../lib/media-year';
 import { usePhotos } from '../lib/photos';
 import type { ActivityLite, SportRoute, TrackedEvent } from '../types';
 import { MediaPlayer } from './MediaPlayer';
@@ -89,9 +89,10 @@ export function YearGraphics(props: Props) {
       ? chosenMonth
       : (days.filter((d) => d.isEvent).at(-1)?.month ?? days.at(-1)?.month ?? months.at(-1) ?? 0);
 
+  const cells = useMemo(() => dayCells(log, routes), [log, routes]);
   const scene = useMemo<MediaScene>(
-    () => ({ year, label: label.toUpperCase(), days, active: new Set(log.map((a) => a.date)), images, palette }),
-    [year, label, days, log, images, palette],
+    () => ({ year, label: label.toUpperCase(), days, cells, images, palette }),
+    [year, label, days, cells, images, palette],
   );
   const draw = useMemo(
     () => (ctx: CanvasRenderingContext2D) => {
@@ -101,7 +102,7 @@ export function YearGraphics(props: Props) {
     },
     [kind, scene, log, days, year, month],
   );
-  const nothing = kind === 'events' ? !days.some((d) => d.isEvent) : kind === 'year' && !days.length;
+  const nothing = kind === 'events' ? !days.some((d) => d.isEvent) : kind === 'year' && !log.length;
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
@@ -241,7 +242,7 @@ export function YearGraphics(props: Props) {
           <button type="button" className="export-trigger" disabled={!hasRoutes} onClick={() => setVideo('routes')}>
             ▶ Play route video
           </button>
-          <button type="button" className="export-trigger" disabled={!days.length} onClick={() => setVideo('photos')}>
+          <button type="button" className="export-trigger" disabled={!log.length} onClick={() => setVideo('photos')}>
             {video === 'photos' && loading ? 'Loading photos…' : '▶ Play photo video'}
           </button>
         </div>
@@ -250,7 +251,7 @@ export function YearGraphics(props: Props) {
         <RoutePlayer year={year} label={label} routes={routes} log={log} previousLog={previousLog} events={events} onClose={() => setVideo(null)} />
       ) : null}
       {videoReady ? (
-        <MediaPlayer year={year} label={label} log={log} days={days} months={months} images={images} onClose={() => setVideo(null)} />
+        <MediaPlayer year={year} label={label} log={log} cells={cells} days={days} months={months} images={images} onClose={() => setVideo(null)} />
       ) : null}
     </>
   );
