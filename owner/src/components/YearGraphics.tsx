@@ -1,20 +1,29 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useArtImages } from '../hooks/useArtImages';
+import { useShow } from '../hooks/useShow';
 import { MONTH_ABBR, type Palette } from '../lib/draw-kit';
 import { MEDIA_POSTER, drawEventWall, drawMonthPoster, drawYearPoster, type MediaScene } from '../lib/media-draw';
 import { dayCells, mediaDays, totalsTo } from '../lib/media-year';
+import { pickEvenly } from '../lib/photo-art';
 import { usePhotos } from '../lib/photos';
+import { canShow, drawShowPoster } from '../lib/show/draw';
+import { SHOWS, type ShowId } from '../lib/show/scene';
 import type { ActivityLite, SportRoute, TrackedEvent } from '../types';
 import { MediaPlayer } from './MediaPlayer';
 import { RoutePlayer } from './RoutePlayer';
+import { ShowPlayer } from './ShowPlayer';
 
-type Kind = 'routes' | 'year' | 'month' | 'events';
+type Kind = 'routes' | 'year' | 'month' | 'events' | ShowId;
 const KINDS: Array<[Kind, string]> = [
   ['routes', 'Routes'],
+  ...SHOWS,
   ['year', 'Photo year'],
   ['month', 'Photo month'],
   ['events', 'Big events'],
 ];
+const isShow = (kind: Kind): kind is ShowId => SHOWS.some(([id]) => id === kind);
+/** The most photos a show loads: enough for a pile, few enough for a phone. */
+const SHOW_PHOTOS = 30;
 const PICKS_KEY = 'strava-highlight-photos';
 /** Posters are saved at twice their drawn size, so the small pictures stay sharp. */
 const SAVE_SCALE = 2;
@@ -70,7 +79,7 @@ export function YearGraphics(props: Props) {
   const [chosenMonth, setChosenMonth] = useState<number | null>(null);
   const [picks, setPicks] = useState(loadPicks);
   const [saving, setSaving] = useState(false);
-  const [video, setVideo] = useState<'routes' | 'photos' | null>(null);
+  const [video, setVideo] = useState<'routes' | 'photos' | 'show' | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const days = useMemo(
@@ -79,7 +88,10 @@ export function YearGraphics(props: Props) {
   );
   const wanted = useMemo(
     // The video shows up to four pictures a day, the posters only the highlight.
-    () => (kind === 'routes' && !video ? [] : [...new Set(days.flatMap((d) => d.photos.slice(0, video === 'photos' ? 4 : 1)))]),
+    () => {
+      if (video !== 'photos' && isShow(kind)) return pickEvenly([...new Set(days.flatMap((d) => d.photos.slice(0, 2)))], SHOW_PHOTOS);
+      return kind === 'routes' && !video ? [] : [...new Set(days.flatMap((d) => d.photos.slice(0, video === 'photos' ? 4 : 1)))];
+    },
     [days, kind, video],
   );
   const { images, loading } = useArtImages(wanted);
@@ -94,15 +106,18 @@ export function YearGraphics(props: Props) {
     () => ({ year, label: label.toUpperCase(), days, cells, images, palette }),
     [year, label, days, cells, images, palette],
   );
+  const pics = useMemo(() => wanted.flatMap((url) => images.get(url) ?? []), [wanted, images]);
+  const show = useShow({ year, label, log, previousLog, events, routes, pics });
   const draw = useMemo(
     () => (ctx: CanvasRenderingContext2D) => {
-      if (kind === 'year') drawYearPoster(ctx, scene, totalsTo(log, days, `${year}-12-31`));
+      if (isShow(kind)) drawShowPoster(ctx, kind, show, palette);
+      else if (kind === 'year') drawYearPoster(ctx, scene, totalsTo(log, days, `${year}-12-31`));
       else if (kind === 'month') drawMonthPoster(ctx, scene, month);
       else if (kind === 'events') drawEventWall(ctx, scene);
     },
-    [kind, scene, log, days, year, month],
+    [kind, scene, show, palette, log, days, year, month],
   );
-  const nothing = kind === 'events' ? !days.some((d) => d.isEvent) : kind === 'year' && !log.length;
+  const nothing = isShow(kind) ? !loading && !canShow(kind, show) : kind === 'events' ? !days.some((d) => d.isEvent) : kind === 'year' && !log.length;
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext('2d');
@@ -119,6 +134,7 @@ export function YearGraphics(props: Props) {
       const ctx = c.getContext('2d')!;
       ctx.scale(SAVE_SCALE, SAVE_SCALE);
       draw(ctx);
+      if (isShow(kind)) return await savePng(c, `${kind}-${year}.png`);
       const name = { year: `photo-year-${year}`, month: `photo-month-${year}-${String(month + 1).padStart(2, '0')}`, events: `big-events-${year}` }[kind];
       await savePng(c, `${name}.png`);
     } finally {
@@ -161,7 +177,9 @@ export function YearGraphics(props: Props) {
           routesPoster
         ) : nothing ? (
           <p className="yr-unit yr-nothing">
-            {kind === 'events'
+            {kind === 'fireworks' || kind === 'globe' || kind === 'ground'
+              ? `No routes with GPS in ${year} for this selection yet.`
+              : kind === 'events'
               ? `No completed events in ${year} yet. They appear here once you finish one.`
               : `No photos or completed events in ${year} yet. Photos you add on Strava appear after the next sync.`}
           </p>
@@ -188,7 +206,7 @@ export function YearGraphics(props: Props) {
           </div>
         ) : null}
 
-        {kind !== 'routes' ? (
+        {kind !== 'routes' && kind !== 'pile' ? (
           <div className="yr-pills" role="group" aria-label="Poster options">
             <button type="button" aria-pressed={palette === 'cream'} onClick={() => setPalette('cream')}>
               Cream
@@ -196,7 +214,7 @@ export function YearGraphics(props: Props) {
             <button type="button" aria-pressed={palette === 'night'} onClick={() => setPalette('night')}>
               Night
             </button>
-            {kind !== 'events' ? (
+            {kind !== 'events' && !isShow(kind) ? (
               <button type="button" aria-pressed={eventsOnly} onClick={() => setEventsOnly((v) => !v)}>
                 Events only
               </button>
@@ -204,7 +222,7 @@ export function YearGraphics(props: Props) {
           </div>
         ) : null}
 
-        {kind !== 'routes' && choices.length ? (
+        {kind !== 'routes' && !isShow(kind) && choices.length ? (
           <details className="yr-picks">
             <summary>Choose highlight photos</summary>
             {choices.map((d) => (
@@ -239,6 +257,11 @@ export function YearGraphics(props: Props) {
           >
             {saving ? 'Making image…' : 'Download poster'}
           </button>
+          {isShow(kind) ? (
+            <button type="button" className="export-trigger" disabled={nothing || loading} onClick={() => setVideo('show')}>
+              ▶ Play {KINDS.find(([id]) => id === kind)![1].toLowerCase()} video
+            </button>
+          ) : null}
           <button type="button" className="export-trigger" disabled={!hasRoutes} onClick={() => setVideo('routes')}>
             ▶ Play route video
           </button>
@@ -250,6 +273,7 @@ export function YearGraphics(props: Props) {
       {video === 'routes' ? (
         <RoutePlayer year={year} label={label} routes={routes} log={log} previousLog={previousLog} events={events} onClose={() => setVideo(null)} />
       ) : null}
+      {video === 'show' && isShow(kind) ? <ShowPlayer id={kind} show={show} onClose={() => setVideo(null)} /> : null}
       {videoReady ? (
         <MediaPlayer year={year} label={label} log={log} cells={cells} days={days} months={months} images={images} onClose={() => setVideo(null)} />
       ) : null}

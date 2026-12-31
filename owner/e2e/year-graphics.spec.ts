@@ -54,6 +54,37 @@ test.describe('year posters and videos', () => {
     await expect(player).toHaveCount(0);
   });
 
+  test('fireworks, the globe and new ground are drawn, download and play', async ({ page }) => {
+    await mockHikes(page, [PEN_Y_GHENT_HIKE]);
+    await chooseSport(page, 'hike');
+    await page.goto('#/stats');
+    for (const [name, id] of [['Fireworks', 'fireworks'], ['My world', 'globe'], ['New ground', 'ground']] as const) {
+      await design(page, name).click();
+      await expect(card(page).locator('canvas[data-ready="true"]')).toBeVisible();
+      await expect.poll(() => isDrawn(page, '#year-so-far .yr-poster canvas')).toBe(true);
+      const [download] = await Promise.all([page.waitForEvent('download'), card(page).getByRole('button', { name: 'Download poster' }).click()]);
+      expect(download.suggestedFilename()).toBe(`${id}-2026.png`);
+      await card(page).getByRole('button', { name: new RegExp(`Play ${name} video`, 'i') }).click();
+      const player = page.getByRole('dialog', { name: `${name} video` });
+      await player.getByLabel('Position in video').fill('3');
+      await expect.poll(() => isDrawn(page, '.route-player canvas')).toBe(true);
+      await noSidewaysScroll(page);
+      await page.keyboard.press('Escape');
+      await expect(player).toHaveCount(0);
+    }
+  });
+
+  test('photos make a pile, and burst among the fireworks', async ({ page }) => {
+    await mockEventWithPhotos(page);
+    await chooseSport(page, 'all');
+    await page.goto('#/stats');
+    await design(page, 'Photo pile').click();
+    await expect(card(page).locator('canvas[data-ready="true"]')).toBeVisible();
+    await expect.poll(() => isDrawn(page, '#year-so-far .yr-poster canvas')).toBe(true);
+    await card(page).getByRole('button', { name: /Play photo pile video/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Photo pile video' })).toContainText(/\d+ photos?/);
+  });
+
   test('the route video opens and draws', async ({ page }) => {
     await mockHikes(page, [PEN_Y_GHENT_HIKE]);
     await chooseSport(page, 'hike');
