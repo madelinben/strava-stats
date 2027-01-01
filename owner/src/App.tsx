@@ -12,6 +12,7 @@ import { StatCard } from './components/StatCard';
 import { GroupCards } from './components/GroupCards';
 import { TrainingPlan } from './components/TrainingPlan';
 import { ComplianceCard } from './components/ComplianceCard';
+import { ParkrunChallenges } from './components/ParkrunChallenges';
 import { ParkrunCompare } from './components/ParkrunCompare';
 import { AlphabeteerFinder } from './components/AlphabeteerFinder';
 import { ParkrunSpecialEvents } from './components/ParkrunSpecialEvents';
@@ -461,6 +462,7 @@ export default function App() {
                 <h2 id="special-events-title">Parkrun special events</h2>
                 <ParkrunSpecialEvents runPoints={allRunPoints} />
               </section>
+              <ParkrunChallenges runPoints={allRunPoints} />
             </SearchLocationProvider>
           ) : null}
 
