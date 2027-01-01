@@ -3461,6 +3461,29 @@ body {
   overflow-y: auto;
 }
 
+/* Compare places: nearest remaining letter from each place */
+.pc-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.pc-places button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+}
+.pc-group {
+  margin: 20px 0 0;
+}
+
 /* Year posters and videos: design picker */
 .yr-pills {
   display: flex;

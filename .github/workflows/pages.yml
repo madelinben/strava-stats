@@ -2,13 +2,10 @@ name: Sync & Deploy Pages
 
 on:
   schedule:
-    # Every day at 09:00 UK, plus Saturdays at 10:00 (just after the 9am parkrun) and 11:00 as a retry.
-    # Cron is UTC and UK time shifts with daylight saving, so fire at every UTC hour that could be one of
-    # those times and let the gate job keep only the runs that are the right hour in Europe/London.
-    - cron: '0 8 * * *'
-    - cron: '0 9 * * *'
-    - cron: '0 10 * * 6'
-    - cron: '0 11 * * 6'
+    # A sync is due every day at 9am UK, and at 10am and 11am on parkrun days. GitHub often starts scheduled
+    # runs hours late, so never rely on the start time: try every hour, and let the gate job ask whether the
+    # live data is older than the last time a sync was due (owner/scripts/sync-due.mjs). Most tries stop there.
+    - cron: '23 8-21 * * *'
   workflow_dispatch:
   push:
     branches: [master]
@@ -24,7 +21,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # An hourly try must wait for a sync or deploy that is under way, not stop it.
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   gate:
@@ -32,14 +30,13 @@ jobs:
     outputs:
       run: ${{ steps.g.outputs.run }}
     steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'schedule'
+        with:
+          sparse-checkout: owner/scripts
       - id: g
         run: |
-          H=$(TZ=Europe/London date +%H); D=$(TZ=Europe/London date +%u)
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$H" = "09" ] || { [ "$D" = "6" ] && { [ "$H" = "10" ] || [ "$H" = "11" ]; }; }; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then node owner/scripts/sync-due.mjs; else echo "run=true"; fi | tee -a "$GITHUB_OUTPUT"
 
   build:
     needs: gate

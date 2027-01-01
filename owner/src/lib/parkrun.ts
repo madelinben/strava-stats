@@ -271,3 +271,39 @@ export function rankNearby(items: NearbyItem[], radiusMi: number, sort: NearbySo
   });
   return sort === 'letter' ? ranked.sort((a, b) => a.letter.localeCompare(b.letter) || a.distanceKm - b.distanceKm) : ranked;
 }
+
+/** A named starting point to compare, for example home and a parent's town. */
+export interface ComparePlace extends LatLng {
+  label: string;
+}
+
+/** Most places compared at once: more would not fit on a phone. */
+export const MAX_COMPARE_PLACES = 4;
+
+export interface LetterOption {
+  place: ComparePlace;
+  location: ParkrunLocation & { distanceKm: number };
+}
+
+export interface LetterComparison {
+  letter: string;
+  best: LetterOption;
+  /** The nearest from each other place, nearest first. */
+  others: LetterOption[];
+}
+
+/** For each letter still to do in the UK or Ireland: which place has the nearest parkrun. Nearest letters first. */
+export function compareLetters(
+  locations: ParkrunLocation[],
+  statuses: Record<string, LetterStatus>,
+  places: ComparePlace[],
+): LetterComparison[] {
+  return LETTERS.filter((letter) => statuses[letter] === 'todo')
+    .flatMap((letter) => {
+      const [best, ...others] = places
+        .flatMap((place) => nearestForLetter(locations, letter, place, 1).map((location) => ({ place, location })))
+        .sort((a, b) => a.location.distanceKm - b.location.distanceKm);
+      return best ? [{ letter, best, others }] : [];
+    })
+    .sort((a, b) => a.best.location.distanceKm - b.best.location.distanceKm);
+}

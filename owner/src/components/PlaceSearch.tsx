@@ -7,9 +7,12 @@ import towns from '../data/towns.json';
 export function PlaceSearch({
   locations,
   onPick,
+  clearOnPick = false,
 }: {
   locations: ParkrunLocation[];
   onPick: (place: PlaceResult) => void;
+  /** Empty the box after a pick, ready for another place. */
+  clearOnPick?: boolean;
 }) {
   const [text, setText] = useState('');
   const [open, setOpen] = useState(false);
@@ -21,7 +24,7 @@ export function PlaceSearch({
 
   function choose(p: PlaceResult) {
     onPick(p);
-    setText(p.label);
+    setText(clearOnPick ? '' : p.label);
     setOpen(false);
   }
 

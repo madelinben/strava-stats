@@ -40,7 +40,7 @@ function loadOrigin(): LatLng | null {
   }
 }
 
-function currentPosition(): Promise<GeolocationPosition> {
+export function currentPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('Geolocation is not supported in this browser.'));
     navigator.geolocation.getCurrentPosition(resolve, reject, {
