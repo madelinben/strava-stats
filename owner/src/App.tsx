@@ -12,6 +12,7 @@ import { StatCard } from './components/StatCard';
 import { GroupCards } from './components/GroupCards';
 import { TrainingPlan } from './components/TrainingPlan';
 import { ComplianceCard } from './components/ComplianceCard';
+import { ParkrunCompare } from './components/ParkrunCompare';
 import { AlphabeteerFinder } from './components/AlphabeteerFinder';
 import { ParkrunSpecialEvents } from './components/ParkrunSpecialEvents';
 import { SearchLocation } from './components/SearchLocation';
@@ -451,6 +452,10 @@ export default function App() {
               <section id="parkrun-finder" aria-labelledby="finder-title">
                 <h2 id="finder-title">Find your next parkrun letter</h2>
                 <AlphabeteerFinder runPoints={allRunPoints} />
+              </section>
+              <section id="parkrun-compare" aria-labelledby="compare-title">
+                <h2 id="compare-title">Compare places</h2>
+                <ParkrunCompare runPoints={allRunPoints} />
               </section>
               <section id="parkrun-special-events" aria-labelledby="special-events-title">
                 <h2 id="special-events-title">Parkrun special events</h2>

@@ -15,6 +15,7 @@ Run against the production build with the seeded sample data, at desktop and 375
 | Parkrun tab only for Run; deep link selects Run; sections; Events is completed events and photos | `activity-tabs.spec.ts` |
 | Parkrun special events: Christmas Day and New Year's Day cells, done/not done, mobile fit | `parkrun-special-events.spec.ts` |
 | Parkrun nearby: 20 mile default radius and slider, list/map toggle with numbered pins, every-new-letter scope and letter pins | `parkrun-special-events.spec.ts` |
+| Compare places: add two towns, letters grouped by the nearer one, remove, remembered, mobile fit | `parkrun-compare.spec.ts` |
 | Year so far on Stats: totals, shape-of-my-year poster and download, monthly round-ups newest first, narrows by activity type, mobile fit | `year-so-far.spec.ts` |
 | Year posters and videos: photo year, photo month and big events posters, highlight choice, downloads, route and photo video players | `year-graphics.spec.ts` |
 | New year: 2027 starts empty without errors, activity types stay, last year keeps its posters | `year-graphics.spec.ts` |
