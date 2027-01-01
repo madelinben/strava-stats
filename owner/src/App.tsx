@@ -15,6 +15,7 @@ import { ComplianceCard } from './components/ComplianceCard';
 import { ParkrunChallenges } from './components/ParkrunChallenges';
 import { ParkrunCompare } from './components/ParkrunCompare';
 import { AlphabeteerFinder } from './components/AlphabeteerFinder';
+import { ParkrunNext } from './components/ParkrunNext';
 import { ParkrunSpecialEvents } from './components/ParkrunSpecialEvents';
 import { SearchLocation } from './components/SearchLocation';
 import { SearchLocationProvider } from './hooks/useSearchLocation';
@@ -436,6 +437,10 @@ export default function App() {
 
           {view === 'parkrun' ? (
             <SearchLocationProvider>
+              <section id="parkrun-next" aria-labelledby="next-title">
+                <h2 id="next-title">Your next parkrun</h2>
+                <ParkrunNext runPoints={allRunPoints} />
+              </section>
               <section id="parkrun-location" aria-labelledby="location-title">
                 <h2 id="location-title">Your location</h2>
                 <SearchLocation />

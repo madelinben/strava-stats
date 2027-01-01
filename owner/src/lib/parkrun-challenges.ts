@@ -1,4 +1,12 @@
-import { LETTERS, type LatLng, type ParkrunLocation, type ParkrunVisit, withDistance } from './parkrun.ts';
+import {
+  LETTERS,
+  type ComparePlace,
+  type LatLng,
+  type ParkrunLocation,
+  type ParkrunVisit,
+  letterStatuses,
+  withDistance,
+} from './parkrun.ts';
 
 /** What a parkrun must be called to fill a slot. */
 export type SlotRule = { kind: 'letter'; value: string } | { kind: 'contains'; value: string };
@@ -88,4 +96,61 @@ export function remaining(slots: FilledSlot[], locations: ParkrunLocation[], vis
       .sort((a, b) => a.distanceKm - b.distanceKm)
       .slice(0, Math.min(MAX_OPTIONS, Math.max(MIN_OPTIONS, count))),
   }));
+}
+
+export interface Goal {
+  id: string;
+  title: string;
+  counts: (location: ParkrunLocation) => boolean;
+}
+
+export const ALPHABETEER_ID = 'alphabeteer';
+
+/** Everything still open: a new letter, plus any challenge with an empty slot. */
+export function openGoals(locations: ParkrunLocation[], visits: ParkrunVisit[]): Goal[] {
+  const statuses = letterStatuses(locations, visits);
+  const alphabeteer: Goal = { id: ALPHABETEER_ID, title: 'Alphabeteer', counts: (l) => statuses[l.letter] === 'todo' };
+  const challenges = CHALLENGES.flatMap(({ id, title, ...rest }) => {
+    const open = fillSlots({ id, title, ...rest }, visits).filter((s) => !s.visit);
+    return open.length ? [{ id, title, counts: (l: ParkrunLocation) => open.some((s) => matchesRule(l, s.rule)) }] : [];
+  });
+  return [...(Object.values(statuses).includes('todo') ? [alphabeteer] : []), ...challenges];
+}
+
+export interface Suggestion {
+  location: ParkrunLocation & { distanceKm: number };
+  from: ComparePlace;
+  covers: string[];
+}
+
+/** Miles added to every distance, so a few miles do not outweigh an extra challenge. */
+const HEAD_START_KM = 16;
+
+/**
+ * UK and Ireland parkruns not yet run, best first: challenges covered for the distance from the nearest place.
+ * While Alphabeteer is selected, only parkruns with a new letter are suggested.
+ */
+export function suggestNext(
+  locations: ParkrunLocation[],
+  visits: ParkrunVisit[],
+  goals: Goal[],
+  places: ComparePlace[],
+  limit = 5,
+): Suggestion[] {
+  if (!places.length) return [];
+  const visited = new Set(visits.map((v) => v.location.slug));
+  const main = goals.find((g) => g.id === ALPHABETEER_ID);
+  const score = (s: Suggestion) => s.covers.length / (s.location.distanceKm + HEAD_START_KM);
+  return locations
+    .filter((l) => !visited.has(l.slug) && (l.country === 'UK' || l.country === 'IE') && (!main || main.counts(l)))
+    .flatMap((l) => {
+      const covers = goals.filter((g) => g.counts(l)).map((g) => g.title);
+      if (!covers.length) return [];
+      const [best] = places
+        .map((from) => ({ from, location: withDistance([l], from)[0] }))
+        .sort((a, b) => a.location.distanceKm - b.location.distanceKm);
+      return [{ ...best, covers }];
+    })
+    .sort((a, b) => score(b) - score(a) || a.location.distanceKm - b.location.distanceKm)
+    .slice(0, limit);
 }

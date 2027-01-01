@@ -3484,6 +3484,17 @@ body {
   margin: 20px 0 0;
 }
 
+/* Next parkrun: toggles for places and challenges */
+.pc-places button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.pk-next-pick {
+  margin: 16px 0 8px;
+  font-size: 1.25rem;
+}
+
 /* Parkrun challenges: one folding card each */
 .pk-challenge summary {
   display: flex;

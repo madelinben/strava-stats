@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ParkrunLocation, ParkrunVisit } from './parkrun.ts';
-import { CHALLENGES, fillSlots, remaining } from './parkrun-challenges.ts';
+import { CHALLENGES, fillSlots, openGoals, remaining, suggestNext } from './parkrun-challenges.ts';
 
 const loc = (name: string, lat = 0): ParkrunLocation => ({
   name, slug: name.toLowerCase().replace(/ /g, ''), letter: name[0].toUpperCase(), lat, lng: 0, location: '', country: 'UK', url: '',
@@ -27,4 +27,28 @@ test('remaining groups repeats and offers the nearest parkruns not yet run', () 
   assert.equal(b.count, 2);
   assert.deepEqual(b.options.map((o) => o.name), ['Bala', 'Bushy', 'Bedford']);
   assert.equal(g.count, 3);
+});
+
+test('the suggestion favours more challenges for the distance, and keeps to new letters', () => {
+  const visits = [visit('Brooklands', '2026-01-31')];
+  const all = [loc('Brooklands'), loc('Bedford', 0.01), loc('Kingston', 0.02), loc('Southport', 0.1)];
+  const places = [{ label: 'Home', lat: 0, lng: 0 }];
+  const goals = openGoals(all, visits);
+
+  const [first] = suggestNext(all, visits, goals, places);
+  assert.equal(first.location.name, 'Southport');
+  assert.deepEqual(first.covers, ['Alphabeteer', 'Compass Club', 'Snakes']);
+  assert.ok(suggestNext(all, visits, goals, places).every((s) => s.location.name !== 'Bedford'));
+
+  const without = suggestNext(all, visits, goals.filter((g) => g.id !== 'alphabeteer'), places);
+  assert.ok(without.some((s) => s.location.name === 'Bedford'));
+});
+
+test('distance is measured from the nearest selected place', () => {
+  const all = [loc('Southport', 5)];
+  const [s] = suggestNext(all, [], openGoals(all, []), [
+    { label: 'Far', lat: 0, lng: 0 },
+    { label: 'Near', lat: 5, lng: 0 },
+  ]);
+  assert.equal(s.from.label, 'Near');
 });
