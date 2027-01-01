@@ -18,7 +18,7 @@ test('the next parkrun is suggested from the chosen places and challenges', asyn
   const next = page.locator('#parkrun-next');
   await next.getByRole('combobox').fill('Chester');
   await next.getByRole('option').first().click();
-  await expect(next.getByRole('status')).toContainText('from Chester');
+  await expect(next.locator('div[role="status"]')).toContainText('from Chester');
   await expect(page.locator('#parkrun-compare').getByRole('button', { name: 'Chester, remove' })).toBeVisible();
 
   const alphabeteer = next.getByRole('button', { name: 'Alphabeteer' });
