@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T11:45:35.355Z",
+  "generatedAt": "2027-01-01T18:00:24.727Z",
   "athlete": {
     "name": "Ben Madelin",
     "location": "Chester, United Kingdom",
@@ -15,28 +15,28 @@
         "id": "easy",
         "label": "Easy runs",
         "expected": "2–2 easy runs",
-        "actual": "0 easy · 0 total runs",
+        "actual": "0 easy · 1 total runs",
         "status": "pending"
       },
       {
         "id": "speed",
         "label": "Speed / tempo",
         "expected": "1 speed or tempo session",
-        "actual": "None detected",
-        "status": "pending"
+        "actual": "1 session(s): Happy New Year! Parkrun 36 (R)",
+        "status": "met"
       },
       {
         "id": "long",
         "label": "Long run",
         "expected": "≥ 23.7 km",
-        "actual": "No run",
+        "actual": "6.0 km",
         "status": "pending"
       },
       {
         "id": "rest",
         "label": "Rest days",
         "expected": "≥ 1 rest / cross-train days",
-        "actual": "7 rest day(s)",
+        "actual": "5 rest day(s)",
         "status": "met"
       }
     ]
@@ -1068,14 +1068,18 @@
     },
     "2026": {
       "summary": {
-        "activities": 125,
+        "activities": 126,
         "runDistanceKm": 637.9,
         "runs": 91,
         "rides": 5,
         "hikes": 4,
-        "dateRange": "17 Jan 2026 – 26 Dec 2026"
+        "dateRange": "17 Jan 2026 – 29 Dec 2026"
       },
       "heatmap": [
+        {
+          "date": "2026-12-29",
+          "sport": "Walk"
+        },
         {
           "date": "2026-12-26",
           "sport": "Run"
@@ -1578,6 +1582,17 @@
         }
       ],
       "activityLog": [
+        {
+          "id": 21511522114,
+          "name": "Wisley with Mum",
+          "type": "Walk",
+          "date": "2026-12-29",
+          "distanceKm": 4.2,
+          "movingTime": "1h 05m",
+          "movingTimeSec": 3921,
+          "pace": "15:34",
+          "elevationM": 34
+        },
         {
           "id": 21470415534,
           "name": "Boxing Day Parkrun 35 (H)",
@@ -3045,6 +3060,36 @@
         }
       ],
       "pointsByBucket": {
+        "walk": [
+          {
+            "id": 21511522114,
+            "lat": 51.314453,
+            "lng": -0.473823,
+            "name": "Wisley with Mum",
+            "date": "2026-12-29"
+          },
+          {
+            "id": 18995952437,
+            "lat": 53.449709,
+            "lng": -2.888536,
+            "name": "Lunch Walk",
+            "date": "2026-06-20"
+          },
+          {
+            "id": 18799572789,
+            "lat": 53.195235,
+            "lng": -2.926758,
+            "name": "Afternoon Walk",
+            "date": "2026-06-05"
+          },
+          {
+            "id": 18793466813,
+            "lat": 53.203963,
+            "lng": -2.894021,
+            "name": "Morning Walk",
+            "date": "2026-06-05"
+          }
+        ],
         "run": [
           {
             "id": 21470415534,
@@ -3751,29 +3796,6 @@
             "date": "2026-03-08"
           }
         ],
-        "walk": [
-          {
-            "id": 18995952437,
-            "lat": 53.449709,
-            "lng": -2.888536,
-            "name": "Lunch Walk",
-            "date": "2026-06-20"
-          },
-          {
-            "id": 18799572789,
-            "lat": 53.195235,
-            "lng": -2.926758,
-            "name": "Afternoon Walk",
-            "date": "2026-06-05"
-          },
-          {
-            "id": 18793466813,
-            "lat": 53.203963,
-            "lng": -2.894021,
-            "name": "Morning Walk",
-            "date": "2026-06-05"
-          }
-        ],
         "rowing": [
           {
             "id": 18247373153,
@@ -3785,6 +3807,28 @@
         ]
       },
       "routesByBucket": {
+        "walk": [
+          {
+            "id": 21511522114,
+            "date": "2026-12-29",
+            "polyline": "k`exHvh{AJ?DLAHOLCJRbABXFDXMNFHLFVNbAB@VSH@r@bAj@tARdAV~BNPHRV~@~BfDRRf@|@~@rA\\p@Hh@@n@APQbACd@EHICOOMUWUQ_@[Gc@m@a@[iBmBHa@C]K?MBMIMAMFGf@EPIDUAMDMLQ^G@GAWYQAIBKJSd@WXG@GAYQKBQ`@MLDj@A|AGf@M^a@l@OJ]JM@[A[OQMEKMmADIL@DAE]@SHCL?FAK_@Aa@E?IPKCGIAWCAUVMHE?EGC@AFB\\DFH@DHDEAICGICEK?MHSE[UJ_@JE?CEIe@?MDGTIBECWQi@UKIKEAq@LQ@KGUg@Og@IkAEoBQQQgAA]@]@u@CQYm@OMUc@QMUe@I[MWg@q@_@Q]g@YWUA[FG?k@EWMG?GDW\\EBS@m@Tc@?OEYDuAp@y@T]P}@p@g@R[RUFU?GBUb@Kb@IJs@To@d@KVIbAQPMXMJODUCYMMWCi@DW`@}@FEXGTQFOLg@LUTOz@SLI`@c@X@\\CBEB[JMHYFGH?HHT^JXFFlAu@h@QTCNQd@MRO^IN@PH`@I`@QP@FAHIP]JEZLRBJ?RDl@EJ@j@r@d@Zv@dAD?NSTMLMLE"
+          },
+          {
+            "id": 18995952437,
+            "date": "2026-06-20",
+            "polyline": "kffeI`qsPFj@b@tBVrBD~@B~AFJNNBFB^AVMr@UjBO^A\\BLBBDEFKRo@Ti@HIJCBC^gAr@aA\\SJKl@[PQlAe@TW|@c@`@[TG`@c@FEJATBTHRDj@\\bAXXVPDl@`@f@DPFnA?dAGZOVKPMP[D?FBJPb@XBBN@FDNRh@fAFZj@pAJ^Fd@HPDb@N\\Jj@\\~@Fr@Jb@T\\Lf@RTLr@Nh@@DJHNl@r@zA|@nATVPXRLd@j@XNl@h@RVRJVZXR`AbAZ^FLb@ZR\\~@fALVn@~@Zr@VTb@p@TThAdB`B`Db@n@d@`ARVxAzCTx@z@pBH`@R`@V|@j@rANd@\\z@"
+          },
+          {
+            "id": 18799572789,
+            "date": "2026-06-05",
+            "polyline": "cwtcIp`zP@iFCeBDsCAy@DeABwB?mAEw@JwBA{@D{BAg@Da@JYAMKWMcBBqAEk@Ak@BoNFaA?uALk@E{AHo@Co@\\iATk@Ns@BCD??FFJSIC`@I\\Wt@Wx@?l@Ef@@vACPGRUHMEOMKAu@Hq@Ay@Ya@[c@o@_CeEu@kAOa@@a@Km@A]Q]QMUCWJMJQ@i@Ss@m@]g@WYs@qAo@cCOe@Ii@O{@QsBQw@YeCKk@Gc@GkAFc@EQCGUEg@u@oA{@c@a@k@Y_@Ym@KYWW]{@c@KKEWD{AReCI_@@MVyBJyAHi@FgAHk@JkBTcBDk@ToAHq@VeAPyAj@wCXkA^iBV_BRcA@[AAWEu@OkAQc@SOc@KI[Bi@Kc@BWGo@F{@?kCN"
+          },
+          {
+            "id": 18793466813,
+            "date": "2026-06-05",
+            "polyline": "ebvcIfgtPRA\\F|@D`@Pd@Nz@JZHZDJFBNy@dFgA~EY~AWhBMf@SlAU|BUjBWpDIb@OrBM~BBf@SrB?nBJNbAh@JRLJj@@RCb@r@d@\\VLxAjAh@t@PFBDBTCh@^pD^pCp@pEP~@VdATl@z@|Ar@|@n@j@HJJ^?VPh@RlADf@ChADR?HSf@g@tCK`B@RJ|@Nl@T`@zBbDTRVLRd@RJ^j@Vr@p@^X`@VAVJbAr@`@Hh@b@RBJPBN@|@Ld@PJBDDR?XH`@KbAGbDD`ACj@Gn@?fCE`F@dBElAB~ACz@Dx@En@@tJBpAFdA@~B@FFDR?d@BpB@n@BRA"
+          }
+        ],
         "run": [
           {
             "id": 21470415534,
@@ -4291,23 +4335,6 @@
             "polyline": "w|{|HvitIArA^bBtHzIvAdDtEp@bDfEd@rBs@lAmBhIa@fDeB|BqAhC{DhL_@rBkAlP}BzPsBtFcBlGgBtHi@~DmAo@sGyImAcA{ByFgAkBmA]wARa@hAbBbJBxCl@jDy@hD]\\wHhQeCrCyJhIiKvEiHfEiCp@yEbCaBlByBpDsKvYcFtGyCdFyDnEkCtG}AjC{E|CmH|By@f@e@v@cA{BkBwGgEcLu@mF]yFoAgKgCuM}BoNcEGiFdCuDNoHdBmGIkH`BeBc@uCgBeEcBmL}CuGgAoEaBs@m@KePIwAE?HO[?HRg@s@aG{CwI}F}LcH_@DI[eEsCyi@u[kAgAoIsEeOqJwRmLcDyA{@{@q_@}TsGoEgIeGeCcCaAaBmCaCu@c@OB@RHE?EICM?A\\A[eAW}E{Eg^oY{@uAoGmHaIwKUw@kHmM_G}MyA{Eo@aAkBeJYm@gCoQAeAo@cF{B}KEaA_BaG_AcGsB{IqCoJmCeH{DuHwA{B{F{GcDmFeBuDO}Aj@mFJqFbB_IHs@Ga@yC_CW@K[}@RqGc@w@Nk@fASBg@c@s@sA_Ak@s@b@_AlAs@bBi@\\qBxCm@I]{@y@i@_@_AuAiAo@kAy@cAGHMk@eJaFh@ExCrB`@DlChC`Af@b@iF?oJT[rAt@lArBd@\\|@zB|CtEz@rBzA}@h@x@hBtA\\GdAeAtEVt@\\`AQhCnASm@N@bApAH|@g@rDm@`DSXE|CWzCF\\WtBRxCvGvKdFfG`@bAfBhClFpLlCzIrDxOf@bDp@rBfAlF`@|Cb@xAzBtRlBbMrBjI~A|EbFlLrJ|QlHlKxHxJdHlGnCjBr@hAtPnMpA`BbExCX@Td@Vc@LTCSp@ZXb@vA|@pA`CpInHj\\zSzi@l[pGnE``@~T`\\xRpEvCZXALxExBlJnF`NhI|@v@JNRrEHzKJPjGrBzEr@|KrC~LrFdAHxFmAY@HKhJAhG}ApFi@xCaBpHWbBq@fBgBx@]|A?vApA`AFdJyEbM_J|IeBfFwBhT}SJu@dA[vIiIxG{JtTeQzA_B@]mAqDu@qD}B{Rm@oKl@iP[q@kAm@q@_AsDiFo@uAwAsMU{D}BiMm@uHPqF}@uFC{EN}C]s@_AYKg@J{Fv@cJrCfCpEnE`HvD|FdFnCzAn@|@dCxAzAjB|A~@|CrE|F`HvBnA|JtHtE`EdARCcKJu@YcARcA@cB"
           }
         ],
-        "walk": [
-          {
-            "id": 18995952437,
-            "date": "2026-06-20",
-            "polyline": "kffeI`qsPFj@b@tBVrBD~@B~AFJNNBFB^AVMr@UjBO^A\\BLBBDEFKRo@Ti@HIJCBC^gAr@aA\\SJKl@[PQlAe@TW|@c@`@[TG`@c@FEJATBTHRDj@\\bAXXVPDl@`@f@DPFnA?dAGZOVKPMP[D?FBJPb@XBBN@FDNRh@fAFZj@pAJ^Fd@HPDb@N\\Jj@\\~@Fr@Jb@T\\Lf@RTLr@Nh@@DJHNl@r@zA|@nATVPXRLd@j@XNl@h@RVRJVZXR`AbAZ^FLb@ZR\\~@fALVn@~@Zr@VTb@p@TThAdB`B`Db@n@d@`ARVxAzCTx@z@pBH`@R`@V|@j@rANd@\\z@"
-          },
-          {
-            "id": 18799572789,
-            "date": "2026-06-05",
-            "polyline": "cwtcIp`zP@iFCeBDsCAy@DeABwB?mAEw@JwBA{@D{BAg@Da@JYAMKWMcBBqAEk@Ak@BoNFaA?uALk@E{AHo@Co@\\iATk@Ns@BCD??FFJSIC`@I\\Wt@Wx@?l@Ef@@vACPGRUHMEOMKAu@Hq@Ay@Ya@[c@o@_CeEu@kAOa@@a@Km@A]Q]QMUCWJMJQ@i@Ss@m@]g@WYs@qAo@cCOe@Ii@O{@QsBQw@YeCKk@Gc@GkAFc@EQCGUEg@u@oA{@c@a@k@Y_@Ym@KYWW]{@c@KKEWD{AReCI_@@MVyBJyAHi@FgAHk@JkBTcBDk@ToAHq@VeAPyAj@wCXkA^iBV_BRcA@[AAWEu@OkAQc@SOc@KI[Bi@Kc@BWGo@F{@?kCN"
-          },
-          {
-            "id": 18793466813,
-            "date": "2026-06-05",
-            "polyline": "ebvcIfgtPRA\\F|@D`@Pd@Nz@JZHZDJFBNy@dFgA~EY~AWhBMf@SlAU|BUjBWpDIb@OrBM~BBf@SrB?nBJNbAh@JRLJj@@RCb@r@d@\\VLxAjAh@t@PFBDBTCh@^pD^pCp@pEP~@VdATl@z@|Ar@|@n@j@HJJ^?VPh@RlADf@ChADR?HSf@g@tCK`B@RJ|@Nl@T`@zBbDTRVLRd@RJ^j@Vr@p@^X`@VAVJbAr@`@Hh@b@RBJPBN@|@Ld@PJBDDR?XH`@KbAGbDD`ACj@Gn@?fCE`F@dBElAB~ACz@Dx@En@@tJBpAFdA@~B@FFDR?d@BpB@n@BRA"
-          }
-        ],
         "rowing": [
           {
             "id": 18247373153,
@@ -4317,6 +4344,63 @@
         ]
       },
       "regionsByBucket": {
+        "walk": [
+          {
+            "id": "region-0",
+            "label": "Chester",
+            "center": {
+              "lat": 53.199599,
+              "lng": -2.9103895
+            },
+            "bounds": {
+              "south": 53.195235,
+              "west": -2.926758,
+              "north": 53.203963,
+              "east": -2.894021
+            },
+            "activityIds": [
+              18799572789,
+              18793466813
+            ],
+            "count": 2
+          },
+          {
+            "id": "region-1",
+            "label": "Guildford",
+            "center": {
+              "lat": 51.314453,
+              "lng": -0.473823
+            },
+            "bounds": {
+              "south": 51.314453,
+              "west": -0.473823,
+              "north": 51.314453,
+              "east": -0.473823
+            },
+            "activityIds": [
+              21511522114
+            ],
+            "count": 1
+          },
+          {
+            "id": "region-2",
+            "label": "Liverpool",
+            "center": {
+              "lat": 53.449709,
+              "lng": -2.888536
+            },
+            "bounds": {
+              "south": 53.449709,
+              "west": -2.888536,
+              "north": 53.449709,
+              "east": -2.888536
+            },
+            "activityIds": [
+              18995952437
+            ],
+            "count": 1
+          }
+        ],
         "run": [
           {
             "id": "region-0",
@@ -4695,45 +4779,6 @@
             "count": 1
           }
         ],
-        "walk": [
-          {
-            "id": "region-0",
-            "label": "Chester",
-            "center": {
-              "lat": 53.199599,
-              "lng": -2.9103895
-            },
-            "bounds": {
-              "south": 53.195235,
-              "west": -2.926758,
-              "north": 53.203963,
-              "east": -2.894021
-            },
-            "activityIds": [
-              18799572789,
-              18793466813
-            ],
-            "count": 2
-          },
-          {
-            "id": "region-1",
-            "label": "Liverpool",
-            "center": {
-              "lat": 53.449709,
-              "lng": -2.888536
-            },
-            "bounds": {
-              "south": 53.449709,
-              "west": -2.888536,
-              "north": 53.449709,
-              "east": -2.888536
-            },
-            "activityIds": [
-              18995952437
-            ],
-            "count": 1
-          }
-        ],
         "rowing": [
           {
             "id": "region-0",
@@ -4796,16 +4841,225 @@
         }
       }
     },
-    "all": {
+    "2027": {
       "summary": {
-        "activities": 155,
-        "runDistanceKm": 642.4,
-        "runs": 94,
-        "rides": 32,
-        "hikes": 4,
-        "dateRange": "10 Jun 2024 – 26 Dec 2026"
+        "activities": 1,
+        "runDistanceKm": 6,
+        "runs": 1,
+        "rides": 0,
+        "hikes": 0,
+        "dateRange": "1 Jan 2027 – 1 Jan 2027"
       },
       "heatmap": [
+        {
+          "date": "2027-01-01",
+          "sport": "Run"
+        }
+      ],
+      "activityLog": [
+        {
+          "id": 21542448318,
+          "name": "Happy New Year! Parkrun 36 (R)",
+          "type": "Run",
+          "date": "2027-01-01",
+          "distanceKm": 6.03,
+          "movingTime": "27m",
+          "movingTimeSec": 1656,
+          "pace": "4:35",
+          "elevationM": 66
+        }
+      ],
+      "running": {
+        "furthest": {
+          "value": "6.03 km",
+          "sub": "Happy New Year! Parkrun 36 (R) · 1 Jan 2027"
+        },
+        "distancePbs": [
+          {
+            "id": "5k",
+            "label": "Quickest 5k",
+            "value": "22:35",
+            "pace": "4:31 /km",
+            "sub": "Happy New Year! Parkrun 36 (R) · 1 Jan 2027"
+          },
+          {
+            "id": "10k",
+            "label": "Quickest 10k",
+            "value": "—",
+            "pace": "—",
+            "sub": "No Strava best effort at this distance yet"
+          },
+          {
+            "id": "10mile",
+            "label": "Quickest 10 mile",
+            "value": "—",
+            "pace": "—",
+            "sub": "No Strava best effort at this distance yet"
+          },
+          {
+            "id": "half",
+            "label": "Quickest half marathon",
+            "value": "—",
+            "pace": "—",
+            "sub": "No Strava best effort at this distance yet"
+          },
+          {
+            "id": "marathon",
+            "label": "Quickest marathon",
+            "value": "—",
+            "pace": "—",
+            "sub": "No Strava best effort at this distance yet"
+          }
+        ],
+        "totalTime": {
+          "value": "27m",
+          "sub": "Across 1 runs · 6.0 km total"
+        },
+        "shoeWear": {
+          "loggedKm": 6,
+          "lifeKm": 800,
+          "percent": 1
+        }
+      },
+      "groups": [
+        {
+          "id": "parkrun",
+          "name": "Parkrun",
+          "schedule": "Saturdays",
+          "runs": 1,
+          "totalDistanceKm": 6.03,
+          "avgDistanceKm": 6.03,
+          "avgPacePerKm": "4:35",
+          "fastestPacePerKm": "4:35",
+          "totalElevationM": 66,
+          "lastRun": "1 Jan 2027"
+        },
+        {
+          "id": "chstr",
+          "name": "CHSTR",
+          "schedule": "Mondays",
+          "runs": 0,
+          "totalDistanceKm": 0,
+          "avgDistanceKm": 0,
+          "avgPacePerKm": "—",
+          "fastestPacePerKm": "—",
+          "totalElevationM": 0,
+          "lastRun": null
+        },
+        {
+          "id": "rcic",
+          "name": "RCIC",
+          "schedule": "Thursdays",
+          "runs": 0,
+          "totalDistanceKm": 0,
+          "avgDistanceKm": 0,
+          "avgPacePerKm": "—",
+          "fastestPacePerKm": "—",
+          "totalElevationM": 0,
+          "lastRun": null
+        }
+      ],
+      "pointsByBucket": {
+        "run": [
+          {
+            "id": 21542448318,
+            "lat": 51.444108,
+            "lng": -0.293629,
+            "name": "Happy New Year! Parkrun 36 (R)",
+            "date": "2027-01-01"
+          }
+        ]
+      },
+      "routesByBucket": {
+        "run": [
+          {
+            "id": 21542448318,
+            "date": "2027-01-01",
+            "polyline": "w|~xHtox@c@L_AFs@LcBAw@LwCLo@H_@@a@Fs@?SHm@t@WR[Nm@Lq@h@KDM@QG_@Wa@Ma@EOKq@uAeC}Dc@aA_@i@{@sBSg@AKFDRd@l@zAv@jAd@dAf@n@x@pAPRNJf@Dh@?^MTBFADIBO^_EXcCNaAb@uEv@sMV_M?eCCaAIoAGwCM{BMcAa@mBy@}CYsAUw@i@{BkA_Hy@wFUoBa@wEOiA_AkIq@iHw@mMUyIEgIEs@GYGKICgABiAA_Fc@qBMoBG}A@M@KHMb@S`Bg@lCGt@VjDRnBTbEFnBFdABnECbCAtCEf@QhAD~AObFInHK|BDjGMbBCrABf@BxBDVFTNRHD\\HLP^bBL\\@P?~BLtBItAJ~AEZa@n@IZEv@DnABRFPl@x@RFn@AJFDPFv@J^p@~@v@|Ad@l@x@xAn@z@^z@b@n@t@`B^~@\\rARhA~@dD|@bCfAxB"
+          }
+        ]
+      },
+      "regionsByBucket": {
+        "run": [
+          {
+            "id": "region-0",
+            "label": "Greater London",
+            "center": {
+              "lat": 51.444108,
+              "lng": -0.293629
+            },
+            "bounds": {
+              "south": 51.444108,
+              "west": -0.293629,
+              "north": 51.444108,
+              "east": -0.293629
+            },
+            "activityIds": [
+              21542448318
+            ],
+            "count": 1
+          }
+        ]
+      },
+      "cycling": {
+        "furthest": {
+          "value": "—",
+          "sub": "None logged"
+        },
+        "longestTime": {
+          "value": "—",
+          "sub": "None logged"
+        },
+        "totalTime": {
+          "value": "0m",
+          "sub": "Across 0 rides"
+        },
+        "totalDistance": {
+          "value": "0.0 km",
+          "sub": "0 rides logged"
+        }
+      },
+      "hiking": {
+        "highestElevation": {
+          "value": "—",
+          "sub": "None logged"
+        },
+        "favouriteLocation": {
+          "value": "—",
+          "sub": "None logged"
+        },
+        "furthest": {
+          "value": "—",
+          "sub": "None logged"
+        },
+        "totalTime": {
+          "value": "0m",
+          "sub": "Across 0 hikes"
+        },
+        "totalDistance": {
+          "value": "0.0 km",
+          "sub": "0 hikes logged"
+        }
+      }
+    },
+    "all": {
+      "summary": {
+        "activities": 157,
+        "runDistanceKm": 648.4,
+        "runs": 95,
+        "rides": 32,
+        "hikes": 4,
+        "dateRange": "10 Jun 2024 – 1 Jan 2027"
+      },
+      "heatmap": [
+        {
+          "date": "2027-01-01",
+          "sport": "Run"
+        },
+        {
+          "date": "2026-12-29",
+          "sport": "Walk"
+        },
         {
           "date": "2026-12-26",
           "sport": "Run"
@@ -5428,6 +5682,28 @@
         }
       ],
       "activityLog": [
+        {
+          "id": 21542448318,
+          "name": "Happy New Year! Parkrun 36 (R)",
+          "type": "Run",
+          "date": "2027-01-01",
+          "distanceKm": 6.03,
+          "movingTime": "27m",
+          "movingTimeSec": 1656,
+          "pace": "4:35",
+          "elevationM": 66
+        },
+        {
+          "id": 21511522114,
+          "name": "Wisley with Mum",
+          "type": "Walk",
+          "date": "2026-12-29",
+          "distanceKm": 4.2,
+          "movingTime": "1h 05m",
+          "movingTimeSec": 3921,
+          "pace": "15:34",
+          "elevationM": 34
+        },
         {
           "id": 21470415534,
           "name": "Boxing Day Parkrun 35 (H)",
@@ -7177,13 +7453,13 @@
           }
         ],
         "totalTime": {
-          "value": "64h 39m",
-          "sub": "Across 94 runs · 642.4 km total"
+          "value": "65h 06m",
+          "sub": "Across 95 runs · 648.4 km total"
         },
         "shoeWear": {
-          "loggedKm": 642.4,
+          "loggedKm": 648.4,
           "lifeKm": 800,
-          "percent": 80
+          "percent": 81
         }
       },
       "groups": [
@@ -7191,13 +7467,13 @@
           "id": "parkrun",
           "name": "Parkrun",
           "schedule": "Saturdays",
-          "runs": 35,
-          "totalDistanceKm": 177.67,
-          "avgDistanceKm": 5.08,
-          "avgPacePerKm": "5:18",
+          "runs": 36,
+          "totalDistanceKm": 183.7,
+          "avgDistanceKm": 5.1,
+          "avgPacePerKm": "5:17",
           "fastestPacePerKm": "4:35",
-          "totalElevationM": 1435,
-          "lastRun": "26 Dec 2026"
+          "totalElevationM": 1501,
+          "lastRun": "1 Jan 2027"
         },
         {
           "id": "chstr",
@@ -7226,6 +7502,13 @@
       ],
       "pointsByBucket": {
         "run": [
+          {
+            "id": 21542448318,
+            "lat": 51.444108,
+            "lng": -0.293629,
+            "name": "Happy New Year! Parkrun 36 (R)",
+            "date": "2027-01-01"
+          },
           {
             "id": 21470415534,
             "lat": 51.366607,
@@ -7885,6 +8168,36 @@
             "date": "2024-06-15"
           }
         ],
+        "walk": [
+          {
+            "id": 21511522114,
+            "lat": 51.314453,
+            "lng": -0.473823,
+            "name": "Wisley with Mum",
+            "date": "2026-12-29"
+          },
+          {
+            "id": 18995952437,
+            "lat": 53.449709,
+            "lng": -2.888536,
+            "name": "Lunch Walk",
+            "date": "2026-06-20"
+          },
+          {
+            "id": 18799572789,
+            "lat": 53.195235,
+            "lng": -2.926758,
+            "name": "Afternoon Walk",
+            "date": "2026-06-05"
+          },
+          {
+            "id": 18793466813,
+            "lat": 53.203963,
+            "lng": -2.894021,
+            "name": "Morning Walk",
+            "date": "2026-06-05"
+          }
+        ],
         "hike": [
           {
             "id": 21152325791,
@@ -8141,29 +8454,6 @@
             "date": "2024-06-10"
           }
         ],
-        "walk": [
-          {
-            "id": 18995952437,
-            "lat": 53.449709,
-            "lng": -2.888536,
-            "name": "Lunch Walk",
-            "date": "2026-06-20"
-          },
-          {
-            "id": 18799572789,
-            "lat": 53.195235,
-            "lng": -2.926758,
-            "name": "Afternoon Walk",
-            "date": "2026-06-05"
-          },
-          {
-            "id": 18793466813,
-            "lat": 53.203963,
-            "lng": -2.894021,
-            "name": "Morning Walk",
-            "date": "2026-06-05"
-          }
-        ],
         "rowing": [
           {
             "id": 18247373153,
@@ -8176,6 +8466,11 @@
       },
       "routesByBucket": {
         "run": [
+          {
+            "id": 21542448318,
+            "date": "2027-01-01",
+            "polyline": "w|~xHtox@c@L_AFs@LcBAw@LwCLo@H_@@a@Fs@?SHm@t@WR[Nm@Lq@h@KDM@QG_@Wa@Ma@EOKq@uAeC}Dc@aA_@i@{@sBSg@AKFDRd@l@zAv@jAd@dAf@n@x@pAPRNJf@Dh@?^MTBFADIBO^_EXcCNaAb@uEv@sMV_M?eCCaAIoAGwCM{BMcAa@mBy@}CYsAUw@i@{BkA_Hy@wFUoBa@wEOiA_AkIq@iHw@mMUyIEgIEs@GYGKICgABiAA_Fc@qBMoBG}A@M@KHMb@S`Bg@lCGt@VjDRnBTbEFnBFdABnECbCAtCEf@QhAD~AObFInHK|BDjGMbBCrABf@BxBDVFTNRHD\\HLP^bBL\\@P?~BLtBItAJ~AEZa@n@IZEv@DnABRFPl@x@RFn@AJFDPFv@J^p@~@v@|Ad@l@x@xAn@z@^z@b@n@t@`B^~@\\rARhA~@dD|@bCfAxB"
+          },
           {
             "id": 21470415534,
             "date": "2026-12-26",
@@ -8647,6 +8942,28 @@
             "polyline": "ch|dItb`QV~C@NBDRzAB\\HBTMd@SXSTEf@STETQ@SGYGo@Mw@]cDK_BQoAAu@[sBKsAYyBEaA[yBC_@ScBEKECI@UEUFMIIAs@@IBIPUbACRAt@L`ADRDxADb@Lf@TpBR`Dz@pGXfEH\\@^J`AFLL?VSb@Mr@]n@QVSBMAQMq@QmB"
           }
         ],
+        "walk": [
+          {
+            "id": 21511522114,
+            "date": "2026-12-29",
+            "polyline": "k`exHvh{AJ?DLAHOLCJRbABXFDXMNFHLFVNbAB@VSH@r@bAj@tARdAV~BNPHRV~@~BfDRRf@|@~@rA\\p@Hh@@n@APQbACd@EHICOOMUWUQ_@[Gc@m@a@[iBmBHa@C]K?MBMIMAMFGf@EPIDUAMDMLQ^G@GAWYQAIBKJSd@WXG@GAYQKBQ`@MLDj@A|AGf@M^a@l@OJ]JM@[A[OQMEKMmADIL@DAE]@SHCL?FAK_@Aa@E?IPKCGIAWCAUVMHE?EGC@AFB\\DFH@DHDEAICGICEK?MHSE[UJ_@JE?CEIe@?MDGTIBECWQi@UKIKEAq@LQ@KGUg@Og@IkAEoBQQQgAA]@]@u@CQYm@OMUc@QMUe@I[MWg@q@_@Q]g@YWUA[FG?k@EWMG?GDW\\EBS@m@Tc@?OEYDuAp@y@T]P}@p@g@R[RUFU?GBUb@Kb@IJs@To@d@KVIbAQPMXMJODUCYMMWCi@DW`@}@FEXGTQFOLg@LUTOz@SLI`@c@X@\\CBEB[JMHYFGH?HHT^JXFFlAu@h@QTCNQd@MRO^IN@PH`@I`@QP@FAHIP]JEZLRBJ?RDl@EJ@j@r@d@Zv@dAD?NSTMLMLE"
+          },
+          {
+            "id": 18995952437,
+            "date": "2026-06-20",
+            "polyline": "kffeI`qsPFj@b@tBVrBD~@B~AFJNNBFB^AVMr@UjBO^A\\BLBBDEFKRo@Ti@HIJCBC^gAr@aA\\SJKl@[PQlAe@TW|@c@`@[TG`@c@FEJATBTHRDj@\\bAXXVPDl@`@f@DPFnA?dAGZOVKPMP[D?FBJPb@XBBN@FDNRh@fAFZj@pAJ^Fd@HPDb@N\\Jj@\\~@Fr@Jb@T\\Lf@RTLr@Nh@@DJHNl@r@zA|@nATVPXRLd@j@XNl@h@RVRJVZXR`AbAZ^FLb@ZR\\~@fALVn@~@Zr@VTb@p@TThAdB`B`Db@n@d@`ARVxAzCTx@z@pBH`@R`@V|@j@rANd@\\z@"
+          },
+          {
+            "id": 18799572789,
+            "date": "2026-06-05",
+            "polyline": "cwtcIp`zP@iFCeBDsCAy@DeABwB?mAEw@JwBA{@D{BAg@Da@JYAMKWMcBBqAEk@Ak@BoNFaA?uALk@E{AHo@Co@\\iATk@Ns@BCD??FFJSIC`@I\\Wt@Wx@?l@Ef@@vACPGRUHMEOMKAu@Hq@Ay@Ya@[c@o@_CeEu@kAOa@@a@Km@A]Q]QMUCWJMJQ@i@Ss@m@]g@WYs@qAo@cCOe@Ii@O{@QsBQw@YeCKk@Gc@GkAFc@EQCGUEg@u@oA{@c@a@k@Y_@Ym@KYWW]{@c@KKEWD{AReCI_@@MVyBJyAHi@FgAHk@JkBTcBDk@ToAHq@VeAPyAj@wCXkA^iBV_BRcA@[AAWEu@OkAQc@SOc@KI[Bi@Kc@BWGo@F{@?kCN"
+          },
+          {
+            "id": 18793466813,
+            "date": "2026-06-05",
+            "polyline": "ebvcIfgtPRA\\F|@D`@Pd@Nz@JZHZDJFBNy@dFgA~EY~AWhBMf@SlAU|BUjBWpDIb@OrBM~BBf@SrB?nBJNbAh@JRLJj@@RCb@r@d@\\VLxAjAh@t@PFBDBTCh@^pD^pCp@pEP~@VdATl@z@|Ar@|@n@j@HJJ^?VPh@RlADf@ChADR?HSf@g@tCK`B@RJ|@Nl@T`@zBbDTRVLRd@RJ^j@Vr@p@^X`@VAVJbAr@`@Hh@b@RBJPBN@|@Ld@PJBDDR?XH`@KbAGbDD`ACj@Gn@?fCE`F@dBElAB~ACz@Dx@En@@tJBpAFdA@~B@FFDR?d@BpB@n@BRA"
+          }
+        ],
         "hike": [
           {
             "id": 21152325791,
@@ -8831,23 +9148,6 @@
             "polyline": "soaeInm}P`AtBLPLIzAmB`@_@|@k@nB{@NAT^VED@Fz@JJF?BDBVRhAHbAHtC@hBHrAd@lFbArFVpBNj@Vb@DJ?\\KZAXBJDBRJ@HFJ@z@DFhAjAt@pAlAhBdArAlC|Dr@z@h@x@zApBd@r@`ArBN`@z@|Cx@pERl@Xh@T`AR^^zAHFH@TAz@m@bDgAv@a@fCaA`@K`@ORKTO~Ao@bDo@ZAFDJ\\Bn@DvEJ|CfAnNLfCd@rCN~ACN?LRb@Hv@Gz@Bd@@zAV|GH`Eh@xNp@vGZpCDh@Nz@B\\Pj@JhADZDvAHjA\\jBFnAAbADfDA~@?Fj@@?@CtFSdL?vABv@JVXTrDfAx@`@d@d@TF^TJBX@JAn@SRANINM^QjB{A`@a@VQl@SN@TFHb@JhALlANtCHVHB`@On@e@DUNQGMFS@y@GJAHGUADHdAJRI^OPEAEEGSHb@did@svOtBqAr@Of@A^O\\OZUx@c@t@o@X[hBoAhAq@VKTGzBgAh@M`@Ot@_@dBy@v@S@@KHW@WHOHUBc@Ni@VGFa@NE?Sg@EB?LJRH`@HHR^j@`CJr@`@tBv@fCDBN?r@E\\KXSF]PIHID?RTNJFLDrABDP@DFJb@FJ\\\\p@|@\\l@`@fAtApFn@`Db@hCR\\FZEr@BtDWhIBtAHz@DLFHVPFAEA?B\\^DFT~@TVf@DrAArAKvACtBHN?NBtCr@^LpA|@j@j@j@^n@dAPHFRBL?z@NxAxAfLh@fCh@rAx@vA^f@|@n@ZLLBz@WP?HFV`@A|@J`@HLlAxAfAtBv@pAX^h@^j@R\\?bAMD?DDDp@D\\Dx@IbIG|B@d@Fz@CnH@pKAvKCPANH`BE`P@jBTtDBjAD`@PRTFjB@"
           }
         ],
-        "walk": [
-          {
-            "id": 18995952437,
-            "date": "2026-06-20",
-            "polyline": "kffeI`qsPFj@b@tBVrBD~@B~AFJNNBFB^AVMr@UjBO^A\\BLBBDEFKRo@Ti@HIJCBC^gAr@aA\\SJKl@[PQlAe@TW|@c@`@[TG`@c@FEJATBTHRDj@\\bAXXVPDl@`@f@DPFnA?dAGZOVKPMP[D?FBJPb@XBBN@FDNRh@fAFZj@pAJ^Fd@HPDb@N\\Jj@\\~@Fr@Jb@T\\Lf@RTLr@Nh@@DJHNl@r@zA|@nATVPXRLd@j@XNl@h@RVRJVZXR`AbAZ^FLb@ZR\\~@fALVn@~@Zr@VTb@p@TThAdB`B`Db@n@d@`ARVxAzCTx@z@pBH`@R`@V|@j@rANd@\\z@"
-          },
-          {
-            "id": 18799572789,
-            "date": "2026-06-05",
-            "polyline": "cwtcIp`zP@iFCeBDsCAy@DeABwB?mAEw@JwBA{@D{BAg@Da@JYAMKWMcBBqAEk@Ak@BoNFaA?uALk@E{AHo@Co@\\iATk@Ns@BCD??FFJSIC`@I\\Wt@Wx@?l@Ef@@vACPGRUHMEOMKAu@Hq@Ay@Ya@[c@o@_CeEu@kAOa@@a@Km@A]Q]QMUCWJMJQ@i@Ss@m@]g@WYs@qAo@cCOe@Ii@O{@QsBQw@YeCKk@Gc@GkAFc@EQCGUEg@u@oA{@c@a@k@Y_@Ym@KYWW]{@c@KKEWD{AReCI_@@MVyBJyAHi@FgAHk@JkBTcBDk@ToAHq@VeAPyAj@wCXkA^iBV_BRcA@[AAWEu@OkAQc@SOc@KI[Bi@Kc@BWGo@F{@?kCN"
-          },
-          {
-            "id": 18793466813,
-            "date": "2026-06-05",
-            "polyline": "ebvcIfgtPRA\\F|@D`@Pd@Nz@JZHZDJFBNy@dFgA~EY~AWhBMf@SlAU|BUjBWpDIb@OrBM~BBf@SrB?nBJNbAh@JRLJj@@RCb@r@d@\\VLxAjAh@t@PFBDBTCh@^pD^pCp@pEP~@VdATl@z@|Ar@|@n@j@HJJ^?VPh@RlADf@ChADR?HSf@g@tCK`B@RJ|@Nl@T`@zBbDTRVLRd@RJ^j@Vr@p@^X`@VAVJbAr@`@Hh@b@RBJPBN@|@Ld@PJBDDR?XH`@KbAGbDD`ACj@Gn@?fCE`F@dBElAB~ACz@Dx@En@@tJBpAFdA@~B@FFDR?d@BpB@n@BRA"
-          }
-        ],
         "rowing": [
           {
             "id": 18247373153,
@@ -9020,19 +9320,20 @@
             "id": "region-4",
             "label": "Greater London",
             "center": {
-              "lat": 51.407712,
-              "lng": -0.345591
+              "lat": 51.42591,
+              "lng": -0.31960999999999995
             },
             "bounds": {
               "south": 51.407712,
               "west": -0.345591,
-              "north": 51.407712,
-              "east": -0.345591
+              "north": 51.444108,
+              "east": -0.293629
             },
             "activityIds": [
+              21542448318,
               21461345027
             ],
-            "count": 1
+            "count": 2
           },
           {
             "id": "region-5",
@@ -9085,6 +9386,63 @@
             },
             "activityIds": [
               19095753021
+            ],
+            "count": 1
+          }
+        ],
+        "walk": [
+          {
+            "id": "region-0",
+            "label": "Chester",
+            "center": {
+              "lat": 53.199599,
+              "lng": -2.9103895
+            },
+            "bounds": {
+              "south": 53.195235,
+              "west": -2.926758,
+              "north": 53.203963,
+              "east": -2.894021
+            },
+            "activityIds": [
+              18799572789,
+              18793466813
+            ],
+            "count": 2
+          },
+          {
+            "id": "region-1",
+            "label": "Guildford",
+            "center": {
+              "lat": 51.314453,
+              "lng": -0.473823
+            },
+            "bounds": {
+              "south": 51.314453,
+              "west": -0.473823,
+              "north": 51.314453,
+              "east": -0.473823
+            },
+            "activityIds": [
+              21511522114
+            ],
+            "count": 1
+          },
+          {
+            "id": "region-2",
+            "label": "Liverpool",
+            "center": {
+              "lat": 53.449709,
+              "lng": -2.888536
+            },
+            "bounds": {
+              "south": 53.449709,
+              "west": -2.888536,
+              "north": 53.449709,
+              "east": -2.888536
+            },
+            "activityIds": [
+              18995952437
             ],
             "count": 1
           }
@@ -9282,45 +9640,6 @@
             "count": 1
           }
         ],
-        "walk": [
-          {
-            "id": "region-0",
-            "label": "Chester",
-            "center": {
-              "lat": 53.199599,
-              "lng": -2.9103895
-            },
-            "bounds": {
-              "south": 53.195235,
-              "west": -2.926758,
-              "north": 53.203963,
-              "east": -2.894021
-            },
-            "activityIds": [
-              18799572789,
-              18793466813
-            ],
-            "count": 2
-          },
-          {
-            "id": "region-1",
-            "label": "Liverpool",
-            "center": {
-              "lat": 53.449709,
-              "lng": -2.888536
-            },
-            "bounds": {
-              "south": 53.449709,
-              "west": -2.888536,
-              "north": 53.449709,
-              "east": -2.888536
-            },
-            "activityIds": [
-              18995952437
-            ],
-            "count": 1
-          }
-        ],
         "rowing": [
           {
             "id": "region-0",
@@ -9386,7 +9705,8 @@
   },
   "availableYears": [
     2024,
-    2026
+    2026,
+    2027
   ],
-  "currentYear": 2026
+  "currentYear": 2027
 }
