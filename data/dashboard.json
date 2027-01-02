@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T18:00:24.727Z",
+  "generatedAt": "2027-01-02T12:21:41.327Z",
   "athlete": {
     "name": "Ben Madelin",
     "location": "Chester, United Kingdom",
@@ -15,14 +15,14 @@
         "id": "easy",
         "label": "Easy runs",
         "expected": "2–2 easy runs",
-        "actual": "0 easy · 1 total runs",
-        "status": "pending"
+        "actual": "0 easy · 2 total runs",
+        "status": "met"
       },
       {
         "id": "speed",
         "label": "Speed / tempo",
         "expected": "1 speed or tempo session",
-        "actual": "1 session(s): Happy New Year! Parkrun 36 (R)",
+        "actual": "2 session(s): Parkrun 37 (A), Happy New Year! Parkrun 36 (R)",
         "status": "met"
       },
       {
@@ -36,7 +36,7 @@
         "id": "rest",
         "label": "Rest days",
         "expected": "≥ 1 rest / cross-train days",
-        "actual": "5 rest day(s)",
+        "actual": "4 rest day(s)",
         "status": "met"
       }
     ]
@@ -4843,20 +4843,35 @@
     },
     "2027": {
       "summary": {
-        "activities": 1,
-        "runDistanceKm": 6,
-        "runs": 1,
+        "activities": 2,
+        "runDistanceKm": 11.5,
+        "runs": 2,
         "rides": 0,
         "hikes": 0,
-        "dateRange": "1 Jan 2027 – 1 Jan 2027"
+        "dateRange": "1 Jan 2027 – 2 Jan 2027"
       },
       "heatmap": [
+        {
+          "date": "2027-01-02",
+          "sport": "Run"
+        },
         {
           "date": "2027-01-01",
           "sport": "Run"
         }
       ],
       "activityLog": [
+        {
+          "id": 21553849651,
+          "name": "Parkrun 37 (A)",
+          "type": "Run",
+          "date": "2027-01-02",
+          "distanceKm": 5.45,
+          "movingTime": "26m",
+          "movingTimeSec": 1562,
+          "pace": "4:47",
+          "elevationM": 100
+        },
         {
           "id": 21542448318,
           "name": "Happy New Year! Parkrun 36 (R)",
@@ -4912,11 +4927,11 @@
           }
         ],
         "totalTime": {
-          "value": "27m",
-          "sub": "Across 1 runs · 6.0 km total"
+          "value": "53m",
+          "sub": "Across 2 runs · 11.5 km total"
         },
         "shoeWear": {
-          "loggedKm": 6,
+          "loggedKm": 11.5,
           "lifeKm": 800,
           "percent": 1
         }
@@ -4926,13 +4941,13 @@
           "id": "parkrun",
           "name": "Parkrun",
           "schedule": "Saturdays",
-          "runs": 1,
-          "totalDistanceKm": 6.03,
-          "avgDistanceKm": 6.03,
-          "avgPacePerKm": "4:35",
+          "runs": 2,
+          "totalDistanceKm": 11.48,
+          "avgDistanceKm": 5.74,
+          "avgPacePerKm": "4:40",
           "fastestPacePerKm": "4:35",
-          "totalElevationM": 66,
-          "lastRun": "1 Jan 2027"
+          "totalElevationM": 166,
+          "lastRun": "2 Jan 2027"
         },
         {
           "id": "chstr",
@@ -4962,6 +4977,13 @@
       "pointsByBucket": {
         "run": [
           {
+            "id": 21553849651,
+            "lat": 51.169932,
+            "lng": -0.845071,
+            "name": "Parkrun 37 (A)",
+            "date": "2027-01-02"
+          },
+          {
             "id": 21542448318,
             "lat": 51.444108,
             "lng": -0.293629,
@@ -4973,6 +4995,11 @@
       "routesByBucket": {
         "run": [
           {
+            "id": 21553849651,
+            "date": "2027-01-02",
+            "polyline": "a`iwHbncDf@qDV{@R[?UI}@Kk@Gu@GgBBKFIf@I`AgMGwAS_C[aCWyAi@gBIc@@_AFuAPuA?[GY[u@Kq@SaGYoDCs@FQLIr@Qj@Aj@Hn@\\^VT`@\\dAr@bEXxBNzALvBPlBf@lFNzBBjAGvAOzAGRW^ENMbA]fBa@fBKTY`@c@TUXQD_@@QEKMSe@IGa@EMIIMC]BmA[cBGcAOqAISWIIICGMmAIoAW}BEKECKB[RWVi@p@KHWFiAHmCCgCS]MgAy@eAg@a@Ms@Iu@?_AHcCh@YJaAh@WHg@F[A_@Oc@Y_As@c@c@cAmAy@oAu@}@sDiD[]SYAO?GLQ~@]^SfAcAj@_@TWLYB_@OkABQJKhAU~@a@v@OrCCPIr@e@j@k@|BkCdAuALYRiAHQDCN@VVvA`DrAhCv@tBLL`@N\\DbABdAAn@Sj@KlBg@pAYj@Q^Gv@Y`AUVAf@H\\Nz@n@PTVn@Nj@f@xCj@|D^rFl@~FPxBBv@EpAUzBEVU\\EJKt@"
+          },
+          {
             "id": 21542448318,
             "date": "2027-01-01",
             "polyline": "w|~xHtox@c@L_AFs@LcBAw@LwCLo@H_@@a@Fs@?SHm@t@WR[Nm@Lq@h@KDM@QG_@Wa@Ma@EOKq@uAeC}Dc@aA_@i@{@sBSg@AKFDRd@l@zAv@jAd@dAf@n@x@pAPRNJf@Dh@?^MTBFADIBO^_EXcCNaAb@uEv@sMV_M?eCCaAIoAGwCM{BMcAa@mBy@}CYsAUw@i@{BkA_Hy@wFUoBa@wEOiA_AkIq@iHw@mMUyIEgIEs@GYGKICgABiAA_Fc@qBMoBG}A@M@KHMb@S`Bg@lCGt@VjDRnBTbEFnBFdABnECbCAtCEf@QhAD~AObFInHK|BDjGMbBCrABf@BxBDVFTNRHD\\HLP^bBL\\@P?~BLtBItAJ~AEZa@n@IZEv@DnABRFPl@x@RFn@AJFDPFv@J^p@~@v@|Ad@l@x@xAn@z@^z@b@n@t@`B^~@\\rARhA~@dD|@bCfAxB"
@@ -4983,6 +5010,24 @@
         "run": [
           {
             "id": "region-0",
+            "label": "East Hampshire",
+            "center": {
+              "lat": 51.169932,
+              "lng": -0.845071
+            },
+            "bounds": {
+              "south": 51.169932,
+              "west": -0.845071,
+              "north": 51.169932,
+              "east": -0.845071
+            },
+            "activityIds": [
+              21553849651
+            ],
+            "count": 1
+          },
+          {
+            "id": "region-1",
             "label": "Greater London",
             "center": {
               "lat": 51.444108,
@@ -5044,14 +5089,18 @@
     },
     "all": {
       "summary": {
-        "activities": 157,
-        "runDistanceKm": 648.4,
-        "runs": 95,
+        "activities": 158,
+        "runDistanceKm": 653.8,
+        "runs": 96,
         "rides": 32,
         "hikes": 4,
-        "dateRange": "10 Jun 2024 – 1 Jan 2027"
+        "dateRange": "10 Jun 2024 – 2 Jan 2027"
       },
       "heatmap": [
+        {
+          "date": "2027-01-02",
+          "sport": "Run"
+        },
         {
           "date": "2027-01-01",
           "sport": "Run"
@@ -5682,6 +5731,17 @@
         }
       ],
       "activityLog": [
+        {
+          "id": 21553849651,
+          "name": "Parkrun 37 (A)",
+          "type": "Run",
+          "date": "2027-01-02",
+          "distanceKm": 5.45,
+          "movingTime": "26m",
+          "movingTimeSec": 1562,
+          "pace": "4:47",
+          "elevationM": 100
+        },
         {
           "id": 21542448318,
           "name": "Happy New Year! Parkrun 36 (R)",
@@ -7453,13 +7513,13 @@
           }
         ],
         "totalTime": {
-          "value": "65h 06m",
-          "sub": "Across 95 runs · 648.4 km total"
+          "value": "65h 32m",
+          "sub": "Across 96 runs · 653.8 km total"
         },
         "shoeWear": {
-          "loggedKm": 648.4,
+          "loggedKm": 653.8,
           "lifeKm": 800,
-          "percent": 81
+          "percent": 82
         }
       },
       "groups": [
@@ -7467,13 +7527,13 @@
           "id": "parkrun",
           "name": "Parkrun",
           "schedule": "Saturdays",
-          "runs": 36,
-          "totalDistanceKm": 183.7,
-          "avgDistanceKm": 5.1,
-          "avgPacePerKm": "5:17",
+          "runs": 37,
+          "totalDistanceKm": 189.15,
+          "avgDistanceKm": 5.11,
+          "avgPacePerKm": "5:16",
           "fastestPacePerKm": "4:35",
-          "totalElevationM": 1501,
-          "lastRun": "1 Jan 2027"
+          "totalElevationM": 1601,
+          "lastRun": "2 Jan 2027"
         },
         {
           "id": "chstr",
@@ -7502,6 +7562,13 @@
       ],
       "pointsByBucket": {
         "run": [
+          {
+            "id": 21553849651,
+            "lat": 51.169932,
+            "lng": -0.845071,
+            "name": "Parkrun 37 (A)",
+            "date": "2027-01-02"
+          },
           {
             "id": 21542448318,
             "lat": 51.444108,
@@ -8467,6 +8534,11 @@
       "routesByBucket": {
         "run": [
           {
+            "id": 21553849651,
+            "date": "2027-01-02",
+            "polyline": "a`iwHbncDf@qDV{@R[?UI}@Kk@Gu@GgBBKFIf@I`AgMGwAS_C[aCWyAi@gBIc@@_AFuAPuA?[GY[u@Kq@SaGYoDCs@FQLIr@Qj@Aj@Hn@\\^VT`@\\dAr@bEXxBNzALvBPlBf@lFNzBBjAGvAOzAGRW^ENMbA]fBa@fBKTY`@c@TUXQD_@@QEKMSe@IGa@EMIIMC]BmA[cBGcAOqAISWIIICGMmAIoAW}BEKECKB[RWVi@p@KHWFiAHmCCgCS]MgAy@eAg@a@Ms@Iu@?_AHcCh@YJaAh@WHg@F[A_@Oc@Y_As@c@c@cAmAy@oAu@}@sDiD[]SYAO?GLQ~@]^SfAcAj@_@TWLYB_@OkABQJKhAU~@a@v@OrCCPIr@e@j@k@|BkCdAuALYRiAHQDCN@VVvA`DrAhCv@tBLL`@N\\DbABdAAn@Sj@KlBg@pAYj@Q^Gv@Y`AUVAf@H\\Nz@n@PTVn@Nj@f@xCj@|D^rFl@~FPxBBv@EpAUzBEVU\\EJKt@"
+          },
+          {
             "id": 21542448318,
             "date": "2027-01-01",
             "polyline": "w|~xHtox@c@L_AFs@LcBAw@LwCLo@H_@@a@Fs@?SHm@t@WR[Nm@Lq@h@KDM@QG_@Wa@Ma@EOKq@uAeC}Dc@aA_@i@{@sBSg@AKFDRd@l@zAv@jAd@dAf@n@x@pAPRNJf@Dh@?^MTBFADIBO^_EXcCNaAb@uEv@sMV_M?eCCaAIoAGwCM{BMcAa@mBy@}CYsAUw@i@{BkA_Hy@wFUoBa@wEOiA_AkIq@iHw@mMUyIEgIEs@GYGKICgABiAA_Fc@qBMoBG}A@M@KHMb@S`Bg@lCGt@VjDRnBTbEFnBFdABnECbCAtCEf@QhAD~AObFInHK|BDjGMbBCrABf@BxBDVFTNRHD\\HLP^bBL\\@P?~BLtBItAJ~AEZa@n@IZEv@DnABRFPl@x@RFn@AJFDPFv@J^p@~@v@|Ad@l@x@xAn@z@^z@b@n@t@`B^~@\\rARhA~@dD|@bCfAxB"
@@ -9337,6 +9409,24 @@
           },
           {
             "id": "region-5",
+            "label": "East Hampshire",
+            "center": {
+              "lat": 51.169932,
+              "lng": -0.845071
+            },
+            "bounds": {
+              "south": 51.169932,
+              "west": -0.845071,
+              "north": 51.169932,
+              "east": -0.845071
+            },
+            "activityIds": [
+              21553849651
+            ],
+            "count": 1
+          },
+          {
+            "id": "region-6",
             "label": "Mole Valley",
             "center": {
               "lat": 51.248323,
@@ -9354,7 +9444,7 @@
             "count": 1
           },
           {
-            "id": "region-6",
+            "id": "region-7",
             "label": "Cheshire West and Chester",
             "center": {
               "lat": 53.265486,
@@ -9372,7 +9462,7 @@
             "count": 1
           },
           {
-            "id": "region-7",
+            "id": "region-8",
             "label": "Cheshire East",
             "center": {
               "lat": 53.327703,
