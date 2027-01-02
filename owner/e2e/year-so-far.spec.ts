@@ -85,13 +85,14 @@ test.describe('year so far', () => {
 });
 
 test('All time shows lifetime highlights, for everything or one group', async ({ page }) => {
-  await chooseSport(page, 'all');
+  await mockHikes(page, [{ ...PEN_Y_GHENT_HIKE, name: 'CHSTR hill walk' }]);
+  await chooseSport(page, 'hike');
   await page.goto('#/stats');
   await page.getByRole('button', { name: 'All time' }).first().click();
   const section = page.locator('#lifetime');
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Lifetime · All sports');
-  await section.getByRole('group', { name: 'Activity group' }).getByRole('button', { name: 'Parkrun' }).click();
-  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Lifetime · Parkrun');
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Lifetime · Hiking');
+  await section.getByRole('group', { name: 'Activity group' }).getByRole('button', { name: 'CHSTR' }).click();
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('Lifetime · CHSTR');
   const designs = section.getByRole('group', { name: 'Poster design' });
   await expect(designs.getByRole('button', { name: 'Photo year' })).toHaveCount(0);
   await designs.getByRole('button', { name: 'Fireworks' }).click();
