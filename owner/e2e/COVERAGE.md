@@ -20,6 +20,7 @@ Run against the production build with the seeded sample data, at desktop and 375
 | Parkrun challenges: eight folding cards, nearest parkruns still to find, mobile fit | `parkrun-challenges.spec.ts` |
 | Lifetime highlights (All time): group chips, posters without calendar designs, mobile fit | `year-so-far.spec.ts` |
 | Year so far on Stats: totals, shape-of-my-year poster and download, monthly round-ups newest first, narrows by activity type, mobile fit | `year-so-far.spec.ts` |
+| Stats limited to one activity group (Parkrun, CHSTR, RCIC): own figures, heatmap and highlights; Everything restores the page | `year-so-far.spec.ts` |
 | Year posters and videos: photo year, photo month and big events posters, highlight choice, downloads, route and photo video players | `year-graphics.spec.ts` |
 | New year: 2027 starts empty without errors, activity types stay, last year keeps its posters | `year-graphics.spec.ts` |
 | Medal cabinet: scan a medal photo, cut it out, hang it in the honeycomb, survives a reload; mobile fit | `medal-cabinet.spec.ts` |
