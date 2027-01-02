@@ -35,6 +35,7 @@ function footer(ctx: Ctx, c: Colours, t: ShowTotals) {
     text(ctx, l, 180 + i * 360, 1790, 28, c.muted, 'center', 700, 4);
   });
 }
+const titleOf = (s: Show) => s.span ?? String(s.year);
 const line = (t: ShowTotals) => `${n0(t.km)} km   ·   ${n0(t.n)} activities   ·   ${formatHm(t.sec)}`;
 
 // ---------------------------------------------------------------- fireworks
@@ -65,8 +66,8 @@ function fireworksPoster(ctx: Ctx, s: Show, p: Palette) {
   });
   shells.forEach((q) => firework(ctx, q, 0.36));
   hills(ctx, w, h, sky.y + sky.h + 30, '#04060f');
-  text(ctx, String(s.year), w / 2, 1165, 190, c.ink, 'center', 900);
-  text(ctx, 'HAPPY NEW YEAR', w / 2, 1240, 60, c.accent, 'center', 900, 4);
+  fit(ctx, titleOf(s), w / 2, 1165, 190, 960, c.ink);
+  fit(ctx, s.span ? s.label : 'HAPPY NEW YEAR', w / 2, 1240, 60, 960, c.accent);
   fit(ctx, line(sumOf(s.log)), w / 2, 1305, 40, 960, c.muted, 'center', 700);
 }
 
@@ -96,18 +97,18 @@ function fireworksFrame(ctx: Ctx, s: Show, t: number, p: Palette) {
     firework(ctx, { x: 140 + 800 * ((i * 0.618) % 1), y, r: 120 + 80 * chance(i), seed: i + 90, colour: PARTY[i % PARTY.length], pts: run.pts }, (since - i * 0.2) / 2.4, GROUND);
   }
   hills(ctx, W, H, GROUND - 20, '#04060f');
-  const title = String(s.year);
+  const title = titleOf(s);
   if (since > 0) sparkWord(ctx, dotsOf(title, `900 100px ${FONT}`), W / 2, 740, 460, c.accent, clamp01(since / 1.4), t);
   else if (t < 1.5) {
     ctx.save();
     ctx.globalAlpha = 1 - out((t - 0.9) / 0.6);
-    text(ctx, title, W / 2, 800, 260, c.accent, 'center', 900);
+    fit(ctx, title, W / 2, 800, 260, 960, c.accent);
     ctx.restore();
   }
   if (since > 1) {
     ctx.save();
     ctx.globalAlpha = out((since - 1) / 0.8);
-    text(ctx, 'HAPPY NEW YEAR', W / 2, 1010, 96, c.ink, 'center', 900, 4);
+    fit(ctx, s.span ? s.label : 'HAPPY NEW YEAR', W / 2, 1010, 96, 960, c.ink);
     ctx.restore();
   }
   const named = live.filter((l) => l.best && hasBurst(l, t)).at(-1);
@@ -120,7 +121,7 @@ function fireworksFrame(ctx: Ctx, s: Show, t: number, p: Palette) {
     fit(ctx, why[1], W / 2, 1350, 46, 960, c.muted, 'center', 700);
     ctx.restore();
   }
-  text(ctx, `${s.year}  ·  ${s.label}`, W / 2, 200, 44, c.accent, 'center', 800, 8);
+  text(ctx, `${titleOf(s)}  ·  ${s.label}`, W / 2, 200, 44, c.accent, 'center', 800, 8);
   const last = show.lit.filter((l) => l.run && hasBurst(l, t)).at(-1)?.run;
   footer(ctx, c, sumOf(since > 0 ? s.log : last ? s.log.filter((a) => a.date <= last.date) : []));
 }
@@ -145,7 +146,7 @@ function patches(s: Show, p: Palette): Patch[] {
 function globePoster(ctx: Ctx, s: Show, p: Palette) {
   const c = PALETTES[p];
   fill(ctx, c.bg, SHOW_POSTER.w, SHOW_POSTER.h);
-  text(ctx, String(s.year), 60, 150, 140, c.ink, 'left', 900);
+  fit(ctx, titleOf(s), 60, 150, 140, 420, c.ink, 'left');
   text(ctx, `MY WORLD  ·  ${s.label}`, 1020, 150, 34, c.accent, 'right', 800, 4);
   globe(ctx, patches(s, p), 540, 680, 440, 0.6, { ground: c.bg });
   fit(ctx, line(sumOf(s.log)), 540, 1260, 52, 960, c.ink, 'center', 800);
@@ -169,7 +170,7 @@ function globeFrame(ctx: Ctx, s: Show, t: number, p: Palette) {
   const near = run ? out(into / 0.5) * clamp01((EACH - into) / 0.4) : 0;
   fill(ctx, c.bg, W, H);
   text(ctx, `MY WORLD  ·  ${s.label}`, W / 2, 215, 40, c.accent, 'center', 800, 8);
-  text(ctx, String(s.year), W / 2, 350, 150, c.ink, 'center', 900);
+  fit(ctx, titleOf(s), W / 2, 350, 150, 960, c.ink);
   globe(ctx, list, W / 2, 890, 440, t * 0.42, { shown: k * list.length, ground: c.bg, strength: 1 - 0.82 * near });
   const why = run && reasonOf(s, run);
   if (run && why) {
@@ -206,7 +207,7 @@ function groundPoster(ctx: Ctx, s: Show, p: Palette) {
   const { ground } = s.area;
   fill(ctx, c.bg, SHOW_POSTER.w, SHOW_POSTER.h);
   squares(ctx, s, { x: 70, y: 40, w: 940, h: 940 }, Infinity, c);
-  text(ctx, String(s.year), 60, 1130, 130, c.ink, 'left', 900);
+  fit(ctx, titleOf(s), 60, 1130, 130, 560, c.ink, 'left');
   text(ctx, s.label, 1020, 1130, 36, c.accent, 'right', 800, 4);
   text(ctx, `Every ${sizeWords(ground.size)} square I set foot in`, 62, 1192, 42, c.muted, 'left', 700);
   fit(ctx, `${n0(ground.squares.length)} squares   ·   ${km2(areaOf(ground))} km² explored`, 60, 1286, 58, 960, c.ink, 'left', 900);
@@ -220,7 +221,7 @@ function groundFrame(ctx: Ctx, s: Show, t: number, p: Palette) {
   const n = ground.squares.filter((q) => q.first < upto).length;
   const now = routes[Math.min(routes.length - 1, Math.max(0, Math.floor(over ? routes.length - 1 : upto)))];
   fill(ctx, c.bg, W, H);
-  text(ctx, over || !now ? String(s.year) : `${MONTH_CAPS[Number(now.date.slice(5, 7)) - 1]} ${s.year}`, W / 2, 215, 40, c.accent, 'center', 800, 8);
+  text(ctx, over || !now ? titleOf(s) : `${MONTH_CAPS[Number(now.date.slice(5, 7)) - 1]} ${now.date.slice(0, 4)}`, W / 2, 215, 40, c.accent, 'center', 800, 8);
   text(ctx, 'NEW GROUND', W / 2, 350, 140, c.ink, 'center', 900);
   squares(ctx, s, { x: 60, y: 460, w: 960, h: 960 }, upto, c);
   text(ctx, n0(n), W / 2, 1640, 180, c.ink, 'center', 900);
@@ -265,7 +266,7 @@ function pilePoster(ctx: Ctx, s: Show) {
   const some = { ...s, pics: s.pics.slice(-18) };
   pileOf(some.pics, { x: 40, y: 40, w: 1000, h: 1040 }).forEach((b, i) => drop(ctx, some, i, b, 1));
   shade(ctx, w, h, 0.6, 1);
-  text(ctx, String(s.year), w / 2, 1210, 190, '#ffffff', 'center', 900);
+  fit(ctx, titleOf(s), w / 2, 1210, 190, 960, '#ffffff');
   fit(ctx, line(sumOf(s.log)), w / 2, 1290, 46, 960, '#ffffff', 'center', 700);
 }
 const LEAD = 0.6;
@@ -281,7 +282,7 @@ function pileFrame(ctx: Ctx, s: Show, t: number) {
   if (early <= 0 && late <= 0) return;
   ctx.save();
   ctx.globalAlpha = Math.max(early, late);
-  text(ctx, String(s.year), W / 2, late > 0 ? 1500 : 960, 260, '#ffffff', 'center', 900);
+  fit(ctx, titleOf(s), W / 2, late > 0 ? 1500 : 960, 260, 960, '#ffffff');
   if (late > 0) fit(ctx, line(sumOf(s.log)), W / 2, 1600, 54, 960, '#ffffff', 'center', 800);
   ctx.restore();
 }

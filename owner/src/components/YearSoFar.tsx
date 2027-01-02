@@ -3,6 +3,7 @@ import type { ActivityLite, SportRoute, TrackedEvent } from '../types';
 import { SPORT_BUCKETS, bucketForSport } from '../lib/sports';
 import { ComparisonCard } from './ComparisonCard';
 import { YearGraphics } from './YearGraphics';
+import { downloadPoster } from '../lib/export/svg-png';
 import {
   MONTHS,
   compareMonths,
@@ -122,27 +123,7 @@ export function YearSoFar({ year, finished, events, onYear, activityLog, previou
   const maxKm = Math.max(...months.map((m) => m.km), 1);
   const best = total.busiestMonth?.month;
 
-  const download = async () => {
-    const url = URL.createObjectURL(new Blob([poster], { type: 'image/svg+xml' }));
-    const img = new Image();
-    await new Promise<void>((res, rej) => {
-      img.onload = () => res();
-      img.onerror = () => rej(new Error('poster failed to render'));
-      img.src = url;
-    });
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1350;
-    canvas.getContext('2d')!.drawImage(img, 0, 0, 1080, 1350);
-    URL.revokeObjectURL(url);
-    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-    if (!blob) return;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `shape-of-my-${year}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  };
+  const download = () => downloadPoster(poster, `shape-of-my-${year}.png`);
 
   return (
     <section id="year-so-far">

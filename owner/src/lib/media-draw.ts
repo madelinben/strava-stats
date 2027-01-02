@@ -10,6 +10,8 @@ export type Images = Map<string, HTMLImageElement>;
 
 export interface MediaScene {
   year: number;
+  /** Set for a lifetime poster: replaces the year, and event dates show theirs. */
+  span?: string;
   /** "ALL SPORTS", "RUNNING"… */
   label: string;
   days: MediaDay[];
@@ -300,7 +302,7 @@ export function wallRows(n: number): number[] {
 
 /** Every big event as a photo tile with its name, date and time. */
 export function drawEventWall(ctx: CanvasRenderingContext2D, scene: MediaScene) {
-  const c = posterFrame(ctx, scene, 'BIG EVENTS', `${scene.year}  ·  ${scene.label}`);
+  const c = posterFrame(ctx, scene, 'BIG EVENTS', `${scene.span ?? scene.year}  ·  ${scene.label}`);
   const events = scene.days.filter((d) => d.isEvent).slice(-12);
   const rows = wallRows(events.length);
   const top = 180;
@@ -315,13 +317,13 @@ export function drawEventWall(ctx: CanvasRenderingContext2D, scene: MediaScene) 
       const d = queue[i++];
       const b = { x: 60 + k * (w + gap), y: top + r * (rowH + gap), w, h: rowH };
       drawPhoto(ctx, imageOf(scene, d), b, 24, c, 1, scene.cells.get(d.date));
-      drawCaption(ctx, d, b, 24, Math.min(44, w / 13), 1);
+      drawCaption(ctx, d, b, 24, Math.min(44, w / 13), 1, Boolean(scene.span));
     }
   });
 }
 
 /** Title, date and time over a dark fade at the bottom of a photo. */
-function drawCaption(ctx: CanvasRenderingContext2D, d: MediaDay, b: Box, r: number, size: number, alpha: number) {
+function drawCaption(ctx: CanvasRenderingContext2D, d: MediaDay, b: Box, r: number, size: number, alpha: number, withYear = false) {
   const h = Math.min(b.h, size * 4.6);
   ctx.save();
   ctx.globalAlpha *= alpha;
@@ -335,7 +337,7 @@ function drawCaption(ctx: CanvasRenderingContext2D, d: MediaDay, b: Box, r: numb
   ctx.fillRect(b.x, b.y + b.h - h, b.w, h);
   const pad = size * 0.7;
   fitText(ctx, d.title, b.x + pad, b.y + b.h - pad - size * 1.05, size, b.w - 2 * pad, '#ffffff', 'left', 900);
-  const when = `${d.day} ${MONTH_ABBR[d.month]}`;
+  const when = `${d.day} ${MONTH_ABBR[d.month]}${withYear ? ` ${d.date.slice(0, 4)}` : ''}`;
   fitText(ctx, [when, d.detail].filter(Boolean).join('  ·  '), b.x + pad, b.y + b.h - pad, size * 0.72, b.w - 2 * pad, 'rgba(255,255,255,0.88)', 'left', 700);
   ctx.restore();
 }

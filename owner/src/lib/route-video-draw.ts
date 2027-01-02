@@ -104,6 +104,8 @@ function drawHighlight(ctx: CanvasRenderingContext2D, h: Highlight, elapsed: num
 
 export interface DrawOptions {
   year: number;
+  /** Set for a lifetime video. */
+  span?: string;
   /** e.g. "RUNNING" */
   label: string;
   palette: Palette;
@@ -132,8 +134,8 @@ export function drawFrame(ctx: CanvasRenderingContext2D, tl: Timeline, t: number
   // --- header
   const monthIdx = seg ? Number(seg.run.date.slice(5, 7)) - 1 : 0;
   const showYearOnly = st.phase === 'outro';
-  text(ctx, `${o.year}  ·  ${o.label}`, CX, 330, 44, c.accent, 'center', 800, 10);
-  text(ctx, showYearOnly || st.phase === 'intro' ? 'YEAR IN SPORT' : MONTH_CAPS[monthIdx] ?? '', CX, 455, 132, c.ink, 'center', 900);
+  text(ctx, `${o.span ?? o.year}  ·  ${o.label}`, CX, 330, 44, c.accent, 'center', 800, 10);
+  text(ctx, showYearOnly || st.phase === 'intro' ? (o.span ? 'LIFETIME' : 'YEAR IN SPORT') : `${MONTH_CAPS[monthIdx] ?? ''}${o.span && seg ? ` ${seg.run.date.slice(0, 4)}` : ''}`, CX, 455, 132, c.ink, 'center', 900);
 
   // --- routes
   if (st.phase === 'intro') {
@@ -233,7 +235,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, tl: Timeline, t: number
   }
   if (st.phase === 'outro') {
     ctx.globalAlpha = out(st.p * 2);
-    text(ctx, 'THE SHAPE OF MY YEAR', CX, 1380, 60, c.ink, 'center', 900, 6);
+    text(ctx, o.span ? 'THE SHAPE OF IT ALL' : 'THE SHAPE OF MY YEAR', CX, 1380, 60, c.ink, 'center', 900, 6);
     ctx.globalAlpha = 1;
   }
   ctx.restore();

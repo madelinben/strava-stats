@@ -20,6 +20,8 @@ export interface AreaMap {
 }
 export interface Show {
   year: number;
+  /** Every year together, e.g. "2024–27". Replaces the year on the poster. */
+  span?: string;
   /** "ALL SPORTS", "RUNNING"… */
   label: string;
   runs: PlayerRun[];
