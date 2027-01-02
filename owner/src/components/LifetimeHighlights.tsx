@@ -72,15 +72,21 @@ export function LifetimeHighlights({ events, activityLog, routesByBucket, sport,
     <section id="lifetime">
       <h2>Lifetime · {label}</h2>
       {groups.length > 0 ? (
-        <div className="yr-pills" role="group" aria-label="Activity group">
-          <button type="button" aria-pressed={!group} onClick={() => setChosen(null)}>
-            Everything
-          </button>
-          {groups.map((g) => (
-            <button key={g.id} type="button" aria-pressed={group?.id === g.id} onClick={() => setChosen(g.id)}>
-              {g.name}
-            </button>
-          ))}
+        <div className="chips gallery-filters" role="group" aria-label="Activity group">
+          {[{ id: null, name: 'Everything' }, ...groups].map((g) => {
+            const active = (group?.id ?? null) === g.id;
+            return (
+              <button
+                key={g.name}
+                type="button"
+                className={`gallery-chip${active ? ' is-active' : ''}`}
+                aria-pressed={active}
+                onClick={() => setChosen(g.id)}
+              >
+                {g.name}
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
