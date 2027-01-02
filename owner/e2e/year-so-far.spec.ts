@@ -91,11 +91,27 @@ test('All time shows lifetime highlights, for everything or one group', async ({
   await page.getByRole('button', { name: 'All time' }).first().click();
   const section = page.locator('#lifetime');
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('Lifetime · Hiking');
-  await section.getByRole('group', { name: 'Activity group' }).getByRole('button', { name: 'CHSTR' }).click();
+  await page.getByRole('group', { name: 'Activity group' }).getByRole('button', { name: 'CHSTR' }).click();
   await expect(section.getByRole('heading', { level: 2 })).toHaveText('Lifetime · CHSTR');
   const designs = section.getByRole('group', { name: 'Poster design' });
   await expect(designs.getByRole('button', { name: 'Photo year' })).toHaveCount(0);
   await designs.getByRole('button', { name: 'Fireworks' }).click();
   await expect(section.locator('canvas')).toHaveAttribute('data-ready', 'true');
   await noSidewaysScroll(page);
+});
+
+test('Choosing a group limits the Stats page to it, and Everything brings the rest back', async ({ page }) => {
+  await mockHikes(page, [{ ...PEN_Y_GHENT_HIKE, name: 'CHSTR hill walk' }]);
+  await chooseSport(page, 'hike');
+  await page.goto('#/stats');
+  await page.getByRole('button', { name: 'All time' }).first().click();
+  const filter = page.getByRole('group', { name: 'Activity group' });
+  await filter.getByRole('button', { name: 'CHSTR' }).click();
+  await expect(page.locator('#group-panel').getByRole('heading', { level: 2 })).toHaveText('CHSTR stats');
+  await expect(page.locator('#hiking-stats')).toHaveCount(0);
+  await expect(page.locator('#strava-achievements')).toHaveCount(0);
+  await noSidewaysScroll(page);
+  await filter.getByRole('button', { name: 'Everything' }).click();
+  await expect(page.locator('#group-panel')).toHaveCount(0);
+  await expect(page.locator('#hiking-stats')).toBeVisible();
 });

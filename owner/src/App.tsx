@@ -10,6 +10,10 @@ import { sportTheme, useTheme } from './lib/theme';
 import { Heatmap } from './components/Heatmap';
 import { StatCard } from './components/StatCard';
 import { GroupCards } from './components/GroupCards';
+import { GroupFilter } from './components/GroupFilter';
+import { GroupPanel } from './components/GroupPanel';
+import { groupsIn, inGroup, routesOf } from './lib/group-filter';
+import type { GroupId } from './lib/groups';
 import { TrainingPlan } from './components/TrainingPlan';
 import { ComplianceCard } from './components/ComplianceCard';
 import { ParkrunChallenges } from './components/ParkrunChallenges';
@@ -116,6 +120,12 @@ export default function App() {
   }, [rawView]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [allTime, setAllTime] = useState(false);
+  const [groupChoice, setGroupState] = useState(() => localStorage.getItem('strava-group'));
+  const setGroup = (id: GroupId | null) => {
+    if (id) localStorage.setItem('strava-group', id);
+    else localStorage.removeItem('strava-group');
+    setGroupState(id);
+  };
   const [heatmapExportOpen, setHeatmapExportOpen] = useState(false);
   const { events, addEvent, removeEvent, toggleMilestone } = useEvents();
   const { data, isPending, isError, error } = useQuery({
@@ -220,6 +230,16 @@ export default function App() {
       <span className="muted">{activeYear.summary.dateRange}</span>
     </div>
   );
+  // Stats can be limited to one recurring group; a group with nothing of this activity type is ignored.
+  const groups = groupsIn(filterBySport(allActivityLog, chosen));
+  const group = groups.find((g) => g.id === groupChoice);
+  const groupId = group?.id ?? null;
+  const sportName = tabs.find((t) => t.id === chosen)?.label ?? chosen;
+  const yearLog = (y: number) => inGroup(data.years[String(y)]?.activityLog ?? [], groupId);
+  const yearRoutes = (y: number | 'all', log: typeof activityLog) => {
+    const routes = data.years[String(y)]?.routesByBucket ?? {};
+    return groupId ? routesOf(routes, log) : routes;
+  };
   const activeLabel = tabs.find((t) => t.id === activeTab)?.label ?? activeTab;
   const mapProps =
     activeTab === 'run' || activeTab === 'ride' || activeTab === 'hike'
@@ -316,13 +336,15 @@ export default function App() {
           {view === 'stats' ? (
             <>
               {yearControls}
+              {groups.length > 0 ? <GroupFilter groups={groups} value={groupId} onChange={setGroup} /> : null}
               {allTime ? (
                 <LifetimeHighlights
                   events={events}
-                  activityLog={data.years.all?.activityLog ?? []}
-                  routesByBucket={data.years.all?.routesByBucket ?? {}}
+                  activityLog={inGroup(allActivityLog, groupId)}
+                  routesByBucket={yearRoutes('all', inGroup(allActivityLog, groupId))}
                   sport={chosen}
-                  sportLabel={tabs.find((t) => t.id === chosen)?.label ?? chosen}
+                  sportLabel={sportName}
+                  groupName={group?.name}
                 />
               ) : (
                 <YearSoFar
@@ -330,20 +352,25 @@ export default function App() {
                   finished={year < data.currentYear}
                   events={events}
                   onYear={setSelectedYear}
-                  activityLog={data.years[String(year)]?.activityLog ?? []}
-                  previousLog={data.years[String(year - 1)]?.activityLog ?? null}
-                  routesByBucket={data.years[String(year)]?.routesByBucket ?? {}}
+                  activityLog={yearLog(year)}
+                  previousLog={data.years[String(year - 1)] ? yearLog(year - 1) : null}
+                  routesByBucket={yearRoutes(year, yearLog(year))}
                   sport={chosen}
-                  sportLabel={tabs.find((t) => t.id === chosen)?.label ?? chosen}
+                  sportLabel={sportName}
+                  groupName={group?.name}
                 />
               )}
               <section id="heatmap-section">
                 <h2>Activity heatmap</h2>
                 <div className="card">
                   <Heatmap
-                    days={data.years[String(year)]?.heatmap ?? []}
+                    days={
+                      groupId
+                        ? yearLog(year).map((a) => ({ date: a.date, sport: a.type }))
+                        : (data.years[String(year)]?.heatmap ?? [])
+                    }
                     year={year}
-                    activityLog={data.years[String(year)]?.activityLog ?? []}
+                    activityLog={yearLog(year)}
                   />
                   <p className="muted">
                     Lighter = 1 activity, darker = 2+ activities per day. Grey = none. Showing{' '}
@@ -354,84 +381,93 @@ export default function App() {
                   </button>
                 </div>
               </section>
-              <AchievementBadges
-                activityLog={allActivityLog}
-                events={events}
-                runPoints={allRunPoints}
-                categories={['strava', 'event']}
-                id="strava-achievements"
-              />
-              {chosen === 'all' ? overview : null}
-              {chosen !== 'all' ? (
-              <div role="tabpanel">
-                {activeTab === 'run' ? (
-                  <>
-                    <section id="running-stats">
-                      <h2>Running stats</h2>
-                      <div className="grid grid-3" style={{ marginBottom: 14 }}>
-                        <StatCard label="Activities logged" value={String(activeYear.summary.runs)} sub="Runs" />
-                        <StatCard label="Total distance" value={`${activeYear.summary.runDistanceKm} km`} sub={`${activeYear.summary.runs} runs`} />
-                        <StatCard label="Total time running" value={activeYear.running.totalTime.value} sub={activeYear.running.totalTime.sub} />
-                        {(activeYear.running.distancePbs ?? []).map((pb) => (
-                          <StatCard key={pb.id} label={pb.label} value={pb.value} pace={pb.pace !== '—' ? pb.pace : undefined} sub={pb.sub} />
-                        ))}
-                        <StatCard label="Furthest run" value={activeYear.running.furthest.value} sub={activeYear.running.furthest.sub} />
-                      </div>
-                      <div className="card">
-                        <h3 style={{ marginBottom: 10 }}>Trainer wear estimate</h3>
-                        <div className="shoe-wear">
-                          <div style={{ minWidth: 90, fontSize: 13, color: 'var(--text-secondary)' }}>{activeYear.running.shoeWear.loggedKm} km logged</div>
-                          <div className="wear-bar-bg">
-                            <div className="wear-bar-fill" style={{ width: `${activeYear.running.shoeWear.percent}%` }} />
+              {group ? (
+                <GroupPanel
+                  name={group.name}
+                  log={filterBySport(inGroup(activeYear.activityLog ?? [], group.id), chosen)}
+                />
+              ) : (
+                <>
+                  <AchievementBadges
+                    activityLog={allActivityLog}
+                    events={events}
+                    runPoints={allRunPoints}
+                    categories={['strava', 'event']}
+                    id="strava-achievements"
+                  />
+                  {chosen === 'all' ? overview : null}
+                  {chosen !== 'all' ? (
+                  <div role="tabpanel">
+                    {activeTab === 'run' ? (
+                      <>
+                        <section id="running-stats">
+                          <h2>Running stats</h2>
+                          <div className="grid grid-3" style={{ marginBottom: 14 }}>
+                            <StatCard label="Activities logged" value={String(activeYear.summary.runs)} sub="Runs" />
+                            <StatCard label="Total distance" value={`${activeYear.summary.runDistanceKm} km`} sub={`${activeYear.summary.runs} runs`} />
+                            <StatCard label="Total time running" value={activeYear.running.totalTime.value} sub={activeYear.running.totalTime.sub} />
+                            {(activeYear.running.distancePbs ?? []).map((pb) => (
+                              <StatCard key={pb.id} label={pb.label} value={pb.value} pace={pb.pace !== '—' ? pb.pace : undefined} sub={pb.sub} />
+                            ))}
+                            <StatCard label="Furthest run" value={activeYear.running.furthest.value} sub={activeYear.running.furthest.sub} />
                           </div>
-                          <div style={{ minWidth: 130, fontSize: 13, color: 'var(--text-secondary)' }}>
-                            ~{activeYear.running.shoeWear.percent}% of {activeYear.running.shoeWear.lifeKm} km life
+                          <div className="card">
+                            <h3 style={{ marginBottom: 10 }}>Trainer wear estimate</h3>
+                            <div className="shoe-wear">
+                              <div style={{ minWidth: 90, fontSize: 13, color: 'var(--text-secondary)' }}>{activeYear.running.shoeWear.loggedKm} km logged</div>
+                              <div className="wear-bar-bg">
+                                <div className="wear-bar-fill" style={{ width: `${activeYear.running.shoeWear.percent}%` }} />
+                              </div>
+                              <div style={{ minWidth: 130, fontSize: 13, color: 'var(--text-secondary)' }}>
+                                ~{activeYear.running.shoeWear.percent}% of {activeYear.running.shoeWear.lifeKm} km life
+                              </div>
+                            </div>
+                            <p className="muted">
+                              Uses total logged running distance against a typical {activeYear.running.shoeWear.lifeKm} km road shoe lifespan as a proxy. Link a shoe in Strava gear settings for an exact reading.
+                            </p>
                           </div>
+                        </section>
+                        <section id="group-stats">
+                          <h2>Running group stats</h2>
+                          <GroupCards groups={activeYear.groups} />
+                        </section>
+                      </>
+                    ) : null}
+
+                    {activeTab === 'ride' ? (
+                      <section id="cycling-stats">
+                        <h2>Cycling stats</h2>
+                        <div className="grid grid-4">
+                          <StatCard label="Activities logged" value={String(activeYear.summary.rides)} sub="Rides" />
+                          <StatCard label="Furthest ride" value={activeYear.cycling.furthest.value} sub={activeYear.cycling.furthest.sub} />
+                          <StatCard label="Longest ride (time)" value={activeYear.cycling.longestTime.value} sub={activeYear.cycling.longestTime.sub} />
+                          <StatCard label="Total time on the bike" value={activeYear.cycling.totalTime.value} sub={activeYear.cycling.totalTime.sub} />
+                          <StatCard label="Total distance" value={activeYear.cycling.totalDistance.value} sub={activeYear.cycling.totalDistance.sub} />
                         </div>
-                        <p className="muted">
-                          Uses total logged running distance against a typical {activeYear.running.shoeWear.lifeKm} km road shoe lifespan as a proxy. Link a shoe in Strava gear settings for an exact reading.
-                        </p>
-                      </div>
-                    </section>
-                    <section id="group-stats">
-                      <h2>Running group stats</h2>
-                      <GroupCards groups={activeYear.groups} />
-                    </section>
-                  </>
-                ) : null}
+                      </section>
+                    ) : null}
 
-                {activeTab === 'ride' ? (
-                  <section id="cycling-stats">
-                    <h2>Cycling stats</h2>
-                    <div className="grid grid-4">
-                      <StatCard label="Activities logged" value={String(activeYear.summary.rides)} sub="Rides" />
-                      <StatCard label="Furthest ride" value={activeYear.cycling.furthest.value} sub={activeYear.cycling.furthest.sub} />
-                      <StatCard label="Longest ride (time)" value={activeYear.cycling.longestTime.value} sub={activeYear.cycling.longestTime.sub} />
-                      <StatCard label="Total time on the bike" value={activeYear.cycling.totalTime.value} sub={activeYear.cycling.totalTime.sub} />
-                      <StatCard label="Total distance" value={activeYear.cycling.totalDistance.value} sub={activeYear.cycling.totalDistance.sub} />
-                    </div>
-                  </section>
-                ) : null}
+                    {activeTab === 'hike' ? (
+                      <section id="hiking-stats">
+                        <h2>Hiking stats</h2>
+                        <div className="grid grid-4">
+                          <StatCard label="Activities logged" value={String(activeYear.summary.hikes)} sub="Hikes" />
+                          <StatCard label="Total distance" value={activeYear.hiking.totalDistance.value} sub={activeYear.hiking.totalDistance.sub} />
+                          <StatCard label="Highest elevation gain" value={activeYear.hiking.highestElevation.value} sub={activeYear.hiking.highestElevation.sub} />
+                          <StatCard label="Favourite location" value={activeYear.hiking.favouriteLocation.value} sub={activeYear.hiking.favouriteLocation.sub} />
+                          <StatCard label="Furthest hike" value={activeYear.hiking.furthest.value} sub={activeYear.hiking.furthest.sub} />
+                          <StatCard label="Total time hiking" value={activeYear.hiking.totalTime.value} sub={activeYear.hiking.totalTime.sub} />
+                        </div>
+                      </section>
+                    ) : null}
 
-                {activeTab === 'hike' ? (
-                  <section id="hiking-stats">
-                    <h2>Hiking stats</h2>
-                    <div className="grid grid-4">
-                      <StatCard label="Activities logged" value={String(activeYear.summary.hikes)} sub="Hikes" />
-                      <StatCard label="Total distance" value={activeYear.hiking.totalDistance.value} sub={activeYear.hiking.totalDistance.sub} />
-                      <StatCard label="Highest elevation gain" value={activeYear.hiking.highestElevation.value} sub={activeYear.hiking.highestElevation.sub} />
-                      <StatCard label="Favourite location" value={activeYear.hiking.favouriteLocation.value} sub={activeYear.hiking.favouriteLocation.sub} />
-                      <StatCard label="Furthest hike" value={activeYear.hiking.furthest.value} sub={activeYear.hiking.furthest.sub} />
-                      <StatCard label="Total time hiking" value={activeYear.hiking.totalTime.value} sub={activeYear.hiking.totalTime.sub} />
-                    </div>
-                  </section>
-                ) : null}
-
-                {activeTab !== 'run' && activeTab !== 'ride' && activeTab !== 'hike' ? (
-                  <SportPanel label={activeLabel} aggregate={otherAggregate} />
-                ) : null}
-              </div>
-              ) : null}
+                    {activeTab !== 'run' && activeTab !== 'ride' && activeTab !== 'hike' ? (
+                      <SportPanel label={activeLabel} aggregate={otherAggregate} />
+                    ) : null}
+                  </div>
+                  ) : null}
+                </>
+              )}
             </>
           ) : null}
 
@@ -537,7 +573,9 @@ export default function App() {
               <HeatmapExport
                 years={(allTime ? data.availableYears : [year]).map((y) => ({
                   year: y,
-                  days: data.years[String(y)]?.heatmap ?? [],
+                  days: groupId
+                    ? yearLog(y).map((a) => ({ date: a.date, sport: a.type }))
+                    : (data.years[String(y)]?.heatmap ?? []),
                 }))}
                 label={allTime ? 'all-time' : String(year)}
                 onClose={() => setHeatmapExportOpen(false)}

@@ -33,6 +33,7 @@ interface Props {
   /** The selected activity type: 'all' or a bucket id. */
   sport: string;
   sportLabel: string;
+  groupName?: string;
 }
 
 const n0 = (n: number) => Math.round(n).toLocaleString('en-GB');
@@ -72,7 +73,7 @@ function MixBar({ sports, total }: { sports: SportShare[]; total: number }) {
 }
 
 /** "Year so far": a Strava/Spotify-wrapped style round-up for the year and each month. */
-export function YearSoFar({ year, finished, events, onYear, activityLog, previousLog, routesByBucket, sport, sportLabel }: Props) {
+export function YearSoFar({ year, finished, events, onYear, activityLog, previousLog, routesByBucket, sport, sportLabel, groupName }: Props) {
   const heading = finished ? `Your year · ${year}` : `Year so far · ${year}`;
   const log = useMemo(
     () => activityLog.filter((a) => sport === 'all' || bucketForSport(a.type).id === sport),
@@ -106,7 +107,7 @@ export function YearSoFar({ year, finished, events, onYear, activityLog, previou
     return (
       <section id="year-so-far">
         <h2>{heading}</h2>
-        <p className="muted">No {sport === 'all' ? '' : `${sportLabel.toLowerCase()} `}activities logged in {year}{finished ? '' : ' yet'}.</p>
+        <p className="muted">No {groupName ? `${groupName} ` : sport === 'all' ? '' : `${sportLabel.toLowerCase()} `}activities logged in {year}{finished ? '' : ' yet'}.</p>
         {previousLog?.length ? (
           <button type="button" className="export-trigger" onClick={() => onYear(year - 1)}>
             See your {year - 1}
@@ -129,7 +130,7 @@ export function YearSoFar({ year, finished, events, onYear, activityLog, previou
     <section id="year-so-far">
       <h2>
         {heading}
-        {sport === 'all' ? '' : ` · ${sportLabel}`}
+        {groupName ? ` · ${groupName}` : sport === 'all' ? '' : ` · ${sportLabel}`}
       </h2>
 
       <div className="yr-card yr-hero">

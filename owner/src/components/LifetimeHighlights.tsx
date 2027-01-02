@@ -1,39 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { ActivityLite, SportRoute, TrackedEvent } from '../types';
 import { downloadPoster } from '../lib/export/svg-png';
-import { GROUPS, groupOf, type GroupId } from '../lib/groups';
 import { SPORT_BUCKETS, bucketForSport } from '../lib/sports';
 import { formatHours, layoutPoster, posterSvg, spanOf, summariseYear } from '../lib/year-so-far';
 import { YearGraphics } from './YearGraphics';
 
 interface Props {
   events: TrackedEvent[];
-  /** Every activity of every year. */
+  /** Every activity of every year, already limited to the chosen group. */
   activityLog: ActivityLite[];
   routesByBucket: Record<string, SportRoute[]>;
   /** The selected activity type: 'all' or a bucket id. */
   sport: string;
   sportLabel: string;
+  groupName?: string;
 }
 
 const n0 = (n: number) => Math.round(n).toLocaleString('en-GB');
 const day = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** Totals and highlight graphics for all time, for everything or one recurring group. */
-export function LifetimeHighlights({ events, activityLog, routesByBucket, sport, sportLabel }: Props) {
-  const [chosen, setChosen] = useState<GroupId | null>(null);
-
-  const ofSport = useMemo(
+/** Totals and highlight graphics for all time, for everything or the chosen group. */
+export function LifetimeHighlights({ events, activityLog, routesByBucket, sport, sportLabel, groupName }: Props) {
+  const log = useMemo(
     () => activityLog.filter((a) => sport === 'all' || bucketForSport(a.type).id === sport),
     [activityLog, sport],
-  );
-  const groups = GROUPS.filter((g) => ofSport.some((a) => groupOf(a.name) === g.id));
-  // A group with nothing of this activity type falls back to everything.
-  const group = groups.find((g) => g.id === chosen);
-  const log = useMemo(
-    () => (group ? ofSport.filter((a) => groupOf(a.name) === group.id) : ofSport),
-    [ofSport, group],
   );
   const routes = useMemo(() => {
     const ids = new Set(log.map((a) => a.id));
@@ -55,7 +46,7 @@ export function LifetimeHighlights({ events, activityLog, routesByBucket, sport,
 
   const dates = log.map((a) => a.date).sort();
   const span = spanOf(log);
-  const label = group?.name ?? (sport === 'all' ? 'All sports' : sportLabel);
+  const label = groupName ?? (sport === 'all' ? 'All sports' : sportLabel);
   const routeIds = new Set(layout.glyphs.map((g) => g.id));
   const poster = posterSvg({
     layout,
@@ -71,25 +62,6 @@ export function LifetimeHighlights({ events, activityLog, routesByBucket, sport,
   return (
     <section id="lifetime">
       <h2>Lifetime · {label}</h2>
-      {groups.length > 0 ? (
-        <div className="chips gallery-filters" role="group" aria-label="Activity group">
-          {[{ id: null, name: 'Everything' }, ...groups].map((g) => {
-            const active = (group?.id ?? null) === g.id;
-            return (
-              <button
-                key={g.name}
-                type="button"
-                className={`gallery-chip${active ? ' is-active' : ''}`}
-                aria-pressed={active}
-                onClick={() => setChosen(g.id)}
-              >
-                {g.name}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-
       <div className="yr-card yr-hero">
         <p className="yr-kicker">
           {day(dates[0])} to {day(dates[dates.length - 1])}
@@ -115,7 +87,7 @@ export function LifetimeHighlights({ events, activityLog, routesByBucket, sport,
         year={Number(dates[dates.length - 1].slice(0, 4))}
         span={span}
         log={log}
-        fullLog={ofSport}
+        fullLog={log}
         previousLog={null}
         events={events}
         routes={routes}
