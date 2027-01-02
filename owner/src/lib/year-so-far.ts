@@ -219,7 +219,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /** The "shape of my year" poster as an SVG string: one source for the page and the PNG download. */
 export function posterSvg(opts: {
   layout: PosterLayout;
-  year: number;
+  /** A year, or a span such as "2024–27". */
+  year: number | string;
   km: number;
   title?: string;
   legend: Array<{ id: string; label: string }>;
@@ -239,7 +240,7 @@ export function posterSvg(opts: {
       return out;
     })
     .join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="The shape of my ${year}: ${layout.glyphs.length} routes">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(opts.title ?? `The shape of my ${year}`)}: ${layout.glyphs.length} routes">
 <rect width="${w}" height="${h}" fill="#0b0b0d"/>
 <text x="${margin}" y="104" font-size="26" fill="#e5e7eb" font-family="${mono}" letter-spacing="3">STRAVA STATS</text>
 <text x="${w - margin}" y="104" font-size="26" fill="#e5e7eb" font-family="${mono}" letter-spacing="3" text-anchor="end">FIELD REPORT / ${year}</text>
@@ -356,4 +357,11 @@ export function deltaLabel(now: number, before: number): { text: string; dir: 'u
   const pct = Math.round(((now - before) / before) * 100);
   if (pct === 0) return { text: 'no change', dir: 'flat' };
   return { text: `${pct > 0 ? '▲' : '▼'} ${Math.abs(pct)}%`, dir: pct > 0 ? 'up' : 'down' };
+}
+
+/** "2024–27" for activities over several years, "2026" within one. */
+export function spanOf(log: ActivityLite[]): string {
+  const years = log.map((a) => a.date.slice(0, 4)).sort();
+  const [first = '', last = ''] = [years[0], years.at(-1)];
+  return first === last ? first : `${first}–${last.slice(2)}`;
 }

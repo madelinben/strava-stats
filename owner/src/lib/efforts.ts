@@ -30,7 +30,7 @@ export interface PbLine {
  * Which runs of `year` set a new best at a standard distance, looking at every effort in date order
  * (so an earlier year's best counts as the time to beat).
  */
-export function pbsByActivity(records: RunEffort[], year: number): Map<number, PbLine[]> {
+export function pbsByActivity(records: RunEffort[], year: number | null): Map<number, PbLine[]> {
   const best = new Map<string, number>();
   const out = new Map<number, PbLine[]>();
   const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
@@ -41,7 +41,7 @@ export function pbsByActivity(records: RunEffort[], year: number): Map<number, P
       const prev = best.get(d.id) ?? null;
       if (prev !== null && sec >= prev) continue;
       best.set(d.id, sec);
-      if (Number(r.date.slice(0, 4)) !== year) continue;
+      if (year !== null && Number(r.date.slice(0, 4)) !== year) continue;
       const list = out.get(r.id) ?? [];
       list.push({ id: d.id, label: d.label, seconds: sec, previous: prev });
       out.set(r.id, list);

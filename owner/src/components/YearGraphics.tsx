@@ -38,6 +38,8 @@ function loadPicks(): Record<string, string> {
 
 interface Props {
   year: number;
+  /** Set for every year together, e.g. "2024–27": calendar designs are left out. */
+  span?: string;
   /** Activities of the selected type. */
   log: ActivityLite[];
   /** Every activity of the year, to match events. */
@@ -71,7 +73,7 @@ function savePng(canvas: HTMLCanvasElement, filename: string): Promise<void> {
 
 /** Every poster and video of a year: pick a design, change its options, save it or play it. */
 export function YearGraphics(props: Props) {
-  const { year, log, fullLog, previousLog, events, routes, months, label, routesPoster, onDownloadRoutes, hasRoutes } = props;
+  const { year, span, log, fullLog, previousLog, events, routes, months, label, routesPoster, onDownloadRoutes, hasRoutes } = props;
   const { data: photoFile } = usePhotos();
   const [kind, setKind] = useState<Kind>('routes');
   const [palette, setPalette] = useState<Palette>('cream');
@@ -81,6 +83,9 @@ export function YearGraphics(props: Props) {
   const [saving, setSaving] = useState(false);
   const [video, setVideo] = useState<'routes' | 'photos' | 'show' | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const when = span ?? String(year);
+  const fileTag = span ? 'lifetime' : String(year);
+  const kinds = span ? KINDS.filter(([id]) => id !== 'year' && id !== 'month') : KINDS;
 
   const days = useMemo(
     () => mediaDays({ log, fullLog, events, photos: photoFile?.byActivity ?? {}, eventsOnly, picks }),
@@ -103,11 +108,11 @@ export function YearGraphics(props: Props) {
 
   const cells = useMemo(() => dayCells(log, routes), [log, routes]);
   const scene = useMemo<MediaScene>(
-    () => ({ year, label: label.toUpperCase(), days, cells, images, palette }),
-    [year, label, days, cells, images, palette],
+    () => ({ year, span, label: label.toUpperCase(), days, cells, images, palette }),
+    [year, span, label, days, cells, images, palette],
   );
   const pics = useMemo(() => wanted.flatMap((url) => images.get(url) ?? []), [wanted, images]);
-  const show = useShow({ year, label, log, previousLog, events, routes, pics });
+  const show = useShow({ year, span, label, log, previousLog, events, routes, pics });
   const draw = useMemo(
     () => (ctx: CanvasRenderingContext2D) => {
       if (isShow(kind)) drawShowPoster(ctx, kind, show, palette);
@@ -134,8 +139,8 @@ export function YearGraphics(props: Props) {
       const ctx = c.getContext('2d')!;
       ctx.scale(SAVE_SCALE, SAVE_SCALE);
       draw(ctx);
-      if (isShow(kind)) return await savePng(c, `${kind}-${year}.png`);
-      const name = { year: `photo-year-${year}`, month: `photo-month-${year}-${String(month + 1).padStart(2, '0')}`, events: `big-events-${year}` }[kind];
+      if (isShow(kind)) return await savePng(c, `${kind}-${fileTag}.png`);
+      const name = { year: `photo-year-${year}`, month: `photo-month-${year}-${String(month + 1).padStart(2, '0')}`, events: `big-events-${fileTag}` }[kind];
       await savePng(c, `${name}.png`);
     } finally {
       setSaving(false);
@@ -166,7 +171,7 @@ export function YearGraphics(props: Props) {
     <>
       <div className="yr-card yr-poster-card">
         <div className="yr-pills" role="group" aria-label="Poster design">
-          {KINDS.map(([id, text]) => (
+          {kinds.map(([id, text]) => (
             <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
               {text}
             </button>
@@ -178,10 +183,10 @@ export function YearGraphics(props: Props) {
         ) : nothing ? (
           <p className="yr-unit yr-nothing">
             {kind === 'fireworks' || kind === 'globe' || kind === 'ground'
-              ? `No routes with GPS in ${year} for this selection yet.`
+              ? `No routes with GPS in ${when} for this selection yet.`
               : kind === 'events'
-              ? `No completed events in ${year} yet. They appear here once you finish one.`
-              : `No photos or completed events in ${year} yet. Photos you add on Strava appear after the next sync.`}
+              ? `No completed events in ${when} yet. They appear here once you finish one.`
+              : `No photos or completed events in ${when} yet. Photos you add on Strava appear after the next sync.`}
           </p>
         ) : (
           <div className="yr-poster">
@@ -190,7 +195,7 @@ export function YearGraphics(props: Props) {
               width={MEDIA_POSTER.w}
               height={MEDIA_POSTER.h}
               role="img"
-              aria-label={`${KINDS.find(([id]) => id === kind)![1]} poster, ${kind === 'month' ? `${MONTH_ABBR[month]} ` : ''}${year}`}
+              aria-label={`${KINDS.find(([id]) => id === kind)![1]} poster, ${kind === 'month' ? `${MONTH_ABBR[month]} ` : ''}${when}`}
               data-ready={!loading}
             />
           </div>
@@ -265,13 +270,15 @@ export function YearGraphics(props: Props) {
           <button type="button" className="export-trigger" disabled={!hasRoutes} onClick={() => setVideo('routes')}>
             ▶ Play route video
           </button>
-          <button type="button" className="export-trigger" disabled={!log.length} onClick={() => setVideo('photos')}>
-            {video === 'photos' && loading ? 'Loading photos…' : '▶ Play photo video'}
-          </button>
+          {span ? null : (
+            <button type="button" className="export-trigger" disabled={!log.length} onClick={() => setVideo('photos')}>
+              {video === 'photos' && loading ? 'Loading photos…' : '▶ Play photo video'}
+            </button>
+          )}
         </div>
       </div>
       {video === 'routes' ? (
-        <RoutePlayer year={year} label={label} routes={routes} log={log} previousLog={previousLog} events={events} onClose={() => setVideo(null)} />
+        <RoutePlayer year={year} span={span} label={label} routes={routes} log={log} previousLog={previousLog} events={events} onClose={() => setVideo(null)} />
       ) : null}
       {video === 'show' && isShow(kind) ? <ShowPlayer id={kind} show={show} onClose={() => setVideo(null)} /> : null}
       {videoReady ? (

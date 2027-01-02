@@ -11,10 +11,10 @@ export function ShowPlayer({ id, show, onClose }: { id: ShowId; show: Show; onCl
   return (
     <VideoPlayer
       name={`${name} video`}
-      title={`${name} · ${show.year}`}
+      title={`${name} · ${show.span ?? show.year}`}
       subtitle={`${show.runs.length} route${show.runs.length === 1 ? '' : 's'} · ${show.pics.length} photo${show.pics.length === 1 ? '' : 's'}`}
       total={showSeconds(id, show)}
-      filename={`${id}-${show.year}`}
+      filename={`${id}-${show.span ? 'lifetime' : show.year}`}
       paint={paint}
       onClose={onClose}
     />

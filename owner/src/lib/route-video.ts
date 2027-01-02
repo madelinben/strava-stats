@@ -58,8 +58,8 @@ export function buildPlayerRuns(routes: Array<SportRoute & { bucketId: string }>
   return runs.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
 }
 
-/** Past events and new personal bests of `year`, keyed by the activity they happened in. */
-export function buildHighlights(year: number, log: ActivityLite[], events: TrackedEvent[], efforts: RunEffort[]): Map<number, Highlight> {
+/** Past events and new personal bests of `year` (null: every year), keyed by the activity they happened in. */
+export function buildHighlights(year: number | null, log: ActivityLite[], events: TrackedEvent[], efforts: RunEffort[]): Map<number, Highlight> {
   const out = new Map<number, Highlight>();
   const add = (id: number, tag: string, lines: HighlightLine[]) => {
     const h = out.get(id) ?? { tags: [], lines: [] };
@@ -68,7 +68,7 @@ export function buildHighlights(year: number, log: ActivityLite[], events: Track
     out.set(id, h);
   };
   for (const e of events) {
-    if (!e.date.startsWith(String(year))) continue;
+    if (year !== null && !e.date.startsWith(String(year))) continue;
     const m = matchActivities(e, log);
     if (!m) continue;
     const time = e.officialTime ?? m.activities[0]?.movingTime ?? '';
